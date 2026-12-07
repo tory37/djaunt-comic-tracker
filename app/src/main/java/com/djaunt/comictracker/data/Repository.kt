@@ -37,6 +37,8 @@ data class AppState(
      * "unread on one phone" beat an older "read" from another.
      */
     val unread: Map<String, Map<String, Long>> = emptyMap(),
+    /** When something was last changed on this phone (not counting syncs), in epoch millis. */
+    val changedAt: Long? = null,
 )
 
 /** Lists bundled in assets/lists, in the order they're first shown. */
@@ -109,7 +111,8 @@ class Repository(
             val changed = keys.filter { it in readNow }
             readNow - changed.toSet() to unreadNow + changed.associateWith { now }
         }
-        return s.copy(progress = s.progress + (listId to nextRead), unread = s.unread + (listId to nextUnread))
+        if (nextRead == readNow && nextUnread == unreadNow) return s
+        return s.copy(progress = s.progress + (listId to nextRead), unread = s.unread + (listId to nextUnread), changedAt = now)
     }
 
     // ---- Editing lists ----
@@ -117,10 +120,12 @@ class Repository(
     fun saveList(id: String?, text: String): String {
         val newId = id ?: UUID.randomUUID().toString()
         _state.update { s ->
-            if (s.lists.any { it.id == newId }) {
-                s.copy(lists = s.lists.map { if (it.id == newId) it.copy(text = text) else it })
+            if (s.lists.any { it.id == newId && it.text == text }) {
+                s
+            } else if (s.lists.any { it.id == newId }) {
+                s.copy(lists = s.lists.map { if (it.id == newId) it.copy(text = text) else it }, changedAt = now())
             } else {
-                s.copy(lists = s.lists + StoredList(newId, text))
+                s.copy(lists = s.lists + StoredList(newId, text), changedAt = now())
             }
         }
         return newId
@@ -133,7 +138,7 @@ class Repository(
     }
 
     fun delete(id: String) = _state.update { s ->
-        s.copy(lists = s.lists.filterNot { it.id == id }, progress = s.progress - id, unread = s.unread - id)
+        s.copy(lists = s.lists.filterNot { it.id == id }, progress = s.progress - id, unread = s.unread - id, changedAt = now())
     }
 
     fun move(id: String, delta: Int) = _state.update { s ->
@@ -142,7 +147,7 @@ class Repository(
         if (i < 0 || j !in s.lists.indices) return@update s
         val l = s.lists.toMutableList()
         l.add(j, l.removeAt(i))
-        s.copy(lists = l)
+        s.copy(lists = l, changedAt = now())
     }
 
     /**
@@ -153,7 +158,18 @@ class Repository(
         val builtIn = find(id)?.builtIn ?: return
         val text = BuiltInLists.read(context, builtIn)
         val info = BuiltInLists.upgradeInfo(context, builtIn)
-        _state.update { s -> ListUpgrade.replace(s, id, text, info) }
+        _state.update { s -> ListUpgrade.replace(s, id, text, info).copy(changedAt = now()) }
+    }
+
+    /**
+     * Brings built-in lists that hold an earlier bundled version up to date,
+     * e.g. one a sync just brought in from a phone with an older app.
+     * Returns whether anything changed.
+     */
+    fun upgradeBuiltIns(): Boolean {
+        var changed = false
+        _state.update { s -> s.upgraded().also { changed = it !== s } }
+        return changed
     }
 
     /** Re-adds any bundled list that was deleted. Returns how many were added. */
@@ -162,7 +178,8 @@ class Repository(
         _state.update { s ->
             val missing = BuiltInLists.ids.filter { b -> s.lists.none { it.builtIn == b } }
             added = missing.size
-            s.copy(lists = s.lists + missing.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) })
+            if (missing.isEmpty()) return@update s
+            s.copy(lists = s.lists + missing.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) }, changedAt = now())
         }
         return added
     }
@@ -183,8 +200,10 @@ class Repository(
     fun importBackup(text: String) {
         val restored = json.decodeFromString(AppState.serializer(), text)
         require(restored.lists.isNotEmpty() || restored.progress.isNotEmpty()) { "Backup is empty" }
-        _state.value = restored.upgraded()
+        _state.value = restored.upgraded().copy(changedAt = now())
     }
+
+    private fun now() = System.currentTimeMillis()
 
     // ---- Storage ----
 

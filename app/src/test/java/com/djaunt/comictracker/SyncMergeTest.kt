@@ -160,6 +160,47 @@ class SyncMergeTest {
     }
 
     @Test
+    fun overwriteGistMakesTheGistACopyOfThisPhone() {
+        val (_, gist, _) = firstPush(builtIns(mapOf("flashpoint" to mapOf("a" to 1L))))
+        // Another list, an edit and a reading mark the phone doesn't have, all added in the gist.
+        val other = apply(gist, mapOf("hellblazer.txt" to "# Hellblazer\n", "new-52.txt" to "$n52 Batman #1\n"))
+        val here = AppState(
+            lists = listOf(StoredList("new-52", n52, "new-52"), StoredList("y", "# Y\nY #1\n")),
+            progress = mapOf("new-52" to mapOf("justice league #1" to 2L)),
+        )
+        val r = SyncMerge.overwriteGist(here, other)
+        assertEquals(here, r.local)
+        val after = apply(other, r.push)
+        assertEquals(setOf(MANIFEST_FILE, "new-52.txt", "y.txt"), after.keys)
+        assertEquals(n52, after["new-52.txt"])
+        // A sync from here now finds nothing to do, and so does another push.
+        val again = merge(here, after, r.base)
+        assertEquals(emptyMap<String, String?>(), again.push)
+        assertEquals(here, again.local)
+        assertEquals(emptyMap<String, String?>(), SyncMerge.overwriteGist(here, after).push)
+    }
+
+    @Test
+    fun overwritePhoneMakesThisPhoneACopyOfTheGist() {
+        val there = AppState(
+            lists = listOf(StoredList("x", "# X\nX #1\n"), StoredList("flashpoint", fp, "flashpoint")),
+            progress = mapOf("x" to mapOf("x #1" to 1L)),
+            unread = mapOf("flashpoint" to mapOf("flashpoint #1" to 3L)),
+        )
+        val (_, gist, _) = firstPush(there)
+        val here = builtIns(mapOf("flashpoint" to mapOf("flashpoint #2" to 9L))).copy(changedAt = 9L)
+        val r = SyncMerge.overwritePhone(here, gist + ("Hellblazer.txt" to "# Hellblazer\n"))
+        assertEquals(listOf("x", "flashpoint", "gist-Hellblazer"), r.local.lists.map { it.id })
+        assertEquals(there.progress, r.local.progress)
+        assertEquals(there.unread, r.local.unread)
+        assertEquals(9L, r.local.changedAt) // pulling isn't a change made on this phone
+        // Only tidies the gist: the hand-added file is recorded in the manifest.
+        assertEquals(setOf(MANIFEST_FILE), r.push.keys)
+        val after = apply(gist + ("Hellblazer.txt" to "# Hellblazer\n"), r.push)
+        assertEquals(emptyMap<String, String?>(), merge(r.local, after, r.base).push)
+    }
+
+    @Test
     fun brokenManifestStopsSyncInsteadOfLosingData() {
         val (local, gist, base) = firstPush(builtIns())
         val e = runCatching { merge(local, gist + (MANIFEST_FILE to "{oops"), base) }.exceptionOrNull()

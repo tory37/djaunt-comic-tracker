@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -24,6 +25,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -64,6 +66,7 @@ class SyncIntegrationTest {
         fun read(id: String) = repo.state.value.progress[id].orEmpty().keys
         fun connect(token: String = FakeGitHub.TOKEN) = runBlocking { sync.connect(token) }
         fun sync() = assertTrue(runBlocking { sync.sync() })
+        fun compare() = runBlocking { sync.compare() }.getOrThrow()
     }
 
     @Before
@@ -143,6 +146,113 @@ class SyncIntegrationTest {
     }
 
     @Test
+    fun aListFromAnOlderAppIsUpgradedOnANewPhone() {
+        val a = Phone("a")
+        assertNull(a.connect())
+        // A phone still on 0.1.6 has since synced: the gist holds its Flashpoint list, all read.
+        val old = javaClass.getResource("/lists-0.1.6/flashpoint.txt")!!.readText()
+        val oldRead = ListFormat.parse(old).items.associate { it.key to 1000L }
+        github.edit("flashpoint.txt") { old }
+        github.edit(MANIFEST_FILE) { text ->
+            val m = Json.parseToJsonElement(text).jsonObject
+            JsonObject(m + ("read" to Json.encodeToJsonElement(mapOf("flashpoint" to oldRead))))
+                .toString()
+        }
+
+        // B: a fresh install of this version. It gets the current list, with the progress carried over...
+        val b = Phone("b")
+        assertNull(b.connect())
+        val current = BuiltInLists.read(app, "flashpoint")
+        assertEquals(current, b.repo.find("flashpoint")!!.text)
+        val (added, kept) = b.items("flashpoint").partition { it.title == "Flashpoint Beyond" }
+        assertTrue(kept.all { it.key in b.read("flashpoint") })
+        assertTrue(added.single().key !in b.read("flashpoint"))
+        // ...and puts both in the gist, so every phone gets them.
+        assertEquals(current, github.gists.values.single()["flashpoint.txt"])
+        a.sync()
+        assertEquals(current, a.repo.find("flashpoint")!!.text)
+        assertEquals(b.read("flashpoint"), a.read("flashpoint"))
+    }
+
+    @Test
+    fun pushAndPullMakeOneSideACopyOfTheOtherAndWarnFirst() {
+        val a = Phone("a")
+        val b = Phone("b")
+        assertNull(a.connect())
+        assertNull(b.connect())
+        val fp = a.items("flashpoint")
+
+        // In step: nothing to push or pull, and nothing to warn about.
+        a.compare().let {
+            assertTrue(it.gistExists)
+            assertTrue(it.same)
+            assertFalse(it.phoneAhead)
+            assertFalse(it.gistAhead)
+            assertNotNull(it.gistUpdatedAt)
+        }
+
+        // B reads two comics, offline. A deletes a list and reads one, and syncs.
+        b.repo.setRead("flashpoint", listOf(fp[0].key, fp[1].key), true)
+        a.repo.delete("new-52")
+        a.repo.setRead("flashpoint", listOf(fp[2].key), true)
+        a.sync()
+
+        // B sees both sides have changes.
+        b.compare().let {
+            assertFalse(it.same)
+            assertTrue(it.phoneAhead)
+            assertTrue(it.gistAhead)
+            assertNotNull(it.phoneChangedAt)
+        }
+        // A has just synced, so it matches the gist.
+        assertTrue(a.compare().same)
+
+        // B pulls: its own reads are thrown away and it becomes a copy of the gist.
+        assertNull(runBlocking { b.sync.pull() })
+        assertEquals(listOf("flashpoint"), b.repo.state.value.lists.map { it.id })
+        assertEquals(setOf(fp[2].key), b.read("flashpoint"))
+        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
+
+        // B reads one more and brings New 52 back, then pushes.
+        b.repo.setRead("flashpoint", listOf(fp[3].key), true)
+        b.repo.restoreBuiltIns()
+        assertNull(runBlocking { b.sync.push() })
+        val gist = github.gists.values.single()
+        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt", "new-52.txt"), gist.keys)
+        assertTrue(gist.getValue(MANIFEST_FILE).contains(fp[3].key))
+        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
+
+        // A now sees the gist is newer than it, so a push would warn; a normal sync just takes it.
+        a.compare().let { assertFalse(it.same); assertTrue(it.gistAhead); assertFalse(it.phoneAhead) }
+        a.sync()
+        assertEquals(b.repo.state.value.lists, a.repo.state.value.lists)
+        assertEquals(b.read("flashpoint"), a.read("flashpoint"))
+    }
+
+    @Test
+    fun pullUpdatesAnOldBuiltInListFromTheGist() {
+        val a = Phone("a")
+        assertNull(a.connect())
+        github.edit("flashpoint.txt") { javaClass.getResource("/lists-0.1.6/flashpoint.txt")!!.readText() }
+        assertNull(runBlocking { a.sync.pull() })
+        val current = BuiltInLists.read(app, "flashpoint")
+        assertEquals(current, a.repo.find("flashpoint")!!.text)
+        assertEquals(current, github.gists.values.single()["flashpoint.txt"])
+    }
+
+    @Test
+    fun pushMakesAGistWhenThereIsNone() {
+        val a = Phone("a")
+        assertNull(a.connect())
+        github.gists.clear()
+        assertFalse(a.compare().gistExists)
+        assertEquals("There's no gist to pull from yet.", runBlocking { a.sync.pull() })
+        assertNotNull(a.repo.find("new-52"))
+        assertNull(runBlocking { a.sync.push() })
+        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt", "new-52.txt"), github.gists.values.single().keys)
+    }
+
+    @Test
     fun bigFilesThatGitHubTruncatesAreFetchedInFull() {
         github.truncateOver = 1_000
         val a = Phone("a")
@@ -202,10 +312,19 @@ class FakeGitHub : Dispatcher() {
     var truncateOver = Int.MAX_VALUE
     var rawFetches = 0
     private var nextId = 1
+    /** Bumped on every change, to give each gist version its own updated_at. */
+    private var version = 0
+    private val updatedAt = HashMap<String, String>()
+
+    private fun touch(id: String) {
+        version++
+        updatedAt[id] = java.time.Instant.parse("2026-12-07T00:00:00Z").plusSeconds(version.toLong()).toString()
+    }
 
     fun edit(file: String, change: (String) -> String) {
-        val g = gists.values.single()
+        val (id, g) = gists.entries.single()
         g[file] = change(g[file].orEmpty())
+        touch(id)
     }
 
     @Synchronized
@@ -234,6 +353,7 @@ class FakeGitHub : Dispatcher() {
                 writes++
                 val id = "g${nextId++}"
                 gists[id] = body!!["files"]!!.jsonObject.mapValues { it.value.jsonObject["content"]!!.jsonPrimitive.content }.toMutableMap()
+                touch(id)
                 ok(gistJson(id, gists.getValue(id)))
             }
             path.startsWith("/gists/") -> {
@@ -244,6 +364,7 @@ class FakeGitHub : Dispatcher() {
                     for ((name, f) in body!!["files"]!!.jsonObject) {
                         if (f is JsonNull) files.remove(name) else files[name] = f.jsonObject["content"]!!.jsonPrimitive.content
                     }
+                    touch(id)
                 }
                 ok(gistJson(id, files))
             }
@@ -254,7 +375,7 @@ class FakeGitHub : Dispatcher() {
     private fun gistJson(id: String, files: Map<String, String>, withContent: Boolean = true): JsonObject = buildJsonObject {
         put("id", id)
         put("html_url", "https://gist.github.com/reader/$id")
-        put("updated_at", "2026-12-07T00:00:0${nextId}Z")
+        put("updated_at", updatedAt.getValue(id))
         putJsonObject("files") {
             for ((name, content) in files) putJsonObject(name) {
                 put("filename", name)

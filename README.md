@@ -64,6 +64,13 @@ How conflicts are handled:
   edit the same list before syncing, the one that syncs last wins. The gist
   keeps every earlier version under *Revisions*.
 - Deleting a list deletes it everywhere, unless another phone edited it first.
+- A built-in list synced by an older version of the app is brought up to date,
+  keeping its progress, and the update is synced back.
+
+To skip the merge and make one side an exact copy of the other, use **Push**
+(the gist becomes a copy of this phone) or **Pull** (this phone becomes a copy
+of the gist) on the sync screen. Both show when each side was last changed, and
+warn if the side being replaced has changes the other doesn't have.
 
 The token is stored only on the phone, outside Android's backup. It can only
 reach your gists. A secret gist isn't listed anywhere, but anyone with its link

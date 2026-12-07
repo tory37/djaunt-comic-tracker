@@ -192,29 +192,74 @@ object SyncMerge {
         val newLocal = local.copy(lists = newLists, progress = read, unread = unread)
             // Keep the very same object when nothing changed, so nothing is re-saved.
             .let { if (it == local) local else it }
+        val (push, newBase) = write(newLocal, order.associateWith { merged.getValue(it).file!! }, remoteFiles, remote)
+        return Result(newLocal, push, newBase)
+    }
 
-        // What the gist should now hold.
+    /**
+     * Push: makes the gist hold exactly this phone's lists and progress.
+     * Lists keep their file names; lists only in the gist are deleted from it.
+     */
+    fun overwriteGist(local: AppState, remoteFiles: Map<String, String>?): Result {
+        val remote = remoteFiles?.let(::readRemote) ?: Remote(emptyList(), emptyMap(), emptyMap(), emptySet())
+        val ids = local.lists.map { it.id }.toSet()
+        val fileOf = remote.lists.filter { it.id in ids }.associate { it.id to it.file }.toMutableMap()
+        val taken = (remoteFiles?.keys.orEmpty() + MANIFEST_FILE).toMutableSet()
+        for (l in local.lists) if (l.id !in fileOf) {
+            val name = uniqueFileName(l.builtIn ?: ListFormat.splitTitle(l.text).first, taken)
+            fileOf[l.id] = name
+            taken += name
+        }
+        val (push, base) = write(local, fileOf, remoteFiles, remote)
+        return Result(local, push, base)
+    }
+
+    /** Pull: makes this phone hold exactly the gist's lists and progress. */
+    fun overwritePhone(local: AppState, remoteFiles: Map<String, String>): Result {
+        val remote = readRemote(remoteFiles)
+        val ids = remote.lists.map { it.id }.toSet()
+        val pulled = local.copy(
+            lists = remote.lists.map { StoredList(it.id, it.text, it.builtIn) },
+            progress = remote.read.filterKeys { it in ids },
+            unread = remote.unread.filterKeys { it in ids },
+        ).let { if (it == local) local else it }
+        // Normally nothing to push; it only tidies up, e.g. listing hand-added files in the manifest.
+        val (push, base) = write(pulled, remote.lists.associate { it.id to it.file }, remoteFiles, remote)
+        return Result(pulled, push, base)
+    }
+
+    /**
+     * The gist files that hold [state], each list in the file [fileOf] names:
+     * returns what to write to get there from [remoteFiles], and the resulting base.
+     */
+    private fun write(
+        state: AppState,
+        fileOf: Map<String, String>,
+        remoteFiles: Map<String, String>?,
+        remote: Remote,
+    ): Pair<Map<String, String?>, SyncBase> {
+        val ids = state.lists.map { it.id }.toSet()
+        fun sorted(m: Map<String, Map<String, Long>>) =
+            m.filter { (id, marks) -> id in ids && marks.isNotEmpty() }.mapValues { it.value.toSortedMap() }.toSortedMap()
         val files = linkedMapOf<String, String>()
         files[MANIFEST_FILE] = json.encodeToString(
             Manifest.serializer(),
             Manifest(
-                lists = order.map { id -> merged.getValue(id).let { ManifestList(id, it.file!!, it.builtIn) } },
-                read = read,
-                unread = unread,
+                lists = state.lists.map { ManifestList(it.id, fileOf.getValue(it.id), it.builtIn) },
+                read = sorted(state.progress),
+                unread = sorted(state.unread),
             ),
         ) + "\n"
-        for (id in order) {
-            val m = merged.getValue(id)
+        for (l in state.lists) {
             // The gist refuses empty files.
-            files[m.file!!] = m.text.ifBlank { "# Untitled list\n" }
+            files[fileOf.getValue(l.id)] = l.text.ifBlank { "# Untitled list\n" }
         }
         val push = linkedMapOf<String, String?>()
         // Ignore trailing-whitespace differences, in case GitHub normalises them.
         for ((name, content) in files) if (remoteFiles?.get(name)?.trimEnd() != content.trimEnd()) push[name] = content
         for (name in remote.managedFiles) if (name !in files && remoteFiles?.containsKey(name) == true) push[name] = null
-
-        val newBase = SyncBase(order.map { id -> merged.getValue(id).let { BaseList(id, it.file!!, it.builtIn, files.getValue(it.file!!)) } })
-        return Result(newLocal, push, newBase)
+        val base = SyncBase(state.lists.map { BaseList(it.id, fileOf.getValue(it.id), it.builtIn, files.getValue(fileOf.getValue(it.id))) })
+        return push to base
     }
 
     /**

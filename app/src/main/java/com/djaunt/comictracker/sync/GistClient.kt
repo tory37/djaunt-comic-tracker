@@ -10,6 +10,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -21,8 +22,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** The parts of a gist the app uses. [files] maps file name → content. */
-data class Gist(val id: String, val htmlUrl: String, val files: Map<String, String>)
+/** The parts of a gist the app uses. [files] maps file name → content; [updatedAt] is GitHub's ISO 8601 time. */
+data class Gist(val id: String, val htmlUrl: String, val files: Map<String, String>, val updatedAt: String? = null)
 
 /** Talks to the GitHub gist API with a personal access token. */
 class GistClient(
@@ -97,7 +98,12 @@ class GistClient(
             val truncated = file["truncated"]?.jsonPrimitive?.booleanOrNull == true
             files[name] = if (truncated) raw(file.string("raw_url")) else file["content"]?.jsonPrimitive?.content.orEmpty()
         }
-        return Gist(o.string("id"), o["html_url"]?.jsonPrimitive?.content.orEmpty(), files)
+        return Gist(
+            o.string("id"),
+            o["html_url"]?.jsonPrimitive?.content.orEmpty(),
+            files,
+            o["updated_at"]?.jsonPrimitive?.contentOrNull,
+        )
     }
 
     private suspend fun raw(url: String): String = withContext(Dispatchers.IO) {
