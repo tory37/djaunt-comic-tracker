@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
-# Builds the release APK for the current commit and publishes it as a GitHub
-# Release (tag v<versionName>) with comic-tracker.apk attached.
+# Builds the release APK for the current commit and publishes it.
 #
-# Doesn't need GitHub Actions: it uses the GitHub REST API through the `gh` CLI,
-# so it works when Actions minutes run out. The commit must already be pushed.
+#   scripts/publish-release.sh            # create a GitHub Release v<version> with comic-tracker.apk
+#   scripts/publish-release.sh --commit   # instead, commit the APK to releases/comic-tracker.apk
 #
-#   scripts/publish-release.sh
-#
-# Latest APK, always: https://github.com/<owner>/<repo>/releases/latest/download/comic-tracker.apk
+# Neither mode needs GitHub Actions. Release mode uses the GitHub REST API via
+# the `gh` CLI (logged in, with permission to create releases), and the commit
+# must already be pushed. Commit mode just makes a git commit; push it afterwards.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+./gradlew --quiet assembleRelease
+APK=app/build/outputs/apk/release/app-release.apk
+VERSION="$(grep -o '"versionName": *"[^"]*"' app/build/outputs/apk/release/output-metadata.json | sed -E 's/.*"([^"]*)"$/\1/')"
+TAG="v$VERSION"
+
+if [[ "${1:-}" == "--commit" ]]; then
+  mkdir -p releases
+  cp "$APK" releases/comic-tracker.apk
+  echo "$VERSION" > releases/VERSION
+  git add releases/comic-tracker.apk releases/VERSION
+  git commit -q -m "Update APK to $VERSION"
+  echo "Committed releases/comic-tracker.apk ($VERSION). Push to publish it."
+  exit 0
+fi
 
 REPO="${REPO:-$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')}"
 SHA="$(git rev-parse HEAD)"
@@ -18,11 +32,6 @@ if ! gh api "repos/$REPO/commits/$SHA" --silent 2>/dev/null; then
   echo "Commit $SHA isn't on GitHub yet; push it first." >&2
   exit 1
 fi
-
-./gradlew --quiet assembleRelease
-APK=app/build/outputs/apk/release/app-release.apk
-VERSION="$(grep -o '"versionName": *"[^"]*"' app/build/outputs/apk/release/output-metadata.json | sed -E 's/.*"([^"]*)"$/\1/')"
-TAG="v$VERSION"
 
 if gh api "repos/$REPO/releases/tags/$TAG" --silent 2>/dev/null; then
   echo "Release $TAG already exists; nothing to do."

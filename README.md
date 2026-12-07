@@ -54,11 +54,13 @@ To ship a new built-in list, drop a `.txt` file there and add its name to
 
 ## Installing
 
-Download **comic-tracker.apk** from the repo's **Releases** page on your phone
-and open it. The newest build is always at
-[releases/latest/download/comic-tracker.apk](https://github.com/tory37/djaunt-comic-tracker/releases/latest/download/comic-tracker.apk)
-(you need to be logged in to GitHub, since the repo is private).
-You'll need to allow "Install unknown apps" for your browser.
+On your phone, while logged in to GitHub (the repo is private), download the APK
+and open it. You'll need to allow "Install unknown apps" for your browser.
+
+- **Latest committed build:** [releases/comic-tracker.apk](releases/comic-tracker.apk)
+  (tap **Download raw file** / the ⋯ menu → Download). Its version is in [releases/VERSION](releases/VERSION).
+- **GitHub Releases page:** once releases are being published (see below), the newest
+  is always at [releases/latest/download/comic-tracker.apk](https://github.com/tory37/djaunt-comic-tracker/releases/latest/download/comic-tracker.apk).
 
 New releases get published two ways:
 
@@ -66,6 +68,7 @@ New releases get published two ways:
   publishes a release (`v0.1.<commit count>`), when Actions minutes are available.
 - **Manually, without Actions:** `scripts/publish-release.sh` builds locally and
   creates the release through the GitHub API (needs the `gh` CLI, logged in).
+  `scripts/publish-release.sh --commit` instead commits the APK to `releases/`.
 
 Every commit gets a higher version number, and all builds are signed with the same
 key (`app/debug.keystore`, committed on purpose), so new versions install over
