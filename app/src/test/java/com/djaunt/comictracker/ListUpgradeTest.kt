@@ -100,6 +100,16 @@ class ListUpgradeTest {
     }
 
     @Test
+    fun upgradesFlashpointFrom018() {
+        val text = javaClass.getResource("/lists-0.1.8/flashpoint.txt")!!.readText()
+        val read = ListFormat.parse(text).items.map { it.key }
+        val s = upgrade(stateWith("flashpoint", text, read))
+        assertEquals(bundled("flashpoint"), s.lists.single().text)
+        val now = ListFormat.parse(bundled("flashpoint")).keys
+        assertTrue(now.all { it in s.progress.getValue("flashpoint") })
+    }
+
+    @Test
     fun leavesEditedAndCurrentListsAlone() {
         val edited = stateWith("new-52", old("new-52") + "Extra Comic #1\n", emptyList())
         assertSame(edited, upgrade(edited))
