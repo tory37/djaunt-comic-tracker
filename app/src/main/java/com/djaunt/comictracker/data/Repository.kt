@@ -42,8 +42,15 @@ data class AppState(
 /** Lists bundled in assets/lists, in the order they're first shown. */
 object BuiltInLists {
     val ids = listOf("flashpoint", "new-52")
+    private val json = Json { ignoreUnknownKeys = true }
+
     fun read(context: Context, id: String): String =
         context.assets.open("lists/$id.txt").bufferedReader().use { it.readText() }
+
+    /** How to upgrade copies of earlier versions of the list, if it has changed since the first release. */
+    fun upgradeInfo(context: Context, id: String): ListUpgradeInfo? = runCatching {
+        context.assets.open("lists/$id.upgrade.json").bufferedReader().use { it.readText() }
+    }.getOrNull()?.let { json.decodeFromString(ListUpgradeInfo.serializer(), it) }
 }
 
 class Repository(
@@ -55,14 +62,18 @@ class Repository(
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val _state = MutableStateFlow(load())
+    private val loaded = load()
+    private val _state = MutableStateFlow(loaded.upgraded())
     val state: StateFlow<AppState> = _state.asStateFlow()
 
     private val parseCache = HashMap<String, Pair<String, ReadingList>>()
 
     init {
         // StateFlow is conflated, so rapid taps coalesce into a few sequential writes.
-        scope.launch { _state.drop(1).collect { save(it) } }
+        scope.launch {
+            if (_state.value !== loaded) save(_state.value)
+            _state.drop(1).collect { save(it) }
+        }
     }
 
     // ---- Reading ----
@@ -134,11 +145,15 @@ class Repository(
         s.copy(lists = l)
     }
 
-    /** Replaces a built-in list's text with the version shipped in the app. Progress is kept. */
+    /**
+     * Replaces a built-in list's text with the version shipped in the app.
+     * Progress is kept, and carried over to items that replaced older ones.
+     */
     fun resetToBuiltIn(id: String) {
         val builtIn = find(id)?.builtIn ?: return
         val text = BuiltInLists.read(context, builtIn)
-        _state.update { s -> s.copy(lists = s.lists.map { if (it.id == id) it.copy(text = text) else it }) }
+        val info = BuiltInLists.upgradeInfo(context, builtIn)
+        _state.update { s -> ListUpgrade.replace(s, id, text, info) }
     }
 
     /** Re-adds any bundled list that was deleted. Returns how many were added. */
@@ -168,7 +183,7 @@ class Repository(
     fun importBackup(text: String) {
         val restored = json.decodeFromString(AppState.serializer(), text)
         require(restored.lists.isNotEmpty() || restored.progress.isNotEmpty()) { "Backup is empty" }
-        _state.value = restored
+        _state.value = restored.upgraded()
     }
 
     // ---- Storage ----
@@ -181,6 +196,15 @@ class Repository(
         }
         return AppState(lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) })
     }
+
+    /** Built-in lists saved by an earlier version of the app, brought up to date. */
+    private fun AppState.upgraded(): AppState = runCatching {
+        ListUpgrade.upgrade(
+            this,
+            bundled = { id -> runCatching { BuiltInLists.read(context, id) }.getOrNull() },
+            info = { id -> BuiltInLists.upgradeInfo(context, id) },
+        )
+    }.getOrDefault(this)
 
     private fun save(state: AppState) {
         val tmp = File(file.parentFile, "state.json.tmp")

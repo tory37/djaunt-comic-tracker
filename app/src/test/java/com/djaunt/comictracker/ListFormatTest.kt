@@ -86,20 +86,24 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         val flashpoint = ListFormat.parse(File(dir, "flashpoint.txt").readText())
         assertEquals("Flashpoint", flashpoint.title)
-        // 3 prelude trades + 61 checklist issues + 2 epilogue entries.
-        assertEquals(66, flashpoint.items.size)
-        assertEquals("Flashpoint: Reverse Flash #1", flashpoint.items[3].title)
-        assertEquals("Flashpoint #5", flashpoint.items[63].title)
+        // 4 lead-in trades + the checklist in 4 parts + 3 epilogue entries.
+        assertEquals(11, flashpoint.items.size)
+        assertEquals("Flashpoint Part 1: Intro to the Flashpoint Universe", flashpoint.items[4].title)
+        assertTrue(flashpoint.items[4].notes.single().startsWith("In order: Flashpoint: Reverse Flash #1 → "))
+        assertEquals("Flashpoint Beyond", flashpoint.items.last().title)
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
-        assertEquals(639, n52.items.size)
-        // Every comic is distinct (e.g. the two different Teen Titans #15s are disambiguated).
+        assertEquals(474, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
-        val groups = n52.entries.filterIsInstance<Group>()
-        assertEquals(20, groups.size)
-        assertTrue(groups.all { it.items.isNotEmpty() })
+        // One line per book or event, so no issue-by-issue groups.
+        assertEquals(0, n52.entries.filterIsInstance<Group>().size)
         assertEquals(39, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
+        // Every line says which issues to read.
+        val noIssues = n52.items.filter { item -> item.notes.none { '#' in it } }
+        assertEquals(emptyList<String>(), noIssues.map { it.title })
+        val rotworld = n52.items.single { it.title == "Rotworld" }
+        assertTrue(rotworld.notes.first().startsWith("In order: Animal Man #12 → Swamp Thing #12 → Animal Man #13–16"))
     }
 }

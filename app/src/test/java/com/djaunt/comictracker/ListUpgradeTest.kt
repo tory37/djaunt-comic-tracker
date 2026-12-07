@@ -1,0 +1,111 @@
+package com.djaunt.comictracker
+
+import com.djaunt.comictracker.data.AppState
+import com.djaunt.comictracker.data.ListUpgrade
+import com.djaunt.comictracker.data.ListUpgradeInfo
+import com.djaunt.comictracker.data.ProgressRule
+import com.djaunt.comictracker.data.StoredList
+import com.djaunt.comictracker.model.ListFormat
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class ListUpgradeTest {
+
+    private val assets = File("src/main/assets/lists")
+    private fun bundled(id: String) = File(assets, "$id.txt").readText()
+    private fun info(id: String) =
+        Json.decodeFromString(ListUpgradeInfo.serializer(), File(assets, "$id.upgrade.json").readText())
+    /** The lists as they shipped in 0.1.6. */
+    private fun old(id: String) = javaClass.getResource("/lists-0.1.6/$id.txt")!!.readText()
+    private val ids = listOf("flashpoint", "new-52")
+
+    @Test
+    fun carryOverNeedsAWholeSet() {
+        val rules = listOf(ProgressRule("event", listOf(listOf("a", "b"), listOf("trade"))))
+        assertEquals(mapOf("a" to 1L), ListUpgrade.carryOver(mapOf("a" to 1L), emptyMap(), rules))
+        assertEquals(
+            mapOf("a" to 1L, "b" to 5L, "event" to 5L),
+            ListUpgrade.carryOver(mapOf("a" to 1L, "b" to 5L), emptyMap(), rules),
+        )
+        assertEquals(mapOf("trade" to 3L, "event" to 3L), ListUpgrade.carryOver(mapOf("trade" to 3L), emptyMap(), rules))
+    }
+
+    @Test
+    fun carryOverKeepsExistingMarksAndLaterUnreads() {
+        val rules = listOf(ProgressRule("new", listOf(listOf("old"))))
+        // Already read: date kept.
+        assertEquals(mapOf("old" to 1L, "new" to 9L), ListUpgrade.carryOver(mapOf("old" to 1L, "new" to 9L), emptyMap(), rules))
+        // Marked unread after the old item was read: stays unread.
+        assertEquals(mapOf("old" to 1L), ListUpgrade.carryOver(mapOf("old" to 1L), mapOf("new" to 2L), rules))
+        // Marked unread before: the read wins.
+        assertEquals(mapOf("old" to 3L, "new" to 3L), ListUpgrade.carryOver(mapOf("old" to 3L), mapOf("new" to 2L), rules))
+    }
+
+    @Test
+    fun rulesMatchTheListsTheyConnect() {
+        for (id in ids) {
+            val oldKeys = ListFormat.parse(old(id)).keys
+            val newKeys = ListFormat.parse(bundled(id)).keys
+            val upgrade = info(id)
+            assertTrue(id, ListUpgrade.fingerprint(old(id)) in upgrade.previous)
+            assertFalse(id, ListUpgrade.fingerprint(bundled(id)) in upgrade.previous)
+            for (rule in upgrade.rules) {
+                assertTrue("$id: ${rule.key} isn't in the list", rule.key in newKeys)
+                for (set in rule.any) for (k in set) assertTrue("$id: ${rule.key} needs $k, which 0.1.6 didn't have", k in oldKeys)
+            }
+        }
+    }
+
+    private fun stateWith(id: String, text: String, read: Collection<String>) = AppState(
+        lists = listOf(StoredList(id, text, builtIn = id)),
+        progress = mapOf(id to read.withIndex().associate { (i, k) -> k to 1000L + i }),
+    )
+
+    private fun upgrade(s: AppState) = ListUpgrade.upgrade(s, ::bundled, ::info)
+
+    @Test
+    fun upgradesAnUneditedOldList() {
+        val oldN52 = ListFormat.parse(old("new-52"))
+        val rotworld = oldN52.entries.filterIsInstance<com.djaunt.comictracker.model.Group>().single { it.label == "Rotworld Reading Order" }
+        val read = rotworld.items.map { it.key } + ListFormat.keyFor("Dial H for Hero Vol. 1") + ListFormat.keyFor("Batman Vol. 1")
+        val s = upgrade(stateWith("new-52", old("new-52"), read))
+
+        assertEquals(bundled("new-52"), s.lists.single().text)
+        val progress = s.progress.getValue("new-52")
+        assertEquals(1000L + rotworld.items.size - 1, progress[ListFormat.keyFor("Rotworld")])
+        assertTrue(ListFormat.keyFor("Dial H Vol. 1") in progress)
+        assertTrue(ListFormat.keyFor("Batman Vol. 1") in progress)
+        assertFalse(ListFormat.keyFor("Batman: The Night of the Owls") in progress)
+        // Old marks stay, so nothing is lost if the list is ever edited back.
+        assertTrue(read.all { it in progress })
+        // Upgrading again changes nothing.
+        assertSame(s, upgrade(s))
+    }
+
+    @Test
+    fun flashpointPartsNeedEveryIssue() {
+        val oldItems = ListFormat.parse(old("flashpoint")).items.map { it.key }
+        val all = upgrade(stateWith("flashpoint", old("flashpoint"), oldItems)).progress.getValue("flashpoint")
+        val parts = ListFormat.parse(bundled("flashpoint")).items.filter { it.title.startsWith("Flashpoint Part") }
+        assertEquals(4, parts.size)
+        assertTrue(parts.all { it.key in all })
+
+        val some = upgrade(stateWith("flashpoint", old("flashpoint"), oldItems.take(10))).progress.getValue("flashpoint")
+        assertTrue(parts.none { it.key in some })
+    }
+
+    @Test
+    fun leavesEditedAndCurrentListsAlone() {
+        val edited = stateWith("new-52", old("new-52") + "Extra Comic #1\n", emptyList())
+        assertSame(edited, upgrade(edited))
+        val current = stateWith("new-52", bundled("new-52"), emptyList())
+        assertSame(current, upgrade(current))
+        val custom = AppState(lists = listOf(StoredList("x", old("new-52"))))
+        assertSame(custom, upgrade(custom))
+    }
+}

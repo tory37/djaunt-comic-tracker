@@ -7,8 +7,18 @@ It ships with two lists from [Comic Book Herald](https://www.comicbookherald.com
 
 | List | What's in it |
 |---|---|
-| **Flashpoint** | Road to Flashpoint lead-ins, the full 61-issue Flashpoint checklist in reading order, and the Rebirth epilogue. |
-| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: mostly collected editions, plus issue-by-issue orders for 20 crossover events (Night of the Owls, Throne of Atlantis, Death of the Family, Forever Evil, Robin War…). |
+| **Flashpoint** | Road to Flashpoint lead-ins, the 61-issue Flashpoint checklist in four parts, and the epilogues. |
+| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). |
+
+Each line has a note listing the single issues it covers, in reading order, so
+you can read them on DC Universe Infinite or anywhere else that sells single
+issues. An issue that's in two books is listed only the first time you meet it,
+and an event's issues are listed only with the event.
+
+The New 52 list follows Comic Book Herald's order, with the gaps filled after
+checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis,
+Comic Book Reading Orders and Wikipedia's list of collected editions. Lines
+marked *Added* aren't on Comic Book Herald's list.
 
 ## Features
 
@@ -88,6 +98,16 @@ share a title (e.g. two series' #15s), add the year, e.g. `Teen Titans (2014) #1
 The bundled lists live in [`app/src/main/assets/lists/`](app/src/main/assets/lists/).
 To ship a new built-in list, drop a `.txt` file there and add its name to
 `BuiltInLists.ids` in [`Repository.kt`](app/src/main/java/com/djaunt/comictracker/data/Repository.kt).
+
+When an app update changes a built-in list, your copy is updated the next time
+the app opens, as long as you haven't edited it. Your progress comes with it:
+for example, a book that's now one line counts as read if you'd read all of its
+issues. If you have edited the list, ⋮ → *Reset to original list* gets the new
+version and carries your progress over the same way. Changing a bundled list
+therefore needs a `<name>.upgrade.json` next to it: the SHA-256 of every earlier
+version (trailing whitespace trimmed) under `previous`, and under `rules` which
+new lines count as read once all the lines in any one of their `any` sets were
+read (see [`ListUpgrade.kt`](app/src/main/java/com/djaunt/comictracker/data/ListUpgrade.kt)).
 
 ## Installing
 
