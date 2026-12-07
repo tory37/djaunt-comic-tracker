@@ -4,6 +4,7 @@
 > Batman, Detective Comics, Action Comics, Nightwing, Catwoman, Harley Quinn, Poison Ivy and Batman/Superman: World's Finest carry on from Infinite Frontier. Superman, Wonder Woman, The Flash, Green Lantern, Green Arrow, Shazam!, Titans, Blue Beetle, Birds of Prey and Batman and Robin are new runs that started in 2023, e.g. Superman (2023).
 > Crossovers follow Comic Book Treasury's issue-by-issue guides for each event.
 > Lines marked "Added" fill gaps in Comic Book Treasury's list.
+> Lines noted "Outside continuity" are stand-alone stories from the same years, such as DC Black Label books. They were picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. They don't affect the main story, so they can be read at any time or skipped.
 > Previously: Infinite Frontier. Next: DC All In.
 
 ## Before the Dawn
@@ -12,6 +13,10 @@ Batman/Superman: World’s Finest Vol. 2: Strange Visitor
 > Already read in the Infinite Frontier list: Batman/Superman: World's Finest #6
 Batman/Superman: World’s Finest Vol. 3: Elementary
 > Batman/Superman: World's Finest #12–17
+World’s Finest: Teen Titans
+> World's Finest: Teen Titans #1–6
+> Mark Waid's story of the first Teen Titans, set in the same past as Batman/Superman: World's Finest.
+> Added: not on Comic Book Treasury's list.
 Batman/Superman: World’s Finest Vol. 4: Return to Kingdom Come
 > Batman/Superman: World's Finest #20–24
 Batman/Superman: World’s Finest Vol. 5: Secret Origins
@@ -31,6 +36,9 @@ Superman: Action Comics Vol. 1: Rise of Metallo
 > Action Comics #1051–1056
 Superman Vol. 1: Supercorp
 > Superman #1–5; Superman 2023 Annual #1
+Superman: Lost
+> Superman: Lost #1–10
+> Outside continuity: Christopher Priest's story of Superman stranded far from home. Nominated for the 2024 Eisner Award for Best Limited Series.
 Steelworks: A Hero Reborn
 > Steelworks #1–6
 The Vigil
@@ -55,13 +63,26 @@ Green Arrow Vol. 1: Reunion
 > Green Arrow #1–6
 Unstoppable Doom Patrol
 > Unstoppable Doom Patrol #1–7
+Peacemaker Tries Hard!
+> Peacemaker Tries Hard! #1–6
+> Outside continuity: a DC Black Label action comedy. Very well reviewed (9.0 average from 31 critics); on GamesRadar's best comics of 2023.
+Danger Street Vol. 1
+> Danger Street #1–6
+> Outside continuity: Tom King's DC Black Label story about forgotten 1970s characters. AIPT's best maxi-series of 2023.
+Danger Street Vol. 2
+> Danger Street #7–12
+> Outside continuity.
 Batman: The Brave and the Bold
 > Batman: The Brave and the Bold #1–20
 > An anthology of stand-alone stories, mostly outside the main story, collected in several books: The Winning Card, Out of the Darkness, Across the Universe, Legends of Justice, Myth and Mysteries and Tomorrow's Heroes. Optional.
+Dawn of DC Primer
+> Dawn of DC Primer #1
+> A one-shot that starts Amanda Waller's plan, which leads to Absolute Power.
+> Added: not on Comic Book Treasury's list.
 
 ## Knight Terrors
 Knight Terrors
-> Knight Terrors: First Blood #1; Knight Terrors #1–4; Knight Terrors: Night's End #1
+> Dawn of DC: Knight Terrors FCBD Special Edition #1; Knight Terrors: First Blood #1; Knight Terrors #1–4; Knight Terrors: Night's End #1
 > The tie-in books below came out alongside Knight Terrors #1–4.
 Knight Terrors: Dark Knightmares
 > Knight Terrors: Batman #1–2; Knight Terrors: Detective Comics #1–2; Knight Terrors: Catwoman #1–2; Knight Terrors: Nightwing #1–2; Knight Terrors: Robin #1–2
@@ -117,6 +138,9 @@ Amazons Attack
 > Amazons Attack #1–6
 Spirit World
 > Spirit World #1–6
+John Constantine, Hellblazer: Dead in America
+> John Constantine, Hellblazer: Dead in America #1–11
+> Outside continuity: a DC Black Label horror story by Simon Spurrier and Aaron Campbell, carrying on from their John Constantine: Hellblazer in the DC Rebirth list. Very well reviewed (9.5 average from 46 critics).
 WildC.A.T.s: The Complete Series
 > WildC.A.T.s #1–12; WildStorm 30th Anniversary Special #1
 Birds of Prey Vol. 1: Megadeath
@@ -145,6 +169,9 @@ Batman and Robin Vol. 1: Father and Son
 > Batman and Robin #1–6
 Batman and Robin Vol. 2: Growing Pains
 > Batman and Robin #7–13
+The Boy Wonder
+> The Boy Wonder #1–5
+> Outside continuity: Juni Ba's storybook-style DC Black Label tale of young Damian. Juni Ba's 2025 Eisner nomination for Best Cover Artist cited it.
 Batman: Detective Comics Vol. 4: Gotham Nocturne: Intermezzo: Batman, Outlaw
 > Detective Comics #1076–1080
 Batman: Detective Comics Vol. 5: Gotham Nocturne: Act III
@@ -159,6 +186,18 @@ Hawkgirl: Once Upon A Galaxy
 > Hawkgirl #1–6
 Batman Vol. 3: The Joker Year One
 > Batman #139–144
+Batman: Gargoyle of Gotham
+> Batman: Gargoyle of Gotham #1–4
+> Outside continuity: Rafael Grampá's DC Black Label noir. On GamesRadar's best comics of 2023. The last issue came out in 2026.
+Batman: City of Madness
+> Batman: City of Madness #1–3
+> Outside continuity: Christian Ward's DC Black Label horror story. Well reviewed (8.9 average); Hassan Otsmane-Elhaou's 2024 Eisner for Best Lettering cited it.
+The Bat-Man: First Knight
+> The Bat-Man: First Knight #1–3
+> Outside continuity: Batman's first year told as a 1939 pulp story. Continues in The Bat-Man: Second Knight, in the DC All In list.
+Batman: Dark Age
+> Batman: Dark Age #1–6
+> Outside continuity: Batman's life against real 20th-century history, by Mark Russell and Mike Allred. Read Superman: Space Age, in the Infinite Frontier list, first. Well reviewed (8.7 average from 40 critics).
 Adventures of Superman: Jon Kent
 > Adventures of Superman: Jon Kent #1–6
 
@@ -183,6 +222,9 @@ Superman: Action Comics: Superstars Vol. 2
 > These issues came out during DC All In, but are set before Absolute Power.
 Superman Vol. 2: The Chained
 > Superman #6–12
+Superman: The Last Days of Lex Luthor
+> Superman: The Last Days of Lex Luthor #1–3
+> Outside continuity: Mark Waid and Bryan Hitch's DC Black Label story. Well reviewed (8.7 average). The last issue came out in 2025.
 Superman: House of Brainiac
 > In order: Action Comics #1064 → Superman #13 → Superman: House of Brainiac Special #1 → Action Comics #1065 → Superman #14 → Action Comics #1066 → Superman #15
 > Power Girl #8–10 tie in. They're in the next book.
@@ -219,6 +261,9 @@ Shazam!: Uncollected Issues
 Blue Beetle: The Rest of the Series
 > Blue Beetle #7–11
 > Added: not on Comic Book Treasury's list.
+Zatanna: Bring Down the House
+> Zatanna: Bring Down the House #1–5
+> Outside continuity: Mariko Tamaki and Javier Rodríguez's DC Black Label story. Won the 2025 Eisner Award for Best Limited Series.
 
 ## Absolute Power
 Suicide Squad: Dream Team

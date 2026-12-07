@@ -9,11 +9,11 @@ after the one before:
 | List | What's in it |
 |---|---|
 | **Flashpoint** | Road to Flashpoint lead-ins and the 61-issue Flashpoint checklist in four parts. |
-| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). |
-| **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal and Endless Winter: 396 lines in three phases, with crossovers like The Button, Dark Nights: Metal and The Joker War. |
-| **Infinite Frontier** | 2021–2023: Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet in 14 sections, 152 lines. |
-| **Dawn of DC** | 2023–2024: Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power in 13 sections, 98 lines. |
-| **DC All In** | 2024 on: Act I, the DC K.O. crossover, and Act II (the Next Level): 133 lines. DC is still publishing it, so the list ends with the newest collected books. |
+| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 494 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). |
+| **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal and Endless Winter: 448 lines in three phases, with crossovers like The Button, Dark Nights: Metal and The Joker War, plus The Sandman Universe and Injustice 2. |
+| **Infinite Frontier** | 2021–2023: Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet in 14 sections, 196 lines. |
+| **Dawn of DC** | 2023–2024: Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power in 13 sections, 112 lines. |
+| **DC All In** | 2024 on: Act I, the DC K.O. crossover, and Act II (the Next Level): 160 lines. DC is still publishing it, so the list ends with the newest issues, some not collected in a book yet. |
 | **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in 34 lines, to read alongside DC All In. |
 
 Flashpoint's epilogue, later stories where the Flashpoint world comes back, is
@@ -34,6 +34,12 @@ issue-by-issue orders for crossovers from Comic Book Herald or Comic Book
 Treasury's event guides, and Comic Book Herald for DC All In's Act II. Each
 list's notes at the top name its sources. Lines marked *Added* aren't on the
 list's main source.
+
+From the New 52 on, each list also has the era's best-received stories outside
+the main continuity (DC Black Label, Elseworlds, Earth One and the like), placed
+where they came out and noted *Outside continuity* with the reason they're
+there: an award or nomination, a best-of-the-year list, or very strong reviews
+(Comic Book Roundup critic averages). They can be read at any time or skipped.
 
 ## Features
 

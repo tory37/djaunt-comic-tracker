@@ -3,6 +3,7 @@
 > Each line is one collected edition, or one event read issue by issue. Its note lists the single issues to read, in order, for reading on DC Universe Infinite or anywhere else.
 > Series are the 2011–2016 runs unless a year is given. Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2011-2016). Where two runs in this era share a name, the year is given, e.g. Teen Titans (2014).
 > Lines marked "Added" fill gaps in Comic Book Herald's list, checked against Comic Book Treasury, Storytelling DB, Crushing Krisis and Wikipedia.
+> Lines noted "Outside continuity" are stand-alone stories from the same years. They were picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. They don't affect the main story, so they can be read at any time or skipped.
 > Previously: Flashpoint. Next: DC Rebirth.
 
 ## 0) Zero Year: Batman & Superman's Early Years
@@ -83,6 +84,14 @@ Grifter Vol. 1
 > Grifter #1–8
 Resurrection Man Vol. 1
 > Resurrection Man #1–7
+The Ray
+> The Ray #1–4
+> Never collected in a book.
+> Added: not on Comic Book Herald's list.
+My Greatest Adventure
+> My Greatest Adventure #1–6
+> Never collected in a book.
+> Added: not on Comic Book Herald's list.
 
 ### 2.4) Meet the New 52: Earth 2
 Earth 2 Vol. 1
@@ -160,6 +169,10 @@ Birds of Prey Vol. 1
 Huntress: Crossbow at the Crossroads
 > Huntress #1–6
 > Added: not on Comic Book Herald's list.
+The Shade
+> The Shade #1–12
+> Carries on James Robinson's Starman (1994–2001) rather than the New 52. Very well reviewed (8.9 average from 66 critics on Comic Book Roundup).
+> Added: not on Comic Book Herald's list.
 
 ## 6) The Culling
 The Culling: Rise of the Ravagers
@@ -229,14 +242,26 @@ I, Vampire Vol. 1
 > I, Vampire #1–6
 I, Vampire Vol. 2
 > I, Vampire #7–12
+Night Force
+> Night Force #1–7
+> Never collected in a book.
+> Added: not on Comic Book Herald's list.
 Resurrection Man Vol. 2
 > Resurrection Man #0, #8–12; Suicide Squad #9
 Deathstroke Vol. 2
 > Deathstroke (2011) #0, #9–20
+The New 52! FCBD Special Edition
+> The New 52! FCBD Special Edition #1
+> A free preview comic whose lead story sets up Trinity War.
+> Added: not on Comic Book Herald's list.
 The Phantom Stranger Vol. 1
 > The Phantom Stranger #0–5
 Sword of Sorcery Vol. 1
 > Sword of Sorcery #0–8
+National Comics
+> National Comics: Eternity #1; National Comics: Looker #1; National Comics: Rose and Thorn #1; National Comics: Madame X #1
+> Four one-shots, never collected in a book.
+> Added: not on Comic Book Herald's list.
 
 ### 8.5) New 52 Year One: World at War
 G.I. Combat Vol. 1
@@ -274,7 +299,7 @@ Batman Vol. 1
 Batman: The Night of the Owls
 > In order: Batman #7–8 → Red Hood and the Outlaws #8 → Batwing #9 → Nightwing #8 → Batman and Robin #9 → Batgirl #9 → Batman #9 → Red Hood and the Outlaws #9 → Nightwing #9 → Detective Comics #9 → Batman: The Dark Knight #9 → Birds of Prey #9 → Batman Annual #1 → Catwoman #9
 Birds of Prey Vol. 2, continued
-> Birds of Prey #10–13
+> Birds of Prey #0, #10–13
 > Finishes Birds of Prey Vol. 2.
 Batman Vol. 2
 > Batman #10–12
@@ -374,10 +399,21 @@ Threshold Vol. 1
 > Threshold #1–8; Green Lantern: New Guardians Annual #1
 Dial H Vol. 1
 > Dial H #0–6
+Phantom Lady and Doll Man
+> Phantom Lady and Doll Man #1–4
+> Never collected in a book.
+> Added: not on Comic Book Herald's list.
+Human Bomb
+> Human Bomb #1–4
+> Never collected in a book.
+> Added: not on Comic Book Herald's list.
 Grifter Vol. 2
 > Grifter #0, #9–16
 DC Universe Presents Vol. 2
 > DC Universe Presents #0, #9–12
+Before Watchmen: Minutemen
+> Before Watchmen: Minutemen #1–6
+> Outside continuity: Darwyn Cooke's prequel to Watchmen (1986–1987), which isn't in these lists and is best read first. The best reviewed of the Before Watchmen books (8.4 average from 125 critics).
 I, Vampire Vol. 3
 > I, Vampire #0, #13–19
 Dial H Vol. 2
@@ -556,9 +592,16 @@ Superboy Vol. 4
 > Read later, in Superman: Krypton Returns: Superboy #25
 Superman Unchained: Deluxe Edition
 > Superman Unchained #1–9
+Adventures of Superman
+> Adventures of Superman (2013) #1–17
+> Outside continuity: stand-alone Superman stories by different creators, first published digitally. Two of its stories were nominated for 2015 Eisner Awards.
 Supergirl Vol. 4
 > Supergirl #21–24
 > Read later, in Superman: Krypton Returns: Supergirl #25; Superman #25
+Batman Incorporated: Leviathan Strikes!
+> Batman Incorporated: Leviathan Strikes! #1
+> Finishes the Batman Incorporated story that began before Flashpoint, before Batman Incorporated Vol. 1.
+> Added: not on Comic Book Herald's list.
 
 ## 19) Batman: Requiem
 Batman Inc. Vol. 1
@@ -567,8 +610,13 @@ Batman Inc. Vol. 2
 > Batman Incorporated #7–13; Batman Incorporated Special #1
 Damian: Son of Batman
 > Damian: Son of Batman #1–4
-> A possible future for Damian, outside the main continuity.
-> Added: not on Comic Book Herald's list.
+> Outside continuity: a possible future for Damian.
+Batman '66
+> Batman '66 #1–30; Batman '66: The Lost Episode #1
+> Outside continuity: new adventures in the world of the 1966 Batman TV show. On Robot 6's favorite comics of 2013.
+Batman '66 Meets the Green Hornet
+> Batman '66 Meets the Green Hornet #1–6
+> Outside continuity.
 Batman and Robin Vol. 4
 > Batman and Robin #18–23
 
@@ -579,6 +627,9 @@ Batman/Superman Vol. 2
 > Batman/Superman #5–9; Batman/Superman Annual #1; Worlds' Finest #20–21
 Superman/Wonder Woman Vol. 1
 > Superman/Wonder Woman #1–6
+Superman: Lois Lane
+> Superman: Lois Lane #1
+> Added: not on Comic Book Herald's list.
 
 ## 21) New 52 Year Two Redux
 
@@ -643,10 +694,16 @@ Nightwing Vol. 4
 > Nightwing #19–24
 Catwoman Vol. 4
 > Catwoman #19–24, #26; Catwoman Annual #1
+Batman: Joker's Daughter
+> Batman: Joker's Daughter #1
+> Added: not on Comic Book Herald's list.
 Talon Vol. 2
 > Talon #8–17; Birds of Prey #21
 Batman: The Dark Knight Vol. 4
 > Batman: The Dark Knight #22–29
+Batman: Li'l Gotham
+> Batman: Li'l Gotham #1–12
+> Outside continuity: all-ages holiday stories with tiny versions of the Batman cast. Nominated for the 2015 Eisner Award for Best Publication for Kids.
 Birds of Prey Vol. 4
 > Birds of Prey #18–20, #22–24, #26
 > Already read in Talon Vol. 2: Birds of Prey #21; Talon #9
@@ -689,7 +746,7 @@ Birds of Prey Vol. 5
 > Birds of Prey #29–34; Birds of Prey: Futures End #1
 > Already read in DC Comics: Zero Year: Birds of Prey #25
 Batgirl Vol. 5
-> Batgirl #28–34; Batgirl Annual #2
+> Batgirl #28–34; Batgirl Annual #2; Batgirl: Futures End #1
 > Already read in Batman: Gothtopia: Batgirl #27
 Catwoman Vol. 5
 > Catwoman #29–34
@@ -697,6 +754,9 @@ Catwoman Vol. 5
 Batwing Vol. 5
 > Batwing #29–34; Batwing: Futures End #1
 > Already read in Batman: Gothtopia: Batwing #27–28
+Batman Black and White Vol. 4
+> Batman Black and White (2013) #1–6
+> Outside continuity: an anthology of short black-and-white Batman stories by top creators. One of its stories was nominated for the 2015 Eisner Award for Best Short Story.
 
 ## 23) Green Lantern: Uprising
 Green Lantern Corps Vol. 5
@@ -746,7 +806,7 @@ Justice League Vol. 6
 Justice League Dark Vol. 5
 > Justice League Dark #30–34; Justice League Dark: Futures End #1
 Trinity of Sin: Pandora Vol. 2
-> Trinity of Sin: Pandora #10–14
+> Trinity of Sin: Pandora #10–14; Trinity of Sin: Pandora: Futures End #1
 > Already read in Forever Evil: Blight: Trinity of Sin: Pandora #6–9
 
 ## 25) After Evil
@@ -771,7 +831,7 @@ Trinity of Sin: The Wages of Sin
 > Trinity of Sin #1–6
 > Added: not on Comic Book Herald's list.
 Harley Quinn Vol. 3
-> Harley Quinn #14–16; Harley Quinn Valentine's Day Special #1; Harley Quinn Holiday Special #1
+> Harley Quinn #14–16; Harley Quinn Valentine's Day Special #1; Harley Quinn Holiday Special #1; Harley Quinn Annual #1
 Harley Quinn and Power Girl
 > Harley Quinn and Power Girl #1–6
 Infinity Man and the Forever People Vol. 1
@@ -801,9 +861,9 @@ Batwoman Vol. 6
 
 ### 25.6) After Evil: Superteams
 Teen Titans Vol. 5
-> Teen Titans (2011) #24–30; Teen Titans (2011) Annual #2
+> Teen Titans (2011) #24–30; Teen Titans (2011) Annual #2; Teen Titans: Futures End #1
 New Suicide Squad Vol. 1
-> New Suicide Squad #1–8
+> New Suicide Squad #1–8; New Suicide Squad: Futures End #1
 Justice League United Vol. 1
 > Justice League United #0–5
 Justice League United Vol. 2
@@ -878,7 +938,7 @@ Earth 2: World's End Vol. 2
 The New 52: Futures End Vol. 1
 > The New 52: Futures End #0–17
 The New 52: Futures End Vol. 2
-> The New 52: Futures End #18–30
+> The New 52: Futures End #18–30; Booster Gold: Futures End #1
 The New 52: Futures End Vol. 3
 > The New 52: Futures End #31–48
 
@@ -905,10 +965,10 @@ Infinity Man and the Forever People Vol. 1, continued
 > Infinity Man and the Forever People #7–9; Infinity Man and the Forever People: Futures End #1
 > Finishes Infinity Man and the Forever People Vol. 1.
 Green Lantern Vol. 6
-> Green Lantern #38–40
+> Green Lantern #38–40; Green Lantern: Futures End #1
 > Already read in Green Lantern/New Gods: Godhead: Green Lantern #35–37; Green Lantern Annual #3
 Green Lantern Corps Vol. 6
-> Green Lantern Corps #38–40
+> Green Lantern Corps #38–40; Green Lantern Corps: Futures End #1
 > Already read in Green Lantern/New Gods: Godhead: Green Lantern Corps #35–37
 Red Lanterns Vol. 6
 > Red Lanterns #38–40; Red Lanterns: Futures End #1
@@ -917,7 +977,7 @@ Sinestro Vol. 2
 > Sinestro #9–11; Sinestro Annual #1
 > Already read in Green Lantern/New Gods: Godhead: Sinestro #6–8
 Green Lantern: New Guardians Vol. 6
-> Green Lantern: New Guardians #38–40
+> Green Lantern: New Guardians #38–40; Green Lantern: New Guardians: Futures End #1
 > Already read in Green Lantern/New Gods: Godhead: Green Lantern: New Guardians #35–37
 
 ## 31) New 52 Seeks New Life as Old Series Conclude
@@ -950,11 +1010,11 @@ Sinestro Vol. 3
 Harley Quinn Vol. 4: A Call to Arms
 > Harley Quinn #17–21; Harley Quinn Road Trip Special #1
 Harley Quinn Vol. 5: The Joker's Last Laugh
-> Harley Quinn #22–25
+> Harley Quinn #22–25; Harley Quinn: Be Careful What You Wish For Special Edition #1
 Green Arrow Vol. 7
 > Green Arrow #35–40
 Catwoman Vol. 6
-> Catwoman #35–40; Catwoman Annual #2
+> Catwoman #35–40; Catwoman Annual #2; Catwoman: Futures End #1
 Wonder Woman Vol. 7
 > Wonder Woman #36–40; Wonder Woman Annual #1
 Action Comics Vol. 7
@@ -1029,6 +1089,9 @@ Starfire Vol. 1: Welcome Home
 Constantine: The Hellblazer Vol. 1
 > Constantine: The Hellblazer #1–6
 > Added: not on Comic Book Herald's list.
+The Sandman: Overture
+> The Sandman: Overture #1–6
+> Outside continuity: Neil Gaiman's prequel to The Sandman (1989–1996), which isn't in these lists and is best read first. Won the 2016 Hugo Award; J.H. Williams III won the 2015 Eisner Award for Best Painter for it.
 Red Hood/Arsenal Vol. 1
 > Red Hood/Arsenal #1–6
 Batman and Robin Eternal Vol. 1
@@ -1071,6 +1134,9 @@ Prez Vol. 1
 > Added: not on Comic Book Herald's list.
 Wonder Woman Vol. 8
 > Wonder Woman #41–47
+The Legend of Wonder Woman Vol. 1: Origins
+> The Legend of Wonder Woman (2016) #1–9
+> Outside continuity: Renae De Liz's retelling of Diana's origin, set in World War II. Nominated for the 2016 Eisner Award for Best Digital Comic. The digital edition splits the same story into 27 chapters.
 Action Comics Vol. 8: Truth
 > Action Comics #41–47
 Green Lantern Vol. 7
@@ -1118,6 +1184,10 @@ Harley Quinn Vol. 6: Black, White and Red All Over
 > Harley Quinn #26–30
 Harley Quinn and Her Gang of Harleys
 > Harley Quinn and Her Gang of Harleys #1–6
+> Added: not on Comic Book Herald's list.
+Harley's Little Black Book
+> Harley's Little Black Book #1–6
+> The last issues came out in 2016–2017, during DC Rebirth.
 > Added: not on Comic Book Herald's list.
 Starfire Vol. 2: A Matter of Time
 > Starfire #7–12
@@ -1259,7 +1329,7 @@ Batman Beyond Vol. 3
 > Added: not on Comic Book Herald's list.
 Superman: American Alien
 > Superman: American Alien #1–7
-> Outside regular continuity, so it can be read at any point.
+> Outside continuity, so it can be read at any point.
 Superman: The Coming of the Supermen
 > Superman: The Coming of the Supermen #1–6
 > Added: not on Comic Book Herald's list.

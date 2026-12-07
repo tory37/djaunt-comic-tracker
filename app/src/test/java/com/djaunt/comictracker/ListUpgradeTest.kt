@@ -129,7 +129,9 @@ class ListUpgradeTest {
             assertEquals(version, bundled("new-52"), n52Now.lists.single().text)
             val items = ListFormat.parse(bundled("new-52")).items
             assertTrue(version, items.none { it.title in epilogue })
-            assertTrue(version, items.all { it.key in n52Now.progress.getValue("new-52") })
+            // Every line 0.1.18 had counts as read; lines added in 0.1.19 are new stories, so they stay unread.
+            val in018 = ListFormat.parse(javaClass.getResource("/lists-0.1.18/new-52.txt")!!.readText()).keys
+            assertTrue(version, items.filter { it.key in in018 }.all { it.key in n52Now.progress.getValue("new-52") })
         }
     }
 
@@ -167,6 +169,22 @@ class ListUpgradeTest {
         assertEquals(listOf("The Flash Vol. 1: The Dastardly Death of the Rogues"), added.map { it.title })
         assertTrue(kept.all { it.key in s.progress.getValue("flashpoint") })
         assertTrue(added.single().key !in s.progress.getValue("flashpoint"))
+    }
+
+    @Test
+    fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
+        for (id in listOf("new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
+            val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
+            if (text.trimEnd() == bundled(id).trimEnd()) continue
+            val oldKeys = ListFormat.parse(text).items.map { it.key }
+            val s = upgrade(stateWith(id, text, oldKeys))
+            assertEquals(id, bundled(id), s.lists.single().text)
+            val now = ListFormat.parse(bundled(id))
+            // No line was renamed or dropped, so no progress is orphaned.
+            assertTrue(id, oldKeys.all { it in now.keys })
+            assertTrue(id, oldKeys.all { it in s.progress.getValue(id) })
+            assertTrue(id, now.items.size >= oldKeys.size)
+        }
     }
 
     @Test

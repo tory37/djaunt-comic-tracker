@@ -96,7 +96,7 @@ class ListFormatTest {
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
-        assertEquals(474, n52.items.size)
+        assertEquals(494, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
         // One line per book or event, so no issue-by-issue groups.
@@ -115,10 +115,10 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
         val expected = listOf(
-            Triple("dc-rebirth", "DC Rebirth", 396),
-            Triple("infinite-frontier", "Infinite Frontier", 152),
-            Triple("dawn-of-dc", "Dawn of DC", 98),
-            Triple("all-in", "DC All In", 133),
+            Triple("dc-rebirth", "DC Rebirth", 448),
+            Triple("infinite-frontier", "Infinite Frontier", 196),
+            Triple("dawn-of-dc", "Dawn of DC", 112),
+            Triple("all-in", "DC All In", 160),
             Triple("absolute", "Absolute Universe", 34),
         )
         for ((id, title, count) in expected) {
@@ -128,7 +128,10 @@ class ListFormatTest {
             // Titles are unique, so each line keeps its own progress, and no title was split into issues.
             assertEquals(id, list.items.size, list.keys.size)
             assertEquals(id, 0, list.entries.filterIsInstance<Group>().size)
-            val noIssues = list.items.filter { item -> '#' !in item.title && item.notes.none { '#' in it } }
+            // A graphic novel has no issues: its note says so instead.
+            val noIssues = list.items.filter { item ->
+                '#' !in item.title && item.notes.none { '#' in it || "graphic novel, read as one book" in it }
+            }
             assertEquals(id, emptyList<String>(), noIssues.map { it.title })
         }
         // The Flashpoint epilogue, in reading order.
