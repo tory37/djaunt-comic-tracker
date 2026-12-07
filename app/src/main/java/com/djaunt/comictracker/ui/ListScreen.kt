@@ -770,8 +770,10 @@ fun ReadOnDcDialog(
         text = {
             Column {
                 Text(
-                    "Tap an issue to find it on DC Universe Infinite. Its name is copied too, " +
-                        "so you can paste it into the DC app's search.",
+                    if (launchApp != null) "Tap an issue to copy its name and open the DC app. " +
+                        "Paste the name into the app's search."
+                    else "Tap an issue to search for it on the DC Universe Infinite website. " +
+                        "Its name is copied too.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

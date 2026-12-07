@@ -20,21 +20,24 @@ object DcInfinite {
             .build()
 
     /**
-     * Searches DC Universe Infinite for [query]: in the DC app if it takes the
-     * link, otherwise in the browser. The query is also copied, so it can be
-     * pasted into the app's search if the browser opened instead.
+     * Finds [query] on DC Universe Infinite. The query is copied first. If the
+     * DC app is installed it opens at its own start screen, ready for the query
+     * to be pasted into its search: the app takes dcuniverseinfinite.com links
+     * but shows a black screen for search links. Without the DC app, the
+     * website's search opens in the browser.
      */
     fun search(context: Context, query: String) {
         copy(context, query)
-        val view = Intent(Intent.ACTION_VIEW, searchUri(query)).addCategory(Intent.CATEGORY_BROWSABLE)
-        try {
-            context.startActivity(Intent(view).setPackage(PACKAGE))
-            return
-        } catch (_: ActivityNotFoundException) {
-            // The DC app isn't installed or doesn't take search links.
+        launchIntent(context)?.let { app ->
+            try {
+                context.startActivity(app)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Uninstalled since; fall back to the website.
+            }
         }
         try {
-            context.startActivity(view)
+            context.startActivity(Intent(Intent.ACTION_VIEW, searchUri(query)).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(context, "No app here can open web links.", Toast.LENGTH_SHORT).show()
         }

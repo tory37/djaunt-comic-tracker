@@ -50,9 +50,10 @@ there: an award or nomination, a best-of-the-year list, or very strong reviews
 - Long-press a comic → *Mark read up to here* (handy when you start partway through).
 - Long-press a section header → mark the whole section read/unread.
 - **Read on DC Universe Infinite:** the book button on each line lists its issues
-  in order; tap one to search for it on DC Universe Infinite (in the DC app if it
-  takes the link, otherwise in the browser). The issue's name is copied too, for
-  pasting into the DC app's search, and the line remembers the issue you opened last.
+  in order; tap one to copy its name and open the DC app, then paste it into the
+  app's search. Without the DC app, the website's search opens in the browser
+  instead. Android shows its own "copied" popup; it can be ignored. The line
+  remembers the issue you opened last.
 - Create, edit, duplicate, reorder, share and delete lists. Import a list from a `.txt` file.
 - **Sync with GitHub** (optional, free): lists and progress are kept in a secret
   gist, so they're backed up, shared between phones, and editable in a browser.
