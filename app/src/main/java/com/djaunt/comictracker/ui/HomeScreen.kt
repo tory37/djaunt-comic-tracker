@@ -56,6 +56,21 @@ import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.model.ListFormat
 import com.djaunt.comictracker.sync.SyncStatus
+import com.djaunt.comictracker.ui.theme.Comic
+import com.djaunt.comictracker.ui.theme.ComicAlertDialog
+import com.djaunt.comictracker.ui.theme.ComicBurst
+import com.djaunt.comictracker.ui.theme.ComicFab
+import com.djaunt.comictracker.ui.theme.ComicMenu
+import com.djaunt.comictracker.ui.theme.ComicPanel
+import com.djaunt.comictracker.ui.theme.ComicProgressBar
+import com.djaunt.comictracker.ui.theme.ComicTitle
+import com.djaunt.comictracker.ui.theme.ComicTopBar
+import com.djaunt.comictracker.ui.theme.SpeechBubble
+import com.djaunt.comictracker.ui.theme.comicPage
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -121,14 +136,11 @@ fun HomeScreen(
     }
 
     Scaffold(
+        modifier = Modifier.comicPage(),
+        containerColor = Color.Transparent,
         topBar = {
-            TopAppBar(
-                title = { Text("Comic Tracker") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+            ComicTopBar(
+                title = { ComicTitle("Comic Tracker", style = MaterialTheme.typography.headlineMedium) },
                 actions = {
                     if (syncStatus != null) {
                         IconButton(onClick = onSync) {
@@ -144,7 +156,7 @@ fun HomeScreen(
                     }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(text = { Text("Import list from file") }, onClick = {
                                 menuOpen = false; importList.launch(arrayOf("text/*"))
                             })
@@ -171,13 +183,7 @@ fun HomeScreen(
                 },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onNew,
-                icon = { Icon(Icons.Default.Add, null) },
-                text = { Text("New list") },
-            )
-        },
+        floatingActionButton = { ComicFab("New list", Icons.Default.Add, onNew) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (state.lists.isEmpty()) {
@@ -186,18 +192,22 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("No reading lists yet", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Tap “New list” and paste in a reading order, or restore the built-in lists from the menu.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                ComicBurst(Modifier.size(150.dp)) {
+                    Text("EMPTY!", style = MaterialTheme.typography.headlineMedium, color = Comic.colors.onCaption)
+                }
+                Spacer(Modifier.height(20.dp))
+                SpeechBubble {
+                    Text(
+                        "No reading lists yet. Tap “New list” and paste in a reading order, or restore the built-in lists from the menu.",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             }
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 12.dp, top = 16.dp, bottom = 110.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(state.lists, key = { it.id }) { stored ->
                     val index = state.lists.indexOf(stored)
@@ -218,7 +228,7 @@ fun HomeScreen(
     }
 
     confirmDelete?.let { list ->
-        AlertDialog(
+        ComicAlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Delete “${repo.parsed(list).title}”?") },
             text = { Text("This removes the list and its read progress.") },
@@ -249,19 +259,20 @@ private fun ListCard(
     val next = list.upNext(read)
     var menu by remember { mutableStateOf(false) }
 
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    val c = Comic.colors
+    ComicPanel(Modifier.fillMaxWidth(), onClick = onOpen) {
         Column(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     list.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f).padding(top = 6.dp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "List options") }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    ComicMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
                         if (canMoveUp) DropdownMenuItem(text = { Text("Move up") }, onClick = { menu = false; repo.move(stored.id, -1) })
                         if (canMoveDown) DropdownMenuItem(text = { Text("Move down") }, onClick = { menu = false; repo.move(stored.id, 1) })
@@ -272,27 +283,42 @@ private fun ListCard(
                 }
             }
             Column(Modifier.padding(end = 16.dp)) {
-                LinearProgressIndicator(
-                    progress = { progress.fraction },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    drawStopIndicator = {},
-                )
-                Text(
-                    "${progress.read} of ${progress.total} read · ${progress.percent}%",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    when {
-                        progress.total == 0 -> "Empty list — tap ⋮ → Edit to add comics"
-                        next == null -> "All done! 🎉"
-                        else -> "Up next: ${next.title}"
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                ComicProgressBar(progress.fraction, Modifier.padding(top = 2.dp, bottom = 6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${progress.read} of ${progress.total} read",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = c.red)
+                }
+                Spacer(Modifier.height(8.dp))
+                when {
+                    progress.total == 0 -> Text(
+                        "Empty list — tap ⋮ → Edit to add comics",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    next == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        ComicBurst(Modifier.size(86.dp), points = 11) {
+                            Text("KAPOW!", style = MaterialTheme.typography.titleMedium, color = c.onCaption)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text("All read!", style = MaterialTheme.typography.headlineSmall, color = c.red)
+                    }
+                    else -> SpeechBubble(Modifier.fillMaxWidth()) {
+                        Column {
+                            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = c.red)
+                            Text(
+                                next.title,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -300,7 +326,7 @@ private fun ListCard(
 
 @Composable
 fun FormatHelpDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    ComicAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("List format") },
         text = {

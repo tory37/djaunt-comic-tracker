@@ -62,6 +62,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.sync.SyncConfig
 import com.djaunt.comictracker.sync.SyncManager
 import com.djaunt.comictracker.sync.SyncStatus
+import com.djaunt.comictracker.ui.theme.Comic
+import com.djaunt.comictracker.ui.theme.ComicAlertDialog
+import com.djaunt.comictracker.ui.theme.ComicBurst
+import com.djaunt.comictracker.ui.theme.ComicButton
+import com.djaunt.comictracker.ui.theme.ComicPanel
+import com.djaunt.comictracker.ui.theme.ComicTitle
+import com.djaunt.comictracker.ui.theme.ComicTopBar
+import com.djaunt.comictracker.ui.theme.comicFieldColors
+import com.djaunt.comictracker.ui.theme.comicPage
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 
 @Composable
@@ -90,17 +100,14 @@ fun SyncContent(
     onBack: () -> Unit,
 ) {
     Scaffold(
+        modifier = Modifier.comicPage(),
+        containerColor = Color.Transparent,
         topBar = {
-            TopAppBar(
-                title = { Text("Sync with GitHub") },
+            ComicTopBar(
+                title = { ComicTitle("Sync with GitHub", style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
             )
         },
     ) { padding ->
@@ -111,7 +118,7 @@ fun SyncContent(
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (config.connected) {
                 Connected(config, status, onSyncNow, onDisconnect)
@@ -161,10 +168,14 @@ private fun NotConnected(config: SyncConfig, onConnect: suspend (String) -> Stri
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(8.dp))
-        FilledTonalButton(onClick = { uri.openUri(SyncManager.TOKEN_URL) }) {
-            Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+        ComicButton(
+            onClick = { uri.openUri(SyncManager.TOKEN_URL) },
+            color = Comic.colors.yellow,
+            contentColor = Comic.colors.onCaption,
+        ) {
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Create token on GitHub")
+            Text("CREATE TOKEN ON GITHUB")
         }
         Spacer(Modifier.height(4.dp))
         Text(
@@ -188,17 +199,18 @@ private fun NotConnected(config: SyncConfig, onConnect: suspend (String) -> Stri
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             isError = error != null,
+            colors = comicFieldColors(),
             supportingText = error?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        Button(onClick = ::connect, enabled = token.isNotBlank() && !busy) {
+        ComicButton(onClick = ::connect, enabled = token.isNotBlank() && !busy) {
             if (busy) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
                 Spacer(Modifier.width(8.dp))
-                Text("Connecting…")
+                Text("CONNECTING…")
             } else {
-                Text("Connect")
+                Text("CONNECT")
             }
         }
     }
@@ -216,7 +228,7 @@ private fun Connected(config: SyncConfig, status: SyncStatus, onSyncNow: () -> U
     val uri = LocalUriHandler.current
     var confirm by remember { mutableStateOf(false) }
 
-    Card(Modifier.fillMaxWidth()) {
+    ComicPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -248,12 +260,16 @@ private fun Connected(config: SyncConfig, status: SyncStatus, onSyncNow: () -> U
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onSyncNow, enabled = status != SyncStatus.Syncing) { Text("Sync now") }
+                ComicButton(onClick = onSyncNow, enabled = status != SyncStatus.Syncing) { Text("SYNC NOW") }
                 config.gistUrl?.takeIf { it.isNotEmpty() }?.let { url ->
-                    OutlinedButton(onClick = { uri.openUri(url) }) {
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+                    ComicButton(
+                        onClick = { uri.openUri(url) },
+                        color = Comic.colors.panel,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Open gist")
+                        Text("OPEN GIST")
                     }
                 }
             }
@@ -279,7 +295,7 @@ private fun Connected(config: SyncConfig, status: SyncStatus, onSyncNow: () -> U
     TextButton(onClick = { confirm = true }) { Text("Disconnect this phone") }
 
     if (confirm) {
-        AlertDialog(
+        ComicAlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text("Stop syncing this phone?") },
             text = { Text("Your lists stay on this phone and the gist stays on GitHub. The token is forgotten.") },
@@ -291,14 +307,17 @@ private fun Connected(config: SyncConfig, status: SyncStatus, onSyncNow: () -> U
 
 @Composable
 private fun Step(n: Int, title: String, content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text("$n. $title", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    ComicPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ComicBurst(Modifier.size(46.dp), points = 9) {
+                    Text("$n", style = MaterialTheme.typography.headlineSmall, color = Comic.colors.onCaption)
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(title.uppercase(), style = MaterialTheme.typography.headlineSmall)
+            }
             Spacer(Modifier.height(8.dp))
-            content()
+            Column(Modifier.padding(start = 4.dp)) { content() }
         }
     }
 }
@@ -306,7 +325,7 @@ private fun Step(n: Int, title: String, content: @Composable () -> Unit) {
 @Composable
 private fun Info(title: String, body: String) {
     Column {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(title.uppercase(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(2.dp))
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -12,6 +12,8 @@ import com.djaunt.comictracker.ui.ListScreen
 import com.djaunt.comictracker.ui.SyncContent
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.djaunt.comictracker.ui.FormatHelpDialog
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +67,24 @@ class ScreenshotTest {
 
     @Test
     fun editor() = shot("5-editor") { EditScreen(repo, "flashpoint") {} }
+
+    @Test
+    fun homeAllRead() {
+        repo.setRead("flashpoint", repo.parsed(repo.find("flashpoint")!!).items.map { it.key }, true)
+        shot("8-home-all-read", dark = true) { HomeScreen(repo, {}, {}, {}) }
+    }
+
+    @Test
+    fun dialog() {
+        compose.setContent {
+            ComicTrackerTheme {
+                ListScreen(repo, "flashpoint", {}, {})
+                FormatHelpDialog {}
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/screenshots/9-dialog.png")
+    }
 
     @Test
     fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }

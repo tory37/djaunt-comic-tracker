@@ -36,6 +36,16 @@ import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
 import com.djaunt.comictracker.model.ListFormat
+import com.djaunt.comictracker.ui.theme.Comic
+import com.djaunt.comictracker.ui.theme.ComicAlertDialog
+import com.djaunt.comictracker.ui.theme.ComicButton
+import com.djaunt.comictracker.ui.theme.ComicTitle
+import com.djaunt.comictracker.ui.theme.ComicTopBar
+import com.djaunt.comictracker.ui.theme.comicFieldColors
+import com.djaunt.comictracker.ui.theme.comicPage
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 
 private const val STARTER = """## Part 1
 > Notes start with >
@@ -80,18 +90,28 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
 
     BackHandler(onBack = ::close)
 
+    val c = Comic.colors
     Scaffold(
+        modifier = Modifier.comicPage(),
+        containerColor = Color.Transparent,
         topBar = {
-            TopAppBar(
+            ComicTopBar(
                 navigationIcon = { IconButton(onClick = ::close) { Icon(Icons.Default.Close, "Cancel") } },
-                title = { Text(if (listId == null) "New list" else "Edit list") },
+                title = { ComicTitle(if (listId == null) "New list" else "Edit list", style = MaterialTheme.typography.headlineSmall) },
                 actions = {
                     IconButton(onClick = { showHelp = true }) {
                         Icon(Icons.AutoMirrored.Filled.HelpOutline, "Format help")
                     }
-                    TextButton(onClick = ::save, enabled = title.isNotBlank()) {
-                        Icon(Icons.Default.Check, null)
-                        Text("Save", modifier = Modifier.padding(start = 4.dp))
+                    ComicButton(
+                        onClick = ::save,
+                        enabled = title.isNotBlank(),
+                        color = c.yellow,
+                        contentColor = c.onCaption,
+                        shadow = 3.dp,
+                        modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 3.dp),
+                    ) {
+                        Icon(Icons.Default.Check, null, Modifier.size(20.dp))
+                        Text("SAVE", modifier = Modifier.padding(start = 4.dp))
                     }
                 },
             )
@@ -103,6 +123,7 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
                 .padding(padding)
                 .imePadding()
                 .padding(horizontal = 16.dp)
+                .padding(top = 12.dp)
         ) {
             OutlinedTextField(
                 value = title,
@@ -110,6 +131,8 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
                 label = { Text("List name") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                colors = comicFieldColors(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(Modifier.padding(vertical = 6.dp)) {
@@ -130,6 +153,7 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
                 onValueChange = { body = it },
                 label = { Text("Comics, one per line") },
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                colors = comicFieldColors(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -142,7 +166,7 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
     if (showHelp) FormatHelpDialog(onDismiss = { showHelp = false })
 
     if (confirmDiscard) {
-        AlertDialog(
+        ComicAlertDialog(
             onDismissRequest = { confirmDiscard = false },
             title = { Text("Discard changes?") },
             confirmButton = { TextButton(onClick = { confirmDiscard = false; onDone(null) }) { Text("Discard") } },
