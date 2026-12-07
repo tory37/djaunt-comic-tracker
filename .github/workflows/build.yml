@@ -1,20 +1,26 @@
-name: Build APK
+name: Build & release APK
+
+# Builds on every push to the default branch and publishes a GitHub Release
+# (tag v<versionName>) with comic-tracker.apk attached. Pushes to other
+# branches skip the job, so they don't use Actions minutes.
+# If scripts/publish-release.sh already published this version, the release
+# step is skipped.
 
 on:
   push:
-    branches: ["**"]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write  # needed to attach the APK to a GitHub Release on version tags
+  contents: write
 
 jobs:
   build:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history: the version number is the commit count
 
       - uses: actions/setup-java@v4
         with:
@@ -29,21 +35,23 @@ jobs:
       - name: Build release APK
         run: ./gradlew assembleRelease
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk comic-tracker.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk comic-tracker.apk
+          VERSION=$(grep -o '"versionName": *"[^"]*"' app/build/outputs/apk/release/output-metadata.json | sed -E 's/.*"([^"]*)"$/\1/')
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists; skipping."
+          else
+            gh release create "v$VERSION" comic-tracker.apk \
+              --target "$GITHUB_SHA" \
+              --title "Comic Tracker $VERSION" \
+              --notes "Built from $(git log -1 --format='%h: %s'). Open comic-tracker.apk on your Android phone to install."
+          fi
 
       - uses: actions/upload-artifact@v4
-        with:
-          name: comic-tracker-apk
-          path: comic-tracker.apk
-
-      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots
           path: app/build/screenshots/
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: comic-tracker.apk

@@ -54,14 +54,23 @@ To ship a new built-in list, drop a `.txt` file there and add its name to
 
 ## Installing
 
-Every push builds an APK in GitHub Actions (**Actions → latest run → Artifacts →
-comic-tracker-apk**). Pushing a tag like `v0.1.0` also publishes it on the
-**Releases** page, which is the easiest place to download it from a phone.
+Download **comic-tracker.apk** from the repo's **Releases** page on your phone
+and open it. The newest build is always at
+[releases/latest/download/comic-tracker.apk](https://github.com/tory37/djaunt-comic-tracker/releases/latest/download/comic-tracker.apk)
+(you need to be logged in to GitHub, since the repo is private).
+You'll need to allow "Install unknown apps" for your browser.
 
-You'll need to allow "Install unknown apps" for your browser or file manager.
-All builds are signed with the same key (`app/debug.keystore`, committed on
-purpose), so new versions install over old ones and keep your progress.
-That key is public, so use a private one before publishing to the Play Store.
+New releases get published two ways:
+
+- **Automatically:** GitHub Actions builds every push to the default branch and
+  publishes a release (`v0.1.<commit count>`), when Actions minutes are available.
+- **Manually, without Actions:** `scripts/publish-release.sh` builds locally and
+  creates the release through the GitHub API (needs the `gh` CLI, logged in).
+
+Every commit gets a higher version number, and all builds are signed with the same
+key (`app/debug.keystore`, committed on purpose), so new versions install over
+old ones and keep your progress. That key is public, so use a private one before
+publishing to the Play Store.
 
 ## Building
 
