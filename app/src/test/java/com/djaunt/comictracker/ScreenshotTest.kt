@@ -10,6 +10,8 @@ import com.djaunt.comictracker.sync.SyncComparison
 import com.djaunt.comictracker.sync.SyncConfig
 import com.djaunt.comictracker.sync.SyncStatus
 import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.ReadOnDcDialog
+import com.djaunt.comictracker.model.IssueNotes
 import com.djaunt.comictracker.ui.Overwrite
 import com.djaunt.comictracker.ui.OverwriteDialog
 import com.djaunt.comictracker.ui.SyncContent
@@ -87,6 +89,19 @@ class ScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("build/screenshots/9-dialog.png")
+    }
+
+    @Test
+    fun readOnDc() {
+        val item = repo.parsed(repo.find("new-52")!!).items.first { it.title == "Batman Vol. 5" }
+        compose.setContent {
+            ComicTrackerTheme {
+                ListScreen(repo, "new-52", {}, {})
+                ReadOnDcDialog(item.title, IssueNotes.issues(item), "Batman #27", null, {}, {})
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/screenshots/10-read-on-dc.png")
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.djaunt.comictracker.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,13 +15,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -71,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
+import com.djaunt.comictracker.model.IssueNotes
 import com.djaunt.comictracker.model.Item
 import com.djaunt.comictracker.model.ReadingList
 import com.djaunt.comictracker.ui.theme.Comic
@@ -241,6 +248,8 @@ fun ListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Row.ItemRow?>(null) }
+    var reading by remember { mutableStateOf<Pair<Item, List<String>>?>(null) }
+    val opened = remember { OpenedIssues(context) }
     var sectionDialog by remember { mutableStateOf<Row.HeadingRow?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     var initialScrollDone by rememberSaveable { mutableStateOf(false) }
@@ -423,6 +432,15 @@ fun ListScreen(
                             row,
                             onToggle = { repo.toggle(listId, row.item.key) },
                             onLongClick = { detail = row },
+                            onOpen = {
+                                val issues = IssueNotes.issues(row.item)
+                                if (issues.size > 1) {
+                                    reading = row.item to issues
+                                } else {
+                                    // One issue, or a book with none listed (a graphic novel): go straight there.
+                                    DcInfinite.search(context, issues.firstOrNull() ?: row.item.title)
+                                }
+                            },
                         )
                     }
                 }
@@ -465,6 +483,21 @@ fun ListScreen(
                     detail = null
                 }) { Text("Unread from here on") }
             },
+        )
+    }
+
+    reading?.let { (item, issues) ->
+        ReadOnDcDialog(
+            title = item.title,
+            issues = issues,
+            lastOpened = opened.get(listId, item.key),
+            launchApp = DcInfinite.launchIntent(context),
+            onOpen = { issue ->
+                opened.set(listId, item.key, issue)
+                reading = null
+                DcInfinite.search(context, issue)
+            },
+            onDismiss = { reading = null },
         )
     }
 
@@ -648,7 +681,7 @@ private fun GroupHeader(row: Row.GroupRow, onToggleCollapse: () -> Unit, onToggl
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () -> Unit) {
+private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () -> Unit, onOpen: () -> Unit) {
     val c = Comic.colors
     val inGroup = row.member >= 0
     val ink = MaterialTheme.colorScheme.onSurface
@@ -668,7 +701,7 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                 }
             )
             .combinedClickable(onClick = onToggle, onLongClick = onLongClick)
-            .padding(start = if (inGroup) 10.dp else 4.dp, end = 12.dp),
+            .padding(start = if (inGroup) 10.dp else 4.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (inGroup) {
@@ -707,5 +740,85 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
+        IconButton(onClick = onOpen) {
+            Icon(
+                Icons.AutoMirrored.Filled.MenuBook,
+                "Read on DC Universe Infinite",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
+}
+
+/** The issues of one line, each a tap away from DC Universe Infinite. */
+@Composable
+fun ReadOnDcDialog(
+    title: String,
+    issues: List<String>,
+    lastOpened: String?,
+    launchApp: android.content.Intent?,
+    onOpen: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = Comic.colors
+    val context = LocalContext.current
+    val last = issues.indexOf(lastOpened)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (last - 1).coerceAtLeast(0))
+    ComicAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                Text(
+                    "Tap an issue to find it on DC Universe Infinite. Its name is copied too, " +
+                        "so you can paste it into the DC app's search.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(state = listState, modifier = Modifier.heightIn(max = 400.dp)) {
+                    itemsIndexed(issues) { i, issue ->
+                        val next = last >= 0 && i == last + 1
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(if (next) c.highlight else Color.Transparent)
+                                .clickable { onOpen(issue) }
+                                .padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "${i + 1}.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(30.dp),
+                            )
+                            Text(
+                                issue,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (next) FontWeight.Bold else FontWeight.Normal,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (i == last) {
+                                ComicTag("LAST OPENED", modifier = Modifier.padding(start = 6.dp))
+                            } else if (next) {
+                                ComicTag("NEXT", color = c.red, contentColor = Color.White, modifier = Modifier.padding(start = 6.dp))
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.OpenInNew,
+                                null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 8.dp).size(18.dp),
+                            )
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        dismissButton = launchApp?.let { intent ->
+            { TextButton(onClick = { onDismiss(); context.startActivity(intent) }) { Text("Open the DC app") } }
+        },
+    )
 }

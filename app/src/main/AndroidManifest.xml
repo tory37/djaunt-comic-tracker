@@ -4,6 +4,11 @@
     <!-- Only used to sync with your GitHub gist, if you turn that on. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Lets the "Read on DC Universe Infinite" buttons open the DC app when it's installed. -->
+    <queries>
+        <package android:name="com.wb.goog.dcuniverse" />
+    </queries>
+
     <application
         android:name=".ComicTrackerApp"
         android:allowBackup="true"
