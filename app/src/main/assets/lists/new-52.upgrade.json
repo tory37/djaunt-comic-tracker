@@ -1,5 +1,5 @@
 {
- "previous": ["5b411163290a2613f58930346ea273c457786ab37fdbc1139b9d924a2498e9ee"],
+ "previous": ["2b47dc9a8e300f2d270747eff8712105354ee672c8c95f56d84e8a8f1f4fbf09", "5b411163290a2613f58930346ea273c457786ab37fdbc1139b9d924a2498e9ee"],
  "rules": [
   {"key": "culling rise of ravagers", "any": [["culling rise of ravagers"], ["superboy #8", "legion lost #8", "teen titans #8", "teen titans annual #1", "superboy #9", "legion lost #9", "teen titans #9"]]},
   {"key": "batman night of owls", "any": [["batman night of owls"], ["batman #7", "batman #8", "red hood and outlaws #8", "batwing #9", "nightwing #8", "batman and robin #9", "batgirl #9", "batman #9", "red hood and outlaws #9", "nightwing #9", "detective comics #9", "batman dark knight #9", "birds of prey #9", "batman annual #1", "catwoman #9"]]},

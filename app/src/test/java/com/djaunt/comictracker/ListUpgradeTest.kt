@@ -110,6 +110,28 @@ class ListUpgradeTest {
     }
 
     @Test
+    fun theEpilogueMovesFromFlashpointToTheEndOfTheNew52() {
+        val epilogue = listOf("Flash/Batman: The Button", "Batman (2016) #50", "Flashpoint Beyond")
+
+        val fp = javaClass.getResource("/lists-0.1.14/flashpoint.txt")!!.readText()
+        val fpRead = ListFormat.parse(fp).items.map { it.key }
+        val fpNow = upgrade(stateWith("flashpoint", fp, fpRead))
+        assertEquals(bundled("flashpoint"), fpNow.lists.single().text)
+        val fpItems = ListFormat.parse(bundled("flashpoint")).items
+        assertTrue(fpItems.none { it.title in epilogue })
+        assertTrue(fpItems.all { it.key in fpNow.progress.getValue("flashpoint") })
+
+        val n52 = javaClass.getResource("/lists-0.1.8/new-52.txt")!!.readText()
+        val n52Read = ListFormat.parse(n52).items.map { it.key }
+        val n52Now = upgrade(stateWith("new-52", n52, n52Read))
+        assertEquals(bundled("new-52"), n52Now.lists.single().text)
+        val (added, kept) = ListFormat.parse(bundled("new-52")).items.partition { it.key !in n52Read }
+        assertEquals(listOf("DC Universe: Rebirth #1") + epilogue, added.map { it.title })
+        assertTrue(kept.all { it.key in n52Now.progress.getValue("new-52") })
+        assertTrue(added.none { it.key in n52Now.progress.getValue("new-52") })
+    }
+
+    @Test
     fun upgradesFlashpointFrom0110() {
         val text = javaClass.getResource("/lists-0.1.10/flashpoint.txt")!!.readText()
         val read = ListFormat.parse(text).items.map { it.key }

@@ -86,24 +86,28 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         val flashpoint = ListFormat.parse(File(dir, "flashpoint.txt").readText())
         assertEquals("Flashpoint", flashpoint.title)
-        // 3 lead-in trades + the checklist in 4 parts + 3 epilogue entries.
-        assertEquals(11, flashpoint.items.size)
+        // 4 lead-in books + the checklist in 4 parts. The epilogue is at the end of the New 52 list.
+        assertEquals(8, flashpoint.items.size)
         assertEquals("The Flash Vol. 1: The Dastardly Death of the Rogues", flashpoint.items[1].title)
         assertEquals("Flashpoint Part 1: Intro to the Flashpoint Universe", flashpoint.items[4].title)
         assertTrue(flashpoint.items[4].notes.single().startsWith("In order: Flashpoint: Reverse Flash #1 → "))
-        assertEquals("Flashpoint Beyond", flashpoint.items.last().title)
+        assertEquals("Flashpoint Part 4: Flashpoint, Pandora, and the New 52", flashpoint.items.last().title)
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
-        assertEquals(474, n52.items.size)
+        assertEquals(478, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
         // One line per book or event, so no issue-by-issue groups.
         assertEquals(0, n52.entries.filterIsInstance<Group>().size)
-        assertEquals(39, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
-        // Every line says which issues to read.
-        val noIssues = n52.items.filter { item -> item.notes.none { '#' in it } }
+        assertEquals(40, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
+        // Every line says which issues to read, in its note or (for a single issue) its title.
+        val noIssues = n52.items.filter { item -> '#' !in item.title && item.notes.none { '#' in it } }
         assertEquals(emptyList<String>(), noIssues.map { it.title })
+        assertEquals(
+            listOf("DC Universe: Rebirth #1", "Flash/Batman: The Button", "Batman (2016) #50", "Flashpoint Beyond"),
+            n52.items.takeLast(4).map { it.title },
+        )
         val rotworld = n52.items.single { it.title == "Rotworld" }
         assertTrue(rotworld.notes.first().startsWith("In order: Animal Man #12 → Swamp Thing #12 → Animal Man #13–16"))
     }

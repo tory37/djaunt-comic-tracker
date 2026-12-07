@@ -164,7 +164,7 @@ class SyncIntegrationTest {
         assertNull(b.connect())
         val current = BuiltInLists.read(app, "flashpoint")
         assertEquals(current, b.repo.find("flashpoint")!!.text)
-        val newSince016 = setOf("The Flash Vol. 1: The Dastardly Death of the Rogues", "Flashpoint Beyond")
+        val newSince016 = setOf("The Flash Vol. 1: The Dastardly Death of the Rogues")
         val (added, kept) = b.items("flashpoint").partition { it.title in newSince016 }
         assertEquals(newSince016, added.map { it.title }.toSet())
         assertTrue(kept.all { it.key in b.read("flashpoint") })

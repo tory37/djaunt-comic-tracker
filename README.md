@@ -7,8 +7,8 @@ It ships with two lists from [Comic Book Herald](https://www.comicbookherald.com
 
 | List | What's in it |
 |---|---|
-| **Flashpoint** | Road to Flashpoint lead-ins, the 61-issue Flashpoint checklist in four parts, and the epilogues. |
-| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). |
+| **Flashpoint** | Road to Flashpoint lead-ins and the 61-issue Flashpoint checklist in four parts. |
+| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). Then Flashpoint's epilogue, which comes after DC Universe: Rebirth #1. |
 
 Each line has a note listing the single issues it covers, in reading order, so
 you can read them on DC Universe Infinite or anywhere else that sells single
