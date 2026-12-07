@@ -110,6 +110,19 @@ class ListUpgradeTest {
     }
 
     @Test
+    fun upgradesFlashpointFrom0110() {
+        val text = javaClass.getResource("/lists-0.1.10/flashpoint.txt")!!.readText()
+        val read = ListFormat.parse(text).items.map { it.key }
+        val s = upgrade(stateWith("flashpoint", text, read))
+        assertEquals(bundled("flashpoint"), s.lists.single().text)
+        // Everything read stays read; The Flash Vol. 1, back in the list, is unread.
+        val (added, kept) = ListFormat.parse(bundled("flashpoint")).items.partition { it.key !in read }
+        assertEquals(listOf("The Flash Vol. 1: The Dastardly Death of the Rogues"), added.map { it.title })
+        assertTrue(kept.all { it.key in s.progress.getValue("flashpoint") })
+        assertTrue(added.single().key !in s.progress.getValue("flashpoint"))
+    }
+
+    @Test
     fun leavesEditedAndCurrentListsAlone() {
         val edited = stateWith("new-52", old("new-52") + "Extra Comic #1\n", emptyList())
         assertSame(edited, upgrade(edited))

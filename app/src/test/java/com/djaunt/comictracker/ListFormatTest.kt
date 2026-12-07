@@ -87,9 +87,10 @@ class ListFormatTest {
         val flashpoint = ListFormat.parse(File(dir, "flashpoint.txt").readText())
         assertEquals("Flashpoint", flashpoint.title)
         // 3 lead-in trades + the checklist in 4 parts + 3 epilogue entries.
-        assertEquals(10, flashpoint.items.size)
-        assertEquals("Flashpoint Part 1: Intro to the Flashpoint Universe", flashpoint.items[3].title)
-        assertTrue(flashpoint.items[3].notes.single().startsWith("In order: Flashpoint: Reverse Flash #1 → "))
+        assertEquals(11, flashpoint.items.size)
+        assertEquals("The Flash Vol. 1: The Dastardly Death of the Rogues", flashpoint.items[1].title)
+        assertEquals("Flashpoint Part 1: Intro to the Flashpoint Universe", flashpoint.items[4].title)
+        assertTrue(flashpoint.items[4].notes.single().startsWith("In order: Flashpoint: Reverse Flash #1 → "))
         assertEquals("Flashpoint Beyond", flashpoint.items.last().title)
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())

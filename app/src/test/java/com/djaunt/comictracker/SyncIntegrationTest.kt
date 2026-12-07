@@ -164,9 +164,11 @@ class SyncIntegrationTest {
         assertNull(b.connect())
         val current = BuiltInLists.read(app, "flashpoint")
         assertEquals(current, b.repo.find("flashpoint")!!.text)
-        val (added, kept) = b.items("flashpoint").partition { it.title == "Flashpoint Beyond" }
+        val newSince016 = setOf("The Flash Vol. 1: The Dastardly Death of the Rogues", "Flashpoint Beyond")
+        val (added, kept) = b.items("flashpoint").partition { it.title in newSince016 }
+        assertEquals(newSince016, added.map { it.title }.toSet())
         assertTrue(kept.all { it.key in b.read("flashpoint") })
-        assertTrue(added.single().key !in b.read("flashpoint"))
+        assertTrue(added.none { it.key in b.read("flashpoint") })
         // ...and puts both in the gist, so every phone gets them.
         assertEquals(current, github.gists.values.single()["flashpoint.txt"])
         a.sync()
