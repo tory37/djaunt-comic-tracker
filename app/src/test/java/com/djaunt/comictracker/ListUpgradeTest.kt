@@ -110,8 +110,8 @@ class ListUpgradeTest {
     }
 
     @Test
-    fun theEpilogueMovesFromFlashpointToTheEndOfTheNew52() {
-        val epilogue = listOf("Flash/Batman: The Button", "Batman (2016) #50", "Flashpoint Beyond")
+    fun theEpilogueMovesFromFlashpointToTheRebirthAndInfiniteFrontierLists() {
+        val epilogue = listOf("DC Universe: Rebirth #1", "Flash/Batman: The Button", "Batman (2016) #50", "Flashpoint Beyond")
 
         val fp = javaClass.getResource("/lists-0.1.14/flashpoint.txt")!!.readText()
         val fpRead = ListFormat.parse(fp).items.map { it.key }
@@ -121,14 +121,39 @@ class ListUpgradeTest {
         assertTrue(fpItems.none { it.title in epilogue })
         assertTrue(fpItems.all { it.key in fpNow.progress.getValue("flashpoint") })
 
-        val n52 = javaClass.getResource("/lists-0.1.8/new-52.txt")!!.readText()
-        val n52Read = ListFormat.parse(n52).items.map { it.key }
-        val n52Now = upgrade(stateWith("new-52", n52, n52Read))
-        assertEquals(bundled("new-52"), n52Now.lists.single().text)
-        val (added, kept) = ListFormat.parse(bundled("new-52")).items.partition { it.key !in n52Read }
-        assertEquals(listOf("DC Universe: Rebirth #1") + epilogue, added.map { it.title })
-        assertTrue(kept.all { it.key in n52Now.progress.getValue("new-52") })
-        assertTrue(added.none { it.key in n52Now.progress.getValue("new-52") })
+        // 0.1.8 had no epilogue in the New 52 list, 0.1.16 had it at the end: both upgrade to the list without it.
+        for (version in listOf("0.1.8", "0.1.16")) {
+            val n52 = javaClass.getResource("/lists-$version/new-52.txt")!!.readText()
+            val n52Read = ListFormat.parse(n52).items.map { it.key }
+            val n52Now = upgrade(stateWith("new-52", n52, n52Read))
+            assertEquals(version, bundled("new-52"), n52Now.lists.single().text)
+            val items = ListFormat.parse(bundled("new-52")).items
+            assertTrue(version, items.none { it.title in epilogue })
+            assertTrue(version, items.all { it.key in n52Now.progress.getValue("new-52") })
+        }
+    }
+
+    @Test
+    fun newBuiltInListsAreAddedOnceAfterTheOtherBuiltIns() {
+        val mine = StoredList("abc", "# Mine\nSaga #1\n")
+        // Saved by an app that didn't record which built-in lists it had: only the first two.
+        val before = AppState(lists = listOf(StoredList("flashpoint", "fp", "flashpoint"), StoredList("new-52", "n52", "new-52"), mine))
+        val ids = listOf("flashpoint", "new-52", "dc-rebirth", "absolute")
+        val texts = mapOf("dc-rebirth" to "# DC Rebirth\n", "absolute" to "# Absolute Universe\n")
+        val s = ListUpgrade.addNewBuiltIns(before, ids, texts::get)
+        assertEquals(listOf("flashpoint", "new-52", "dc-rebirth", "absolute", "abc"), s.lists.map { it.id })
+        assertEquals("absolute", s.lists[3].builtIn)
+        assertEquals("# Absolute Universe\n", s.lists[3].text)
+        assertEquals(ids, s.seenBuiltIns)
+        assertSame(s, ListUpgrade.addNewBuiltIns(s, ids, texts::get))
+
+        // Deleted once added: stays deleted.
+        val deleted = s.copy(lists = s.lists.filterNot { it.id == "dc-rebirth" })
+        assertSame(deleted, ListUpgrade.addNewBuiltIns(deleted, ids, texts::get))
+
+        // One of the first two lists, deleted under the older app, isn't added back either.
+        val noN52 = before.copy(lists = listOf(mine))
+        assertEquals(listOf("abc", "dc-rebirth", "absolute"), ListUpgrade.addNewBuiltIns(noN52, ids, texts::get).lists.map { it.id })
     }
 
     @Test

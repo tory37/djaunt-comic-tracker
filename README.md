@@ -3,22 +3,37 @@
 An Android app for working through comic reading orders, with lists that are
 easy to customise: every list is just plain text, one comic per line.
 
-It ships with two lists from [Comic Book Herald](https://www.comicbookherald.com):
+It ships with a list for each era of DC Comics from Flashpoint on, each read
+after the one before:
 
 | List | What's in it |
 |---|---|
 | **Flashpoint** | Road to Flashpoint lead-ins and the 61-issue Flashpoint checklist in four parts. |
-| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). Then Flashpoint's epilogue, which comes after DC Universe: Rebirth #1. |
+| **The New 52** | The whole New 52 era (2011–2016) in 39 sections: 474 lines, one per collected edition or crossover event (Night of the Owls, Death of the Family, Forever Evil, Robin War…). |
+| **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal and Endless Winter: 396 lines in three phases, with crossovers like The Button, Dark Nights: Metal and The Joker War. |
+| **Infinite Frontier** | 2021–2023: Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet in 14 sections, 152 lines. |
+| **Dawn of DC** | 2023–2024: Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power in 13 sections, 98 lines. |
+| **DC All In** | 2024 on: Act I, the DC K.O. crossover, and Act II (the Next Level): 133 lines. DC is still publishing it, so the list ends with the newest collected books. |
+| **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in 34 lines, to read alongside DC All In. |
+
+Flashpoint's epilogue, later stories where the Flashpoint world comes back, is
+where it falls in reading order: DC Universe: Rebirth #1, The Button and
+Batman #50 in DC Rebirth, and Flashpoint Beyond in Infinite Frontier.
 
 Each line has a note listing the single issues it covers, in reading order, so
 you can read them on DC Universe Infinite or anywhere else that sells single
 issues. An issue that's in two books is listed only the first time you meet it,
 and an event's issues are listed only with the event.
 
-The New 52 list follows Comic Book Herald's order, with the gaps filled after
-checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis,
-Comic Book Reading Orders and Wikipedia's list of collected editions. Lines
-marked *Added* aren't on Comic Book Herald's list.
+Flashpoint and The New 52 follow [Comic Book Herald](https://www.comicbookherald.com)'s
+order, with the New 52's gaps filled after checking it against Comic Book
+Treasury, Storytelling DB, Crushing Krisis, Comic Book Reading Orders and
+Wikipedia's list of collected editions. The later eras follow
+[Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides, with
+issue-by-issue orders for crossovers from Comic Book Herald or Comic Book
+Treasury's event guides, and Comic Book Herald for DC All In's Act II. Each
+list's notes at the top name its sources. Lines marked *Added* aren't on the
+list's main source.
 
 ## Features
 
@@ -53,7 +68,7 @@ What's in the gist:
 
 | File | What it is |
 |---|---|
-| `flashpoint.txt`, `new-52.txt`, `<your-list>.txt` | One file per list, in the list format below. Edit them on gist.github.com, or add a new `.txt` to add a list. |
+| `flashpoint.txt`, `new-52.txt`, `dc-rebirth.txt`…, `<your-list>.txt` | One file per list, in the list format below. Edit them on gist.github.com, or add a new `.txt` to add a list. |
 | `comic-tracker.json` | List order, and when each comic was marked read or unread. |
 
 How conflicts are handled:
@@ -66,6 +81,8 @@ How conflicts are handled:
 - Deleting a list deletes it everywhere, unless another phone edited it first.
 - A built-in list synced by an older version of the app is brought up to date,
   keeping its progress, and the update is synced back.
+- A built-in list that's new in an app update isn't lost to a gist made by an
+  older version of the app: the first phone with the update adds it to the gist.
 
 To skip the merge and make one side an exact copy of the other, use **Push**
 (the gist becomes a copy of this phone) or **Pull** (this phone becomes a copy
@@ -105,6 +122,9 @@ share a title (e.g. two series' #15s), add the year, e.g. `Teen Titans (2014) #1
 The bundled lists live in [`app/src/main/assets/lists/`](app/src/main/assets/lists/).
 To ship a new built-in list, drop a `.txt` file there and add its name to
 `BuiltInLists.ids` in [`Repository.kt`](app/src/main/java/com/djaunt/comictracker/data/Repository.kt).
+Phones that already have the app get it the next time the app opens, after
+their other built-in lists. A built-in list you delete stays deleted: the app
+remembers which ones it has added (⋮ → *Restore built-in lists* brings them back).
 
 When an app update changes a built-in list, your copy is updated the next time
 the app opens, as long as you haven't edited it. Your progress comes with it:

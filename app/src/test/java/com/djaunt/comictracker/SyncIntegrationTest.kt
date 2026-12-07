@@ -79,16 +79,19 @@ class SyncIntegrationTest {
     @After
     fun tearDown() = server.shutdown()
 
+    /** The gist files for the built-in lists, plus the manifest. */
+    private val builtInFiles = setOf(MANIFEST_FILE) + BuiltInLists.ids.map { "$it.txt" }
+
     @Test
     fun twoPhonesStayInStep() {
         val a = Phone("a")
         a.repo.setRead("flashpoint", a.items("flashpoint").take(5).map { it.key }, true)
 
-        // A connects: a gist is made holding both lists and the progress.
+        // A connects: a gist is made holding the built-in lists and the progress.
         assertNull(a.connect())
         assertEquals(1, github.gists.size)
         val gist = github.gists.values.single()
-        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt", "new-52.txt"), gist.keys)
+        assertEquals(builtInFiles, gist.keys)
         assertEquals(BuiltInLists.read(app, "new-52"), gist["new-52.txt"])
 
         // Nothing changed → nothing written.
@@ -120,7 +123,7 @@ class SyncIntegrationTest {
         github.edit("hellblazer.txt") { "# Hellblazer\nHellblazer #1\nHellblazer #2\n" }
         a.sync()
         assertEquals("Batman Beyond #1", a.items("new-52").last().title)
-        assertEquals(listOf("flashpoint", "new-52", "gist-hellblazer"), a.repo.state.value.lists.map { it.id })
+        assertEquals(BuiltInLists.ids + "gist-hellblazer", a.repo.state.value.lists.map { it.id })
 
         // B gets it too; then A deletes it, and it goes from B as well.
         b.sync()
@@ -135,7 +138,7 @@ class SyncIntegrationTest {
         b.repo.move("new-52", -1)
         b.sync()
         a.sync()
-        assertEquals(listOf("new-52", "flashpoint"), a.repo.state.value.lists.map { it.id })
+        assertEquals(listOf("new-52", "flashpoint") + BuiltInLists.ids.drop(2), a.repo.state.value.lists.map { it.id })
 
         // And after all that, both phones agree and a sync writes nothing.
         github.writes = 0
@@ -211,7 +214,7 @@ class SyncIntegrationTest {
 
         // B pulls: its own reads are thrown away and it becomes a copy of the gist.
         assertNull(runBlocking { b.sync.pull() })
-        assertEquals(listOf("flashpoint"), b.repo.state.value.lists.map { it.id })
+        assertEquals(BuiltInLists.ids - "new-52", b.repo.state.value.lists.map { it.id })
         assertEquals(setOf(fp[2].key), b.read("flashpoint"))
         b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
 
@@ -220,7 +223,7 @@ class SyncIntegrationTest {
         b.repo.restoreBuiltIns()
         assertNull(runBlocking { b.sync.push() })
         val gist = github.gists.values.single()
-        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt", "new-52.txt"), gist.keys)
+        assertEquals(builtInFiles, gist.keys)
         assertTrue(gist.getValue(MANIFEST_FILE).contains(fp[3].key))
         b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
 
@@ -251,7 +254,7 @@ class SyncIntegrationTest {
         assertEquals("There's no gist to pull from yet.", runBlocking { a.sync.pull() })
         assertNotNull(a.repo.find("new-52"))
         assertNull(runBlocking { a.sync.push() })
-        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt", "new-52.txt"), github.gists.values.single().keys)
+        assertEquals(builtInFiles, github.gists.values.single().keys)
     }
 
     @Test
@@ -287,7 +290,7 @@ class SyncIntegrationTest {
         // the list would look new in the gist and come back.
         a.repo.delete("new-52")
         assertNull(a.connect())
-        assertEquals(setOf(MANIFEST_FILE, "flashpoint.txt"), github.gists.values.single().keys)
+        assertEquals(builtInFiles - "new-52.txt", github.gists.values.single().keys)
         assertNull(a.repo.find("new-52"))
     }
 

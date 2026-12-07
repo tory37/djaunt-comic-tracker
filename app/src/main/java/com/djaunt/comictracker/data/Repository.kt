@@ -39,11 +39,20 @@ data class AppState(
     val unread: Map<String, Map<String, Long>> = emptyMap(),
     /** When something was last changed on this phone (not counting syncs), in epoch millis. */
     val changedAt: Long? = null,
+    /**
+     * The built-in lists this phone has been given, so a list that's new in an
+     * app update is added once, and one the user deleted stays deleted. Null in
+     * data saved before this was recorded: see [BuiltInLists.first].
+     */
+    val seenBuiltIns: List<String>? = null,
 )
 
 /** Lists bundled in assets/lists, in the order they're first shown. */
 object BuiltInLists {
-    val ids = listOf("flashpoint", "new-52")
+    val ids = listOf("flashpoint", "new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")
+
+    /** The built-in lists of the app versions that didn't record [AppState.seenBuiltIns]. */
+    val first = listOf("flashpoint", "new-52")
     private val json = Json { ignoreUnknownKeys = true }
 
     fun read(context: Context, id: String): String =
@@ -213,16 +222,20 @@ class Repository(
             // Keep the unreadable file around rather than silently overwriting it.
             file.copyTo(File(dir, "state.corrupt.${System.currentTimeMillis()}.json"), overwrite = true)
         }
-        return AppState(lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) })
+        return AppState(
+            lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) },
+            seenBuiltIns = BuiltInLists.ids,
+        )
     }
 
-    /** Built-in lists saved by an earlier version of the app, brought up to date. */
+    /**
+     * Built-in lists saved by an earlier version of the app, brought up to date,
+     * plus any built-in lists that are new in this version.
+     */
     private fun AppState.upgraded(): AppState = runCatching {
-        ListUpgrade.upgrade(
-            this,
-            bundled = { id -> runCatching { BuiltInLists.read(context, id) }.getOrNull() },
-            info = { id -> BuiltInLists.upgradeInfo(context, id) },
-        )
+        val bundled = { id: String -> runCatching { BuiltInLists.read(context, id) }.getOrNull() }
+        val upgraded = ListUpgrade.upgrade(this, bundled, info = { id -> BuiltInLists.upgradeInfo(context, id) })
+        ListUpgrade.addNewBuiltIns(upgraded, BuiltInLists.ids, bundled)
     }.getOrDefault(this)
 
     private fun save(state: AppState) {

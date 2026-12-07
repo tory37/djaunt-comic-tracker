@@ -1,6 +1,8 @@
 package com.djaunt.comictracker.sync
 
 import com.djaunt.comictracker.data.AppState
+import com.djaunt.comictracker.data.BuiltInLists
+import com.djaunt.comictracker.data.ListUpgrade
 import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.model.ListFormat
 import kotlinx.serialization.Serializable
@@ -28,6 +30,12 @@ data class Manifest(
     val read: Map<String, Map<String, Long>> = emptyMap(),
     /** listId → item key → time it was un-marked. */
     val unread: Map<String, Map<String, Long>> = emptyMap(),
+    /**
+     * The built-in lists the app that wrote this file had. A built-in list
+     * that's missing from the gist but not named here is new in a later app,
+     * not deleted. Null when written by an app that didn't record this.
+     */
+    val builtIns: List<String>? = null,
 )
 
 /** One list as it was in the gist after the last successful sync. */
@@ -52,6 +60,8 @@ object SyncMerge {
         val unread: Map<String, Map<String, Long>>,
         /** Files that belong to us, so may be deleted when their list is. */
         val managedFiles: Set<String>,
+        /** The built-in lists the app that wrote the gist had; see [Manifest.builtIns]. */
+        val builtIns: List<String> = BuiltInLists.first,
     )
 
     data class Result(
@@ -97,6 +107,7 @@ object SyncMerge {
             read = manifest.read,
             unread = manifest.unread,
             managedFiles = manifest.lists.map { it.file }.toSet() + files.keys.filter { it.endsWith(".txt") },
+            builtIns = manifest.builtIns ?: BuiltInLists.first,
         )
     }
 
@@ -214,17 +225,29 @@ object SyncMerge {
         return Result(local, push, base)
     }
 
-    /** Pull: makes this phone hold exactly the gist's lists and progress. */
+    /**
+     * Pull: makes this phone hold exactly the gist's lists and progress, except
+     * that built-in lists newer than the app that wrote the gist are kept.
+     */
     fun overwritePhone(local: AppState, remoteFiles: Map<String, String>): Result {
         val remote = readRemote(remoteFiles)
         val ids = remote.lists.map { it.id }.toSet()
+        val kept = local.lists.filter { it.builtIn != null && it.builtIn !in remote.builtIns && it.id !in ids }
+        val keptIds = kept.map { it.id }.toSet()
         val pulled = local.copy(
-            lists = remote.lists.map { StoredList(it.id, it.text, it.builtIn) },
-            progress = remote.read.filterKeys { it in ids },
-            unread = remote.unread.filterKeys { it in ids },
+            lists = ListUpgrade.insertAfterBuiltIns(remote.lists.map { StoredList(it.id, it.text, it.builtIn) }, kept),
+            progress = remote.read.filterKeys { it in ids } + local.progress.filterKeys { it in keptIds },
+            unread = remote.unread.filterKeys { it in ids } + local.unread.filterKeys { it in keptIds },
         ).let { if (it == local) local else it }
-        // Normally nothing to push; it only tidies up, e.g. listing hand-added files in the manifest.
-        val (push, base) = write(pulled, remote.lists.associate { it.id to it.file }, remoteFiles, remote)
+        val fileOf = remote.lists.associate { it.id to it.file }.toMutableMap()
+        val taken = (remoteFiles.keys + MANIFEST_FILE).toMutableSet()
+        for (l in kept) {
+            val name = uniqueFileName(l.builtIn ?: ListFormat.splitTitle(l.text).first, taken)
+            fileOf[l.id] = name
+            taken += name
+        }
+        // Normally nothing to push but kept lists; it also tidies up, e.g. listing hand-added files in the manifest.
+        val (push, base) = write(pulled, fileOf, remoteFiles, remote)
         return Result(pulled, push, base)
     }
 
@@ -248,6 +271,7 @@ object SyncMerge {
                 lists = state.lists.map { ManifestList(it.id, fileOf.getValue(it.id), it.builtIn) },
                 read = sorted(state.progress),
                 unread = sorted(state.unread),
+                builtIns = state.seenBuiltIns,
             ),
         ) + "\n"
         for (l in state.lists) {
@@ -266,7 +290,8 @@ object SyncMerge {
      * The first time a phone syncs with an existing gist there is no record of
      * the last sync. Pretend one, so that:
      * - built-in lists this phone never touched take the gist's version, or are
-     *   removed if they were deleted from the gist;
+     *   removed if they were deleted from the gist (but kept if the app that
+     *   wrote the gist didn't have them yet);
      * - anything else on this phone is kept (and uploaded).
      */
     private fun firstSyncBase(local: AppState, remote: Remote, bundledText: (String) -> String?): SyncBase {
@@ -276,6 +301,7 @@ object SyncMerge {
             when {
                 !untouched -> null
                 l.id in remoteFiles -> BaseList(l.id, remoteFiles.getValue(l.id), l.builtIn, l.text)
+                l.builtIn !in remote.builtIns -> null
                 local.progress[l.id].isNullOrEmpty() -> BaseList(l.id, "", l.builtIn, l.text)
                 else -> null
             }

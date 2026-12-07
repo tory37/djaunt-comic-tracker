@@ -14,7 +14,8 @@ class SyncMergeTest {
 
     private val fp = "# Flashpoint\nFlashpoint #1\nFlashpoint #2\n"
     private val n52 = "# New 52\nJustice League #1\n"
-    private val bundled = mapOf("flashpoint" to fp, "new-52" to n52)
+    private val rebirth = "# DC Rebirth\nBatman #1\n"
+    private val bundled = mapOf("flashpoint" to fp, "new-52" to n52, "dc-rebirth" to rebirth)
 
     private fun builtIns(progress: Map<String, Map<String, Long>> = emptyMap()) = AppState(
         lists = listOf(StoredList("flashpoint", fp, "flashpoint"), StoredList("new-52", n52, "new-52")),
@@ -198,6 +199,42 @@ class SyncMergeTest {
         assertEquals(setOf(MANIFEST_FILE), r.push.keys)
         val after = apply(gist + ("Hellblazer.txt" to "# Hellblazer\n"), r.push)
         assertEquals(emptyMap<String, String?>(), merge(r.local, after, r.base).push)
+    }
+
+    /** A phone with an app that added the DC Rebirth list. */
+    private fun withRebirth(progress: Map<String, Map<String, Long>> = emptyMap()) = builtIns(progress).let {
+        it.copy(lists = it.lists + StoredList("dc-rebirth", rebirth, "dc-rebirth"), seenBuiltIns = listOf("flashpoint", "new-52", "dc-rebirth"))
+    }
+
+    @Test
+    fun firstSyncKeepsBuiltInListsTheGistsAppDidntHave() {
+        // A gist from an app with only the first two lists, which doesn't say which built-in lists it had.
+        val (_, oldGist, _) = firstPush(builtIns())
+        val r = merge(withRebirth(), oldGist, null)
+        assertEquals(listOf("flashpoint", "new-52", "dc-rebirth"), r.local.lists.map { it.id })
+        assertEquals(rebirth, r.push["dc-rebirth.txt"])
+        val gist = apply(oldGist, r.push)
+        assertTrue(gist.getValue(MANIFEST_FILE).contains("\"dc-rebirth\""))
+
+        // Deleted there since: a newly set-up phone doesn't bring it back.
+        val deleted = merge(r.local.copy(lists = r.local.lists.dropLast(1)), gist, r.base)
+        val after = apply(gist, deleted.push)
+        assertTrue("dc-rebirth.txt" !in after)
+        assertEquals(listOf("flashpoint", "new-52"), merge(withRebirth(), after, null).local.lists.map { it.id })
+    }
+
+    @Test
+    fun pullKeepsBuiltInListsTheGistsAppDidntHave() {
+        val (_, oldGist, _) = firstPush(builtIns())
+        val here = withRebirth(mapOf("dc-rebirth" to mapOf("batman #1" to 4L)))
+        val r = SyncMerge.overwritePhone(here, oldGist)
+        assertEquals(listOf("flashpoint", "new-52", "dc-rebirth"), r.local.lists.map { it.id })
+        assertEquals(mapOf("batman #1" to 4L), r.local.progress["dc-rebirth"])
+        assertEquals(rebirth, r.push["dc-rebirth.txt"])
+
+        // From a gist whose app had the list, and where it was deleted: pulling removes it.
+        val gist = apply(oldGist, r.push).minus("dc-rebirth.txt")
+        assertEquals(listOf("flashpoint", "new-52"), SyncMerge.overwritePhone(here, gist).local.lists.map { it.id })
     }
 
     @Test

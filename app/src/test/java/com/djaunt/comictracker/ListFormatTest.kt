@@ -1,5 +1,6 @@
 package com.djaunt.comictracker
 
+import com.djaunt.comictracker.data.BuiltInLists
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
 import com.djaunt.comictracker.model.Item
@@ -86,7 +87,7 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         val flashpoint = ListFormat.parse(File(dir, "flashpoint.txt").readText())
         assertEquals("Flashpoint", flashpoint.title)
-        // 4 lead-in books + the checklist in 4 parts. The epilogue is at the end of the New 52 list.
+        // 4 lead-in books + the checklist in 4 parts. The epilogue is in the DC Rebirth and Infinite Frontier lists.
         assertEquals(8, flashpoint.items.size)
         assertEquals("The Flash Vol. 1: The Dastardly Death of the Rogues", flashpoint.items[1].title)
         assertEquals("Flashpoint Part 1: Intro to the Flashpoint Universe", flashpoint.items[4].title)
@@ -95,20 +96,47 @@ class ListFormatTest {
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
-        assertEquals(478, n52.items.size)
+        assertEquals(474, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
         // One line per book or event, so no issue-by-issue groups.
         assertEquals(0, n52.entries.filterIsInstance<Group>().size)
-        assertEquals(40, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
+        assertEquals(39, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
         // Every line says which issues to read, in its note or (for a single issue) its title.
         val noIssues = n52.items.filter { item -> '#' !in item.title && item.notes.none { '#' in it } }
         assertEquals(emptyList<String>(), noIssues.map { it.title })
-        assertEquals(
-            listOf("DC Universe: Rebirth #1", "Flash/Batman: The Button", "Batman (2016) #50", "Flashpoint Beyond"),
-            n52.items.takeLast(4).map { it.title },
-        )
+        assertEquals("Injustice: Gods Among Us: Year Five Vol. 3", n52.items.last().title)
         val rotworld = n52.items.single { it.title == "Rotworld" }
         assertTrue(rotworld.notes.first().startsWith("In order: Animal Man #12 → Swamp Thing #12 → Animal Man #13–16"))
+    }
+
+    @Test
+    fun eraListsParse() {
+        val dir = File("src/main/assets/lists")
+        for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
+        val expected = listOf(
+            Triple("dc-rebirth", "DC Rebirth", 396),
+            Triple("infinite-frontier", "Infinite Frontier", 152),
+            Triple("dawn-of-dc", "Dawn of DC", 98),
+            Triple("all-in", "DC All In", 133),
+            Triple("absolute", "Absolute Universe", 34),
+        )
+        for ((id, title, count) in expected) {
+            val list = ListFormat.parse(File(dir, "$id.txt").readText())
+            assertEquals(id, title, list.title)
+            assertEquals(id, count, list.items.size)
+            // Titles are unique, so each line keeps its own progress, and no title was split into issues.
+            assertEquals(id, list.items.size, list.keys.size)
+            assertEquals(id, 0, list.entries.filterIsInstance<Group>().size)
+            val noIssues = list.items.filter { item -> '#' !in item.title && item.notes.none { '#' in it } }
+            assertEquals(id, emptyList<String>(), noIssues.map { it.title })
+        }
+        // The Flashpoint epilogue, in reading order.
+        val rebirth = ListFormat.parse(File(dir, "dc-rebirth.txt").readText()).items
+        assertEquals("DC Universe: Rebirth", rebirth.first().title)
+        val button = rebirth.single { it.title == "Batman/The Flash: The Button" }
+        assertEquals("In order: Batman #21 → The Flash #21 → Batman #22 → The Flash #22", button.notes.first())
+        val frontier = ListFormat.parse(File(dir, "infinite-frontier.txt").readText()).items
+        assertEquals("Flashpoint Beyond #0–6", frontier.single { it.title == "Flashpoint Beyond" }.notes.first())
     }
 }

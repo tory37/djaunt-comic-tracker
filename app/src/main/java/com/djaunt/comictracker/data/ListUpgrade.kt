@@ -76,4 +76,28 @@ object ListUpgrade {
         }
         return s
     }
+
+    /**
+     * Adds the built-in lists in [ids] that this phone hasn't been given before,
+     * e.g. ones that are new in an app update, after the last built-in list.
+     * Lists the user deleted aren't added again. Returns [state] itself if
+     * nothing changed.
+     */
+    fun addNewBuiltIns(state: AppState, ids: List<String>, bundled: (String) -> String?): AppState {
+        val seen = state.seenBuiltIns ?: BuiltInLists.first
+        val new = ids
+            .filter { id -> id !in seen && state.lists.none { it.builtIn == id || it.id == id } }
+            .mapNotNull { id -> bundled(id)?.let { StoredList(id, it, builtIn = id) } }
+        val nowSeen = (seen + ids).distinct()
+        if (new.isEmpty() && nowSeen == state.seenBuiltIns) return state
+        return state.copy(lists = insertAfterBuiltIns(state.lists, new), seenBuiltIns = nowSeen)
+    }
+
+    /** [lists] with [new] inserted after the last built-in list, or at the end if there's none. */
+    fun insertAfterBuiltIns(lists: List<StoredList>, new: List<StoredList>): List<StoredList> {
+        if (new.isEmpty()) return lists
+        val last = lists.indexOfLast { it.builtIn != null }
+        val at = if (last < 0) lists.size else last + 1
+        return lists.toMutableList().apply { addAll(at, new) }
+    }
 }
