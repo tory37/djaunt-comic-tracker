@@ -4,22 +4,29 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
 import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.SyncScreen
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repo = (application as ComicTrackerApp).repository
+        val app = application as ComicTrackerApp
+        val repo = app.repository
+        val sync = app.sync
         setContent {
             ComicTrackerTheme {
                 val nav = rememberNavController()
+                val syncConfig by sync.config.collectAsStateWithLifecycle()
+                val syncStatus by sync.status.collectAsStateWithLifecycle()
                 NavHost(navController = nav, startDestination = "home") {
                     composable("home") {
                         HomeScreen(
@@ -27,7 +34,12 @@ class MainActivity : ComponentActivity() {
                             onOpen = { nav.navigate("list/$it") },
                             onEdit = { nav.navigate("edit/$it") },
                             onNew = { nav.navigate("edit/new") },
+                            syncStatus = syncStatus.takeIf { syncConfig.connected },
+                            onSync = { nav.navigate("sync") },
                         )
+                    }
+                    composable("sync") {
+                        SyncScreen(sync = sync, onBack = { nav.popBackStack() })
                     }
                     composable("list/{id}") { entry ->
                         val id = entry.arguments?.getString("id").orEmpty()
@@ -52,5 +64,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as ComicTrackerApp).sync.onAppOpened()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Don't leave changes from the last few seconds waiting.
+        (application as ComicTrackerApp).sync.requestSync(onlyIfChanged = true)
     }
 }

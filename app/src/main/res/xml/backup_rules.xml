@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Lists and progress are backed up; the GitHub token isn't. -->
+<full-backup-content>
+    <exclude domain="file" path="sync.json" />
+    <exclude domain="file" path="sync.json.tmp" />
+</full-backup-content>

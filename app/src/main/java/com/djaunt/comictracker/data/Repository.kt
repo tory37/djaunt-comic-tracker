@@ -32,6 +32,11 @@ data class AppState(
     val lists: List<StoredList> = emptyList(),
     /** listId → item key → time it was marked read (epoch millis). */
     val progress: Map<String, Map<String, Long>> = emptyMap(),
+    /**
+     * listId → item key → time it was un-marked. Only needed for sync: it lets
+     * "unread on one phone" beat an older "read" from another.
+     */
+    val unread: Map<String, Map<String, Long>> = emptyMap(),
 )
 
 /** Lists bundled in assets/lists, in the order they're first shown. */
@@ -41,9 +46,12 @@ object BuiltInLists {
         context.assets.open("lists/$id.txt").bufferedReader().use { it.readText() }
 }
 
-class Repository(private val context: Context) {
+class Repository(
+    private val context: Context,
+    private val dir: File = context.filesDir,
+) {
 
-    private val file = File(context.filesDir, "state.json")
+    private val file = File(dir, "state.json")
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -72,20 +80,25 @@ class Repository(private val context: Context) {
     // ---- Progress ----
 
     fun toggle(listId: String, key: String) = _state.update { s ->
-        val current = s.progress[listId].orEmpty()
-        val next = if (key in current) current - key else current + (key to System.currentTimeMillis())
-        s.copy(progress = s.progress + (listId to next))
+        mark(s, listId, listOf(key), read = key !in s.progress[listId].orEmpty())
     }
 
     fun setRead(listId: String, keys: Collection<String>, read: Boolean) = _state.update { s ->
-        val current = s.progress[listId].orEmpty()
+        mark(s, listId, keys, read)
+    }
+
+    private fun mark(s: AppState, listId: String, keys: Collection<String>, read: Boolean): AppState {
         val now = System.currentTimeMillis()
-        val next = if (read) {
-            current + keys.filter { it !in current }.associateWith { now }
+        val readNow = s.progress[listId].orEmpty()
+        val unreadNow = s.unread[listId].orEmpty()
+        val (nextRead, nextUnread) = if (read) {
+            // Keep the original date for anything already read.
+            readNow + keys.filter { it !in readNow }.associateWith { now } to unreadNow - keys.toSet()
         } else {
-            current - keys.toSet()
+            val changed = keys.filter { it in readNow }
+            readNow - changed.toSet() to unreadNow + changed.associateWith { now }
         }
-        s.copy(progress = s.progress + (listId to next))
+        return s.copy(progress = s.progress + (listId to nextRead), unread = s.unread + (listId to nextUnread))
     }
 
     // ---- Editing lists ----
@@ -109,7 +122,7 @@ class Repository(private val context: Context) {
     }
 
     fun delete(id: String) = _state.update { s ->
-        s.copy(lists = s.lists.filterNot { it.id == id }, progress = s.progress - id)
+        s.copy(lists = s.lists.filterNot { it.id == id }, progress = s.progress - id, unread = s.unread - id)
     }
 
     fun move(id: String, delta: Int) = _state.update { s ->
@@ -139,6 +152,14 @@ class Repository(private val context: Context) {
         return added
     }
 
+    // ---- Sync ----
+
+    /**
+     * Atomically replaces the state with [transform] applied to it. [transform]
+     * may run more than once if the state changes meanwhile, so it must be pure.
+     */
+    fun replaceState(transform: (AppState) -> AppState) = _state.update(transform)
+
     // ---- Backup ----
 
     fun exportBackup(): String = json.encodeToString(AppState.serializer(), _state.value)
@@ -156,7 +177,7 @@ class Repository(private val context: Context) {
         if (file.exists()) {
             runCatching { return json.decodeFromString(AppState.serializer(), file.readText()) }
             // Keep the unreadable file around rather than silently overwriting it.
-            file.copyTo(File(context.filesDir, "state.corrupt.${System.currentTimeMillis()}.json"), overwrite = true)
+            file.copyTo(File(dir, "state.corrupt.${System.currentTimeMillis()}.json"), overwrite = true)
         }
         return AppState(lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) })
     }

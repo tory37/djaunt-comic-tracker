@@ -6,7 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
+import com.djaunt.comictracker.sync.SyncConfig
+import com.djaunt.comictracker.sync.SyncStatus
 import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.SyncContent
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
@@ -49,7 +52,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun home() = shot("1-home") { HomeScreen(repo, {}, {}, {}) }
+    fun home() = shot("1-home") { HomeScreen(repo, {}, {}, {}, syncStatus = SyncStatus.Synced(0)) }
 
     @Test
     fun flashpointList() = shot("2-flashpoint") { ListScreen(repo, "flashpoint", {}, {}) }
@@ -62,4 +65,14 @@ class ScreenshotTest {
 
     @Test
     fun editor() = shot("5-editor") { EditScreen(repo, "flashpoint") {} }
+
+    @Test
+    fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }
+
+    @Test
+    fun syncConnected() {
+        val at = System.currentTimeMillis() - 3 * 60_000
+        val config = SyncConfig(token = "t", login = "reader", gistId = "abc", gistUrl = "https://gist.github.com/reader/abc", lastSync = at)
+        shot("7-sync-connected") { SyncContent(config, SyncStatus.Synced(at), { null }, {}, {}, {}) }
+    }
 }

@@ -19,8 +19,45 @@ It ships with two lists from [Comic Book Herald](https://www.comicbookherald.com
 - Long-press a comic → *Mark read up to here* (handy when you start partway through).
 - Long-press a section header → mark the whole section read/unread.
 - Create, edit, duplicate, reorder, share and delete lists. Import a list from a `.txt` file.
+- **Sync with GitHub** (optional, free): lists and progress are kept in a secret
+  gist, so they're backed up, shared between phones, and editable in a browser.
 - Back up and restore all lists and progress to a file (Home → ⋮).
 - Light and dark themes.
+
+## Sync with GitHub
+
+Home → ⋮ → *Sync with GitHub*. The app walks you through it:
+
+1. **Create token on GitHub** opens GitHub's token page with only the `gist`
+   scope ticked. Pick an expiration, generate, copy. (A fine-grained token with
+   *Gists: read and write* works too.)
+2. Paste it into the app and tap **Connect**. The first phone creates a secret
+   gist called "Comic Tracker"; any other phone connected to the same GitHub
+   account finds it and joins in.
+
+After that it's automatic: changes sync a few seconds after you make them, when
+the app opens, and when you leave it. The cloud icon on the home screen shows
+the state; tap it for details or *Sync now*.
+
+What's in the gist:
+
+| File | What it is |
+|---|---|
+| `flashpoint.txt`, `new-52.txt`, `<your-list>.txt` | One file per list, in the list format below. Edit them on gist.github.com, or add a new `.txt` to add a list. |
+| `comic-tracker.json` | List order, and when each comic was marked read or unread. |
+
+How conflicts are handled:
+
+- **Read/unread** merges comic by comic; the newest mark wins. Reading on two
+  phones never loses anything.
+- **Lists**: a change on one side beats no change on the other. If two phones
+  edit the same list before syncing, the one that syncs last wins. The gist
+  keeps every earlier version under *Revisions*.
+- Deleting a list deletes it everywhere, unless another phone edited it first.
+
+The token is stored only on the phone, outside Android's backup. It can only
+reach your gists. A secret gist isn't listed anywhere, but anyone with its link
+can read it.
 
 ## List format
 
@@ -85,5 +122,12 @@ Requires JDK 17+ and the Android SDK (or just open the project in Android Studio
 ```
 
 Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose,
-kotlinx.serialization. Lists and progress are stored in a single JSON file in
-the app's private storage. Android's auto-backup includes it.
+kotlinx.serialization, OkHttp (for the GitHub API). Lists and progress are
+stored in a single JSON file in the app's private storage. Android's
+auto-backup includes it. The sync settings are kept separately in `sync.json`,
+which auto-backup skips.
+
+Sync code is in `app/src/main/java/com/djaunt/comictracker/sync/`:
+`SyncMerge` (the pure three-way merge), `GistClient` (GitHub API) and
+`SyncManager` (when to sync, settings). `SyncIntegrationTest` runs two simulated
+phones against a fake GitHub server.

@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.model.ListFormat
+import com.djaunt.comictracker.sync.SyncStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,6 +68,9 @@ fun HomeScreen(
     onOpen: (String) -> Unit,
     onEdit: (String) -> Unit,
     onNew: () -> Unit,
+    /** Null when sync isn't set up. */
+    syncStatus: SyncStatus? = null,
+    onSync: () -> Unit = {},
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -126,6 +130,18 @@ fun HomeScreen(
                     actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 actions = {
+                    if (syncStatus != null) {
+                        IconButton(onClick = onSync) {
+                            Icon(
+                                syncIcon(syncStatus),
+                                when (syncStatus) {
+                                    is SyncStatus.Failed -> "Sync problem"
+                                    SyncStatus.Syncing -> "Syncing"
+                                    else -> "Sync"
+                                },
+                            )
+                        }
+                    }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -136,6 +152,9 @@ fun HomeScreen(
                                 menuOpen = false; showHelp = true
                             })
                             HorizontalDivider()
+                            DropdownMenuItem(text = { Text("Sync with GitHub") }, onClick = {
+                                menuOpen = false; onSync()
+                            })
                             DropdownMenuItem(text = { Text("Back up lists & progress") }, onClick = {
                                 menuOpen = false; backup.launch("comic-tracker-backup-${LocalDate.now()}.json")
                             })

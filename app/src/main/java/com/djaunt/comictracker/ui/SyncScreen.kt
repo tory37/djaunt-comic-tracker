@@ -1,0 +1,326 @@
+package com.djaunt.comictracker.ui
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.SyncProblem
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.djaunt.comictracker.sync.SyncConfig
+import com.djaunt.comictracker.sync.SyncManager
+import com.djaunt.comictracker.sync.SyncStatus
+import kotlinx.coroutines.launch
+
+@Composable
+fun SyncScreen(sync: SyncManager, onBack: () -> Unit) {
+    val config by sync.config.collectAsStateWithLifecycle()
+    val status by sync.status.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    SyncContent(
+        config = config,
+        status = status,
+        onConnect = { sync.connect(it) },
+        onSyncNow = { sync.requestSync() },
+        onDisconnect = { scope.launch { sync.disconnect() } },
+        onBack = onBack,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SyncContent(
+    config: SyncConfig,
+    status: SyncStatus,
+    onConnect: suspend (String) -> String?,
+    onSyncNow: () -> Unit,
+    onDisconnect: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Sync with GitHub") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (config.connected) {
+                Connected(config, status, onSyncNow, onDisconnect)
+            } else {
+                NotConnected(config, onConnect)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotConnected(config: SyncConfig, onConnect: suspend (String) -> String?) {
+    val uri = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    var token by rememberSaveable { mutableStateOf("") }
+    var show by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun connect() {
+        if (busy) return
+        busy = true
+        error = null
+        scope.launch {
+            error = onConnect(token)
+            busy = false
+        }
+    }
+
+    Text(
+        "Save your lists and reading progress to a secret gist on your GitHub account. It's free, " +
+            "it's a backup, it keeps your phones in step, and you can edit lists from any browser.",
+        style = MaterialTheme.typography.bodyLarge,
+    )
+    if (config.gistId != null) {
+        Text(
+            "This phone synced as @${config.login} before. Connect again to pick up where it left off.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    Step(1, "Make a token") {
+        Text(
+            "This opens GitHub with the right setting (“gist”) already ticked. Choose an expiration " +
+                "(“No expiration” saves redoing this), tap Generate token, and copy it.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(8.dp))
+        FilledTonalButton(onClick = { uri.openUri(SyncManager.TOKEN_URL) }) {
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Create token on GitHub")
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Already synced another phone? Use its token, or make a new one: the app finds your gist either way.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    Step(2, "Paste it here") {
+        OutlinedTextField(
+            value = token,
+            onValueChange = { token = it.trim(); error = null },
+            label = { Text("GitHub token") },
+            singleLine = true,
+            visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { show = !show }) {
+                    Icon(if (show) Icons.Default.VisibilityOff else Icons.Default.Visibility, if (show) "Hide" else "Show")
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = ::connect, enabled = token.isNotBlank() && !busy) {
+            if (busy) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                Spacer(Modifier.width(8.dp))
+                Text("Connecting…")
+            } else {
+                Text("Connect")
+            }
+        }
+    }
+
+    Text(
+        "The token stays on this phone (it isn't included in Android's backup) and can only touch your gists. " +
+            "A secret gist doesn't show up anywhere, but anyone given its link could read your lists.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun Connected(config: SyncConfig, status: SyncStatus, onSyncNow: () -> Unit, onDisconnect: () -> Unit) {
+    val uri = LocalUriHandler.current
+    var confirm by remember { mutableStateOf(false) }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    syncIcon(status),
+                    null,
+                    tint = if (status is SyncStatus.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        when (status) {
+                            SyncStatus.Syncing -> "Syncing…"
+                            is SyncStatus.Synced -> "Synced " + ago(status.at)
+                            is SyncStatus.Failed -> "Couldn't sync"
+                            SyncStatus.Off -> "Waiting to sync"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        "Signed in as @${config.login}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (status is SyncStatus.Failed) {
+                Spacer(Modifier.height(8.dp))
+                Text(status.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onSyncNow, enabled = status != SyncStatus.Syncing) { Text("Sync now") }
+                config.gistUrl?.takeIf { it.isNotEmpty() }?.let { url ->
+                    OutlinedButton(onClick = { uri.openUri(url) }) {
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Open gist")
+                    }
+                }
+            }
+        }
+    }
+
+    Info(
+        "How it works",
+        "Changes sync a few seconds after you make them, and whenever you open the app. " +
+            "To add another phone, connect it with a token from the same GitHub account.",
+    )
+    Info(
+        "Editing in a browser",
+        "Each list is a .txt file in the gist. Edit one on gist.github.com, or add a new .txt file to " +
+            "add a list, and the app picks it up on the next sync.",
+    )
+    Info(
+        "If two phones change the same list",
+        "Before they've synced, the phone that syncs last wins. Nothing is lost: the gist keeps every " +
+            "earlier version under Revisions. Read/unread marks merge comic by comic.",
+    )
+
+    TextButton(onClick = { confirm = true }) { Text("Disconnect this phone") }
+
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text("Stop syncing this phone?") },
+            text = { Text("Your lists stay on this phone and the gist stays on GitHub. The token is forgotten.") },
+            confirmButton = { TextButton(onClick = { confirm = false; onDisconnect() }) { Text("Disconnect") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun Step(n: Int, title: String, content: @Composable () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("$n. $title", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun Info(title: String, body: String) {
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(2.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun ago(time: Long): String {
+    val now = System.currentTimeMillis()
+    return if (now - time < DateUtils.MINUTE_IN_MILLIS) "just now"
+    else DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS).toString().lowercase()
+}
+
+fun syncIcon(status: SyncStatus): ImageVector = when (status) {
+    SyncStatus.Syncing -> Icons.Outlined.CloudSync
+    is SyncStatus.Synced -> Icons.Outlined.CloudDone
+    is SyncStatus.Failed -> Icons.Outlined.SyncProblem
+    SyncStatus.Off -> Icons.Outlined.CloudOff
+}
