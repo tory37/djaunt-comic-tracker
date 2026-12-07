@@ -14,6 +14,7 @@ import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
 import com.djaunt.comictracker.ui.ListScreen
 import com.djaunt.comictracker.ui.SyncScreen
+import com.djaunt.comictracker.ui.UpdateDialogs
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,11 +25,13 @@ class MainActivity : ComponentActivity() {
         val app = application as ComicTrackerApp
         val repo = app.repository
         val sync = app.sync
+        val updater = app.updater
         setContent {
             ComicTrackerTheme {
                 val nav = rememberNavController()
                 val syncConfig by sync.config.collectAsStateWithLifecycle()
                 val syncStatus by sync.status.collectAsStateWithLifecycle()
+                val update by updater.state.collectAsStateWithLifecycle()
                 NavHost(navController = nav, startDestination = "home") {
                     composable("home") {
                         HomeScreen(
@@ -38,6 +41,8 @@ class MainActivity : ComponentActivity() {
                             onNew = { nav.navigate("edit/new") },
                             syncStatus = syncStatus.takeIf { syncConfig.connected },
                             onSync = { nav.navigate("sync") },
+                            updateLabel = update.available?.let { "Install version ${it.versionName}" } ?: "Check for updates",
+                            onUpdates = { if (update.available != null) updater.showPrompt() else updater.checkNow() },
                         )
                     }
                     composable("sync") {
@@ -64,13 +69,16 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                UpdateDialogs(updater)
             }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        (application as ComicTrackerApp).sync.onAppOpened()
+        val app = application as ComicTrackerApp
+        app.sync.onAppOpened()
+        app.updater.onAppOpened()
     }
 
     override fun onStop() {

@@ -57,6 +57,7 @@ there: an award or nomination, a best-of-the-year list, or very strong reviews
 - **Sync with GitHub** (optional, free): lists and progress are kept in a secret
   gist, so they're backed up, shared between phones, and editable in a browser.
 - Back up and restore all lists and progress to a file (Home → ⋮).
+- Updates itself: a popup offers each new build (see [Installing](#installing)).
 - Light and dark themes.
 
 ## Sync with GitHub
@@ -148,8 +149,16 @@ read (see [`ListUpgrade.kt`](app/src/main/java/com/djaunt/comictracker/data/List
 
 ## Installing
 
-On your phone, while logged in to GitHub (the repo is private), download the APK
-and open it. You'll need to allow "Install unknown apps" for your browser.
+On your phone, download the APK and open it. You'll need to allow "Install unknown
+apps" for your browser.
+
+**Updates after that come through the app.** When it opens (at most every half
+hour) it checks [releases/VERSION](releases/VERSION) on GitHub and, if there's a
+newer build, asks *New version! Install it now?* with what's new (from the
+"Update APK to …" commit messages). Home → ⋮ → *Check for updates* checks by hand.
+The first time, Android asks you to allow Comic Tracker to install apps; after
+that, Android 12+ may install later updates without asking again. This needs the
+repo to be public: the app reads it without a token.
 
 - **Latest committed build:** [releases/comic-tracker.apk](releases/comic-tracker.apk)
   (tap **Download raw file** / the ⋯ menu → Download). Its version is in [releases/VERSION](releases/VERSION).

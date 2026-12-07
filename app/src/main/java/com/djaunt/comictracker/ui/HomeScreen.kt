@@ -86,6 +86,8 @@ fun HomeScreen(
     /** Null when sync isn't set up. */
     syncStatus: SyncStatus? = null,
     onSync: () -> Unit = {},
+    updateLabel: String = "Check for updates",
+    onUpdates: () -> Unit = {},
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -164,6 +166,9 @@ fun HomeScreen(
                                 menuOpen = false; showHelp = true
                             })
                             HorizontalDivider()
+                            DropdownMenuItem(text = { Text(updateLabel) }, onClick = {
+                                menuOpen = false; onUpdates()
+                            })
                             DropdownMenuItem(text = { Text("Sync with GitHub") }, onClick = {
                                 menuOpen = false; onSync()
                             })

@@ -11,6 +11,8 @@ import com.djaunt.comictracker.sync.SyncConfig
 import com.djaunt.comictracker.sync.SyncStatus
 import com.djaunt.comictracker.ui.ListScreen
 import com.djaunt.comictracker.ui.ReadOnDcDialog
+import com.djaunt.comictracker.ui.NewVersionDialog
+import com.djaunt.comictracker.update.UpdateInfo
 import com.djaunt.comictracker.model.IssueNotes
 import com.djaunt.comictracker.ui.Overwrite
 import com.djaunt.comictracker.ui.OverwriteDialog
@@ -102,6 +104,19 @@ class ScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("build/screenshots/10-read-on-dc.png")
+    }
+
+    @Test
+    fun newVersion() {
+        val info = UpdateInfo(25, "0.1.25", listOf("0.1.25" to "Adds an update button.", "0.1.23" to "", "0.1.22" to "Adds the Read on DC Universe Infinite buttons."))
+        compose.setContent {
+            ComicTrackerTheme {
+                HomeScreen(repo, {}, {}, {})
+                NewVersionDialog(info, "0.1.21", {}, {})
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/screenshots/11-new-version.png")
     }
 
     @Test
