@@ -1,0 +1,65 @@
+package com.djaunt.comictracker
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import com.djaunt.comictracker.data.Repository
+import com.djaunt.comictracker.ui.EditScreen
+import com.djaunt.comictracker.ui.HomeScreen
+import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * Renders the main screens on the JVM (no emulator needed) and writes PNGs to
+ * app/build/screenshots. Also acts as a smoke test that each screen composes.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w400dp-h860dp-xxhdpi")
+class ScreenshotTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var repo: Repository
+
+    @Before
+    fun setUp() {
+        val app = ApplicationProvider.getApplicationContext<ComicTrackerApp>()
+        File(app.filesDir, "state.json").delete()
+        repo = Repository(app)
+        // Simulate someone partway through both lists.
+        repo.setRead("flashpoint", repo.parsed(repo.find("flashpoint")!!).items.take(22).map { it.key }, true)
+        repo.setRead("new-52", repo.parsed(repo.find("new-52")!!).items.take(100).map { it.key }, true)
+    }
+
+    private fun shot(name: String, dark: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
+        compose.setContent { ComicTrackerTheme(dark = dark) { content() } }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/screenshots/$name.png")
+    }
+
+    @Test
+    fun home() = shot("1-home") { HomeScreen(repo, {}, {}, {}) }
+
+    @Test
+    fun flashpointList() = shot("2-flashpoint") { ListScreen(repo, "flashpoint", {}, {}) }
+
+    @Test
+    fun new52List() = shot("3-new52") { ListScreen(repo, "new-52", {}, {}) }
+
+    @Test
+    fun new52Dark() = shot("4-new52-dark", dark = true) { ListScreen(repo, "new-52", {}, {}) }
+
+    @Test
+    fun editor() = shot("5-editor") { EditScreen(repo, "flashpoint") {} }
+}

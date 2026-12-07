@@ -1,0 +1,305 @@
+package com.djaunt.comictracker.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.djaunt.comictracker.data.Repository
+import com.djaunt.comictracker.data.StoredList
+import com.djaunt.comictracker.model.ListFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    repo: Repository,
+    onOpen: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    onNew: () -> Unit,
+) {
+    val state by repo.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var menuOpen by remember { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<StoredList?>(null) }
+
+    fun toast(msg: String) = scope.launch { snackbar.showSnackbar(msg) }
+
+    val importList = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }
+            }.getOrNull()
+            if (text.isNullOrBlank()) {
+                toast("Couldn't read that file")
+            } else {
+                val name = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Imported list"
+                val full = if (ListFormat.splitTitle(text).first.isEmpty()) ListFormat.joinTitle(name, text) else text
+                onOpen(repo.saveList(null, full))
+            }
+        }
+    }
+    val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val data = repo.exportBackup()
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter().use { it.write(data) } }.isSuccess
+            }
+            toast(if (ok) "Backup saved" else "Couldn't save backup")
+        }
+    }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
+                    repo.importBackup(text)
+                }
+            }
+            toast(if (result.isSuccess) "Backup restored" else "That file isn't a Comic Tracker backup")
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Comic Tracker") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                actions = {
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(text = { Text("Import list from file") }, onClick = {
+                                menuOpen = false; importList.launch(arrayOf("text/*"))
+                            })
+                            DropdownMenuItem(text = { Text("List format help") }, onClick = {
+                                menuOpen = false; showHelp = true
+                            })
+                            HorizontalDivider()
+                            DropdownMenuItem(text = { Text("Back up lists & progress") }, onClick = {
+                                menuOpen = false; backup.launch("comic-tracker-backup-${LocalDate.now()}.json")
+                            })
+                            DropdownMenuItem(text = { Text("Restore from backup") }, onClick = {
+                                menuOpen = false; restore.launch(arrayOf("application/json", "text/*", "*/*"))
+                            })
+                            DropdownMenuItem(text = { Text("Restore built-in lists") }, onClick = {
+                                menuOpen = false
+                                val n = repo.restoreBuiltIns()
+                                toast(if (n == 0) "All built-in lists are already here" else "Restored $n list(s)")
+                            })
+                        }
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onNew,
+                icon = { Icon(Icons.Default.Add, null) },
+                text = { Text("New list") },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        if (state.lists.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("No reading lists yet", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Tap “New list” and paste in a reading order, or restore the built-in lists from the menu.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(state.lists, key = { it.id }) { stored ->
+                    val index = state.lists.indexOf(stored)
+                    ListCard(
+                        repo = repo,
+                        stored = stored,
+                        read = state.progress[stored.id].orEmpty(),
+                        canMoveUp = index > 0,
+                        canMoveDown = index < state.lists.lastIndex,
+                        onOpen = { onOpen(stored.id) },
+                        onEdit = { onEdit(stored.id) },
+                        onShare = { shareText(context, repo.parsed(stored).title, stored.text) },
+                        onDelete = { confirmDelete = stored },
+                    )
+                }
+            }
+        }
+    }
+
+    confirmDelete?.let { list ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete “${repo.parsed(list).title}”?") },
+            text = { Text("This removes the list and its read progress.") },
+            confirmButton = {
+                TextButton(onClick = { repo.delete(list.id); confirmDelete = null }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+        )
+    }
+
+    if (showHelp) FormatHelpDialog(onDismiss = { showHelp = false })
+}
+
+@Composable
+private fun ListCard(
+    repo: Repository,
+    stored: StoredList,
+    read: Map<String, Long>,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val list = repo.parsed(stored)
+    val progress = list.progress(read)
+    val next = list.upNext(read)
+    var menu by remember { mutableStateOf(false) }
+
+    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        Column(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    list.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "List options") }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
+                        if (canMoveUp) DropdownMenuItem(text = { Text("Move up") }, onClick = { menu = false; repo.move(stored.id, -1) })
+                        if (canMoveDown) DropdownMenuItem(text = { Text("Move down") }, onClick = { menu = false; repo.move(stored.id, 1) })
+                        DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; repo.duplicate(stored.id) })
+                        DropdownMenuItem(text = { Text("Share as text") }, onClick = { menu = false; onShare() })
+                        DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                    }
+                }
+            }
+            Column(Modifier.padding(end = 16.dp)) {
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    drawStopIndicator = {},
+                )
+                Text(
+                    "${progress.read} of ${progress.total} read · ${progress.percent}%",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    when {
+                        progress.total == 0 -> "Empty list — tap ⋮ → Edit to add comics"
+                        next == null -> "All done! 🎉"
+                        else -> "Up next: ${next.title}"
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FormatHelpDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("List format") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Lists are plain text, one comic per line. Paste in a reading order from any site and tidy it up.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(12.dp))
+                SelectionContainer {
+                    Text(
+                        ListFormat.HELP,
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
+    )
+}
