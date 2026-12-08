@@ -26,6 +26,8 @@ class ListUpgradeTest {
     /** Flashpoint as it shipped in 0.1.26, the last version in Comic Book Herald's four parts. */
     private fun fp0126() = javaClass.getResource("/lists-0.1.26/flashpoint.txt")!!.readText()
     private fun weeks(text: String) = ListFormat.parse(text).items.filter { it.title.startsWith("Week of ") }
+    /** The New 52 as it shipped in 0.1.28, the last version in Comic Book Herald's order. */
+    private fun n520128() = javaClass.getResource("/lists-0.1.28/new-52.txt")!!.readText()
 
     @Test
     fun carryOverNeedsAWholeSet() {
@@ -57,10 +59,11 @@ class ListUpgradeTest {
             val upgrade = info(id)
             assertTrue(id, ListUpgrade.fingerprint(old(id)) in upgrade.previous)
             assertFalse(id, ListUpgrade.fingerprint(bundled(id)) in upgrade.previous)
-            // Flashpoint's rules also read the four parts that 0.1.8 to 0.1.26 had.
-            val laterKeys = if (id == "flashpoint") ListFormat.parse(fp0126()).keys else emptySet()
+            // Flashpoint's rules also read the four parts that 0.1.8 to 0.1.26 had, and the New 52's
+            // the lines 0.1.28 had, which earlier rules bring older versions up to.
+            val laterKeys = ListFormat.parse(if (id == "flashpoint") fp0126() else n520128()).keys
             for (rule in upgrade.rules) {
-                assertTrue("$id: ${rule.key} isn't in the list", rule.key in newKeys)
+                assertTrue("$id: ${rule.key} isn't in the list", rule.key in newKeys || (id == "new-52" && rule.key in laterKeys))
                 for (set in rule.any) for (k in set) assertTrue("$id: ${rule.key} needs $k, which no earlier version had", k in oldKeys || k in laterKeys)
             }
         }
@@ -220,7 +223,8 @@ class ListUpgradeTest {
 
     @Test
     fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
-        for (id in listOf("new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
+        // The New 52 is in release weeks since 0.1.29; newFiftyTwoBecomesReleaseWeeks covers it.
+        for (id in listOf("dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
             val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
             if (text.trimEnd() == bundled(id).trimEnd()) continue
             val oldKeys = ListFormat.parse(text).items.map { it.key }
@@ -242,5 +246,49 @@ class ListUpgradeTest {
         assertSame(current, upgrade(current))
         val custom = AppState(lists = listOf(StoredList("x", old("new-52"))))
         assertSame(custom, upgrade(custom))
+    }
+
+    @Test
+    fun newFiftyTwoBecomesReleaseWeeks() {
+        val text = n520128()
+        val parsed = ListFormat.parse(text)
+        val key = { title: String -> parsed.items.single { it.title == title }.key }
+        val now = ListFormat.parse(bundled("new-52"))
+
+        // Only Justice League Vol. 1 read: only the week of Justice League #1, which had nothing else.
+        val s = upgrade(stateWith("new-52", text, listOf(key("Justice League Vol. 1"))))
+        assertEquals(bundled("new-52"), s.lists.single().text)
+        val progress = s.progress.getValue("new-52")
+        assertEquals(listOf("Week of August 31, 2011"), now.items.filter { it.key in progress }.map { it.title })
+
+        // A stand-alone book keeps its line, and its progress.
+        val alien = upgrade(stateWith("new-52", text, listOf(key("Superman: American Alien")))).progress.getValue("new-52")
+        assertEquals(listOf("Superman: American Alien"), now.items.filter { it.key in alien }.map { it.title })
+
+        // Everything read, in 0.1.28 or any earlier version: every week is read.
+        for (version in listOf("0.1.8", "0.1.16", "0.1.18", "0.1.28")) {
+            val old = javaClass.getResource("/lists-$version/new-52.txt")!!.readText()
+            val all = upgrade(stateWith("new-52", old, ListFormat.parse(old).items.map { it.key })).progress.getValue("new-52")
+            val in018 = ListFormat.parse(javaClass.getResource("/lists-0.1.18/new-52.txt")!!.readText()).keys
+            // Lines added in 0.1.19 are new stories, so a list from before then has them unread.
+            val unread = now.items.filter { it.key !in all }
+            if (version == "0.1.28") assertEquals(version, emptyList<String>(), unread.map { it.title })
+            else assertTrue(version, unread.isNotEmpty() && now.items.filter { it.key in in018 }.all { it.key in all })
+        }
+    }
+
+    @Test
+    fun newFiftyTwoWeeksHoldTheSameIssues() {
+        fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val before = issues(n520128())
+        val after = issues(bundled("new-52"))
+        // Justice League Vol. 8's "Justice League: Darkseid War #1" is the Darkseid War Special, already listed.
+        assertEquals(before.filterNot { it == "Justice League: Darkseid War #1" }.sorted(), after.sorted())
+        assertEquals(3317, after.size)
+        assertEquals(after.size, after.distinct().size)
+        // In release order: Batman #0 came out in September 2012, between #12 and #13.
+        val weeks = weeks(bundled("new-52")).flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val batman = weeks.filter { Regex("""Batman #\d+""").matches(it) }
+        assertEquals(((1..12) + 0 + (13..52)).map { "Batman #$it" }, batman)
     }
 }

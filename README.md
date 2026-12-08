@@ -25,13 +25,16 @@ you can read them on DC Universe Infinite or anywhere else that sells single
 issues. An issue that's in two books is listed only the first time you meet it,
 and an event's issues are listed only with the event.
 
-Flashpoint's event is in DC's 2011 release order, one line per week of new
-comics, with release dates from DC's own listings checked against comic shops'
-weekly shipping lists. Its lead-in reading, and the order of issues out the same
-week, follow [Comic Book Herald](https://www.comicbookherald.com). The New 52
-follows Comic Book Herald's order, with its gaps filled after checking it against Comic Book
-Treasury, Storytelling DB, Crushing Krisis, Comic Book Reading Orders and
-Wikipedia's list of collected editions. The later eras follow
+Flashpoint's event and the New 52 are in DC's release order, one line per week
+of new comics, sorted into years and months. Release weeks come from comic
+shops' weekly shipping lists (ComicList, archived on GoCollect), checked
+against DC's own listings. Issues out the same week, and Flashpoint's lead-in
+reading, follow [Comic Book Herald](https://www.comicbookherald.com)'s order.
+The New 52's issues are Comic Book Herald's list, with its gaps filled after
+checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis,
+Comic Book Reading Orders and Wikipedia's list of collected editions. Its
+stand-alone stories and Injustice: Gods Among Us are at the end, by book.
+The later eras follow
 [Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides, with
 issue-by-issue orders for crossovers from Comic Book Herald or Comic Book
 Treasury's event guides, and Comic Book Herald for DC All In's Act II. Each

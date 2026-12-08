@@ -95,11 +95,11 @@ class ScreenshotTest {
 
     @Test
     fun readOnDc() {
-        val item = repo.parsed(repo.find("new-52")!!).items.first { it.title == "Batman Vol. 5" }
+        val item = repo.parsed(repo.find("new-52")!!).items.first { it.title == "Week of January 22, 2014" }
         compose.setContent {
             ComicTrackerTheme {
                 ListScreen(repo, "new-52", {}, {})
-                ReadOnDcDialog(item.title, IssueNotes.issues(item), "Batman #27", null, {}, {})
+                ReadOnDcDialog(item.title, IssueNotes.issues(item), "Wonder Woman #27", null, {}, {})
             }
         }
         compose.waitForIdle()

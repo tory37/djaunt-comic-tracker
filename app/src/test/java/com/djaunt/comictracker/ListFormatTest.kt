@@ -97,18 +97,21 @@ class ListFormatTest {
 
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
-        assertEquals(494, n52.items.size)
+        // 280 release weeks, then 10 stories outside continuity and 10 Injustice books.
+        assertEquals(300, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
-        // One line per book or event, so no issue-by-issue groups.
         assertEquals(0, n52.entries.filterIsInstance<Group>().size)
-        assertEquals(39, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
+        // A section per year, 2011 to 2018, then Outside Continuity and Injustice.
+        assertEquals(10, n52.entries.filterIsInstance<Heading>().count { it.level == 2 })
+        assertEquals(70, n52.entries.filterIsInstance<Heading>().count { it.level == 3 })
         // Every line says which issues to read, in its note or (for a single issue) its title.
         val noIssues = n52.items.filter { item -> '#' !in item.title && item.notes.none { '#' in it } }
         assertEquals(emptyList<String>(), noIssues.map { it.title })
+        assertEquals("Week of August 31, 2011", n52.items.first().title)
+        assertEquals("In order: Justice League #1", n52.items.first().notes.single())
+        assertEquals(280, n52.items.count { it.title.startsWith("Week of ") })
         assertEquals("Injustice: Gods Among Us: Year Five Vol. 3", n52.items.last().title)
-        val rotworld = n52.items.single { it.title == "Rotworld" }
-        assertTrue(rotworld.notes.first().startsWith("In order: Animal Man #12 → Swamp Thing #12 → Animal Man #13–16"))
     }
 
     @Test

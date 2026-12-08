@@ -1,0 +1,6 @@
+raw/
+raw_alt/
+*.html
+__pycache__/
+new-52.txt
+n52_rules.json
