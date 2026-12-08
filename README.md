@@ -13,8 +13,8 @@ after the one before:
 | **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal, in release order: 259 weeks with crossovers like The Button, Dark Nights: Metal and The Joker War, plus The Sandman Universe, then stand-alone stories and Injustice 2 as books. |
 | **Infinite Frontier** | 2021–2023 in release order: 135 weeks of Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet, then stand-alone stories as books. |
 | **Dawn of DC** | 2023–2024 in release order: 108 weeks of Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power, then stand-alone stories as books. |
-| **DC All In** | 2024 on: Act I, the DC K.O. crossover, and Act II (the Next Level): 160 lines. DC is still publishing it, so the list ends with the newest issues, some not collected in a book yet. |
-| **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in 34 lines, to read alongside DC All In. |
+| **DC All In** | 2024 on, in release order: 118 weeks of Act I, the DC K.O. crossover and Act II (the Next Level), up to December 2, 2026, then stand-alone stories as books. |
+| **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in release order: 94 weeks up to December 2, 2026, to read alongside DC All In. |
 
 Flashpoint's epilogue, later stories where the Flashpoint world comes back, is
 where it falls in reading order: DC Universe: Rebirth #1, The Button and
@@ -25,30 +25,29 @@ you can read them on DC Universe Infinite or anywhere else that sells single
 issues. An issue that's in two books is listed only the first time you meet it,
 and an event's issues are listed only with the event.
 
-Flashpoint's event, the New 52, DC Rebirth, Infinite Frontier and Dawn of DC
-are in DC's release order, one line per week of new comics, sorted into years and months. Release weeks come
-from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and
-DC Comics News for 2019–2020, and Comic Book Roundup for the few weeks
-the archive lacks), checked against DC's own listings. Issues out
-the same week, and Flashpoint's lead-in reading, follow
-[Comic Book Herald](https://www.comicbookherald.com)'s order (Comic Book
-Treasury's for DC Rebirth, Infinite Frontier and Dawn of DC). Issues never sold on their own, cancelled or
-digital-only, are where they first came out, with a note.
-The New 52's issues are Comic Book Herald's list, with its gaps filled after
-checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis,
-Comic Book Reading Orders and Wikipedia's list of collected editions. Its
-stand-alone stories and Injustice: Gods Among Us are at the end, by book.
-The later eras follow
-[Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides, with
-issue-by-issue orders for crossovers from Comic Book Herald or Comic Book
-Treasury's event guides, and Comic Book Herald for DC All In's Act II. Each
-list's notes at the top name its sources. Lines marked *Added* aren't on the
-list's main source.
+Every list is in DC's release order, one line per week of new comics, sorted
+into years and months, with the crossovers running each month noted. Release
+weeks come from comic shops' weekly shipping lists (ComicList, archived on
+GoCollect, to February 2026; DC Comics News for 2019–2020; and Comic Book
+Roundup's weekly release pages for the weeks the archive lacks and everything
+since), checked against DC's own listings. Issues never sold on their own,
+cancelled or digital-only, are where they first came out, with a note. DC All
+In and the Absolute Universe are still coming out: they have every week up to
+December 2, 2026, and later weeks come in app updates.
+
+Which issues each era includes, and their order within a week, come from the
+reading guides: [Comic Book Herald](https://www.comicbookherald.com) for
+Flashpoint and the New 52 (its gaps filled after checking it against Comic Book
+Treasury, Storytelling DB, Crushing Krisis, Comic Book Reading Orders and
+Wikipedia's list of collected editions), and
+[Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides from DC
+Rebirth on, with issue-by-issue orders for crossovers from Comic Book Herald or
+Comic Book Treasury's event guides, and Comic Book Herald for DC All In's Act
+II. Each list's notes at the top name its sources.
 
 From the New 52 on, each list also has the era's best-received stories outside
-the main continuity (DC Black Label, Elseworlds, Earth One and the like), placed
-where they came out and noted *Outside continuity* with the reason they're
-there: an award or nomination, a best-of-the-year list, or very strong reviews
+the main continuity (DC Black Label, Elseworlds, Earth One and the like), at the
+end of the list as books. Each was picked for an award or nomination, a best-of-the-year list, or very strong reviews
 (Comic Book Roundup critic averages). They can be read at any time or skipped.
 
 ## Features

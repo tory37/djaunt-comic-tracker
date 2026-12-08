@@ -42,7 +42,7 @@ class Ctx:
     def span(self,sel):
         ds=sorted(dates[i] for i in order if sel(i)); return ds[0][:7],ds[-1][:7]
     def item_span(self,title):
-        it=next(x for x in main if x['title']==title); ds=sorted(dates[DUP.get(i,i)] for i in it['issues']); return ds[0][:7],ds[-1][:7]
+        it=next(x for x in main if x['title']==title); ds=sorted(dates[DUP.get(i,i)] for i in it['issues'] if i not in getattr(C,'DROP',())); return ds[0][:7],ds[-1][:7]
 EV=C.events(Ctx())
 months=collections.OrderedDict()
 for d in sorted(wk): months.setdefault(d[:7],[]).append(d)
@@ -58,8 +58,8 @@ for m,ws in months.items():
         if e[1]==m and e[2]==m: notes.append(e[0]+'.' if 'Month' in e[0] else 'Crossover this month: '+e[0]+'.')
     st=[e[0] for e in EV if e[1]==m and e[2]!=m]
     en=[e[0] for e in EV if e[2]==m and e[1]!=m]
-    if st: notes.append('Starting: '+'; '.join(st)+'.')
-    if en: notes.append('Ending: '+'; '.join(en)+'.')
+    if st: notes.append('Starting: '+'; '.join(st).rstrip('.')+'.')
+    if en: notes.append('Ending: '+'; '.join(en).rstrip('.')+'.')
     out+=['> '+n for n in notes]
     for d in ws:
         iss=sorted(wk[d],key=lambda i:pos[i])
@@ -70,8 +70,8 @@ for m,ws in months.items():
         for i in iss:
             for k in holder[i]:
                 if k not in need: need.append(k)
-        assert need, d+' holds only added issues'
-        rules.append({'key':key_for(wname(d)),'any':[need]})
+        # a week of only added issues is new, so it starts unread
+        if need: rules.append({'key':key_for(wname(d)),'any':[need]})
 lines=text.splitlines()
 def block(title):
     k=lines.index(title); b=[title]

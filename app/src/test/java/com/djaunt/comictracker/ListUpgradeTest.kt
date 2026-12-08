@@ -34,6 +34,9 @@ class ListUpgradeTest {
     private fun if0132() = javaClass.getResource("/lists-0.1.32/infinite-frontier.txt")!!.readText()
     /** Dawn of DC as it shipped in 0.1.34, the last version in Comic Book Treasury's order. */
     private fun dd0134() = javaClass.getResource("/lists-0.1.34/dawn-of-dc.txt")!!.readText()
+    /** A list as it shipped in 0.1.34; DC All In and the Absolute Universe were last in reading-guide order then. */
+    private fun v0134(id: String) = javaClass.getResource("/lists-0.1.34/$id.txt")!!.readText()
+    private fun issuesIn(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
 
     /**
      * Checks a list that moved from books to release weeks: its rules connect the two versions,
@@ -259,23 +262,6 @@ class ListUpgradeTest {
     }
 
     @Test
-    fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
-        // The New 52 (since 0.1.30), DC Rebirth, Infinite Frontier and Dawn of DC are in release weeks; their own tests cover them.
-        for (id in listOf("all-in", "absolute")) {
-            val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
-            if (text.trimEnd() == bundled(id).trimEnd()) continue
-            val oldKeys = ListFormat.parse(text).items.map { it.key }
-            val s = upgrade(stateWith(id, text, oldKeys))
-            assertEquals(id, bundled(id), s.lists.single().text)
-            val now = ListFormat.parse(bundled(id))
-            // No line was renamed or dropped, so no progress is orphaned.
-            assertTrue(id, oldKeys.all { it in now.keys })
-            assertTrue(id, oldKeys.all { it in s.progress.getValue(id) })
-            assertTrue(id, now.items.size >= oldKeys.size)
-        }
-    }
-
-    @Test
     fun leavesEditedAndCurrentListsAlone() {
         val edited = stateWith("new-52", old("new-52") + "Extra Comic #1\n", emptyList())
         assertSame(edited, upgrade(edited))
@@ -412,6 +398,57 @@ class ListUpgradeTest {
         fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
         val after = issues(bundled("dawn-of-dc"))
         assertEquals(issues(dd0134()).sorted(), after.sorted())
+        assertEquals(after.size, after.distinct().size)
+    }
+
+    @Test
+    fun allInBecomesReleaseWeeks() {
+        // The Supergirl special of 2023 is the only issue in its week.
+        becomesWeeks("all-in", v0134("all-in"), "Supergirl: Universe End", "Week of November 1, 2023")
+    }
+
+    @Test
+    fun allInWeeksHoldTheIssuesOutByDecember2026() {
+        val before = issuesIn(v0134("all-in"))
+        val after = issuesIn(bundled("all-in"))
+        // Left out: issues not out by December 2, 2026 (they come in later updates), the Legion of Darkseid
+        // Special (it came out as the Omega Act Special, already listed), and a note the old list wrote like an issue.
+        val gone = before.filter { it !in after }
+        assertTrue(gone.toString(), "Justice League: Legion of Darkseid Special #1" in gone && "The Fury of Firestorm #15" in gone)
+        assertEquals(36, gone.size)
+        assertTrue(after.all { it in before })
+        assertEquals(after.size, after.distinct().size)
+    }
+
+    @Test
+    fun absoluteBecomesReleaseWeeks() {
+        val id = "absolute"
+        val text = v0134(id)
+        val parsed = ListFormat.parse(text)
+        val now = ListFormat.parse(bundled(id))
+        val info = info(id)
+        assertTrue(ListUpgrade.fingerprint(text) in info.previous)
+        for (rule in info.rules) {
+            assertTrue(rule.key, rule.key in now.keys)
+            for (set in rule.any) for (k in set) assertTrue("${rule.key} needs $k", k in parsed.keys)
+        }
+        val fcbd = parsed.items.single { it.title.startsWith("FCBD 2025") }.key
+        val s = upgrade(stateWith(id, text, listOf(fcbd)))
+        assertEquals(bundled(id), s.lists.single().text)
+        assertEquals(listOf("Week of May 3, 2025"), now.items.filter { it.key in s.progress.getValue(id) }.map { it.title })
+        // Everything read: every week is read but the two that hold only issues the old list didn't have.
+        val all = upgrade(stateWith(id, text, parsed.items.map { it.key })).progress.getValue(id)
+        assertEquals(listOf("Week of November 25, 2026", "Week of December 2, 2026"), now.items.filter { it.key !in all }.map { it.title })
+    }
+
+    @Test
+    fun absoluteWeeksHoldTheIssuesOutByDecember2026() {
+        val before = issuesIn(v0134("absolute"))
+        val after = issuesIn(bundled("absolute"))
+        val added = listOf("Absolute Wonder Woman #23", "Absolute Wonder Woman #24", "Absolute Wonder Woman #25",
+            "Absolute Wonder Woman #26", "Absolute Green Lantern #20", "Absolute Superman #26")
+        val notOut = listOf("Absolute Catwoman #5", "Absolute Catwoman #6")
+        assertEquals((before.filterNot { it in notOut } + added).sorted(), after.sorted())
         assertEquals(after.size, after.distinct().size)
     }
 }

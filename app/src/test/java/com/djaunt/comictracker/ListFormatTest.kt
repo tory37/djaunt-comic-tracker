@@ -122,8 +122,8 @@ class ListFormatTest {
             Triple("dc-rebirth", "DC Rebirth", 283),
             Triple("infinite-frontier", "Infinite Frontier", 162),
             Triple("dawn-of-dc", "Dawn of DC", 120),
-            Triple("all-in", "DC All In", 160),
-            Triple("absolute", "Absolute Universe", 34),
+            Triple("all-in", "DC All In", 126),
+            Triple("absolute", "Absolute Universe", 94),
         )
         for ((id, title, count) in expected) {
             val list = ListFormat.parse(File(dir, "$id.txt").readText())
@@ -160,6 +160,16 @@ class ListFormatTest {
         assertEquals(108, dawnList.items.count { it.title.startsWith("Week of ") })
         assertEquals(34, dawnList.entries.filterIsInstance<Heading>().count { it.level == 3 })
         assertEquals("Week of May 26, 2021", dawnList.items.first().title)
+        // DC All In and the Absolute Universe too, up to the week of December 2, 2026.
+        val allIn = ListFormat.parse(File(dir, "all-in.txt").readText())
+        assertEquals(118, allIn.items.count { it.title.startsWith("Week of ") })
+        assertEquals(31, allIn.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        assertEquals("Week of December 2, 2026", allIn.items.last { it.title.startsWith("Week of ") }.title)
+        val absolute = ListFormat.parse(File(dir, "absolute.txt").readText())
+        assertEquals(94, absolute.items.count { it.title.startsWith("Week of ") })
+        assertEquals(27, absolute.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        assertEquals("Week of October 9, 2024", absolute.items.first().title)
+        assertEquals("Week of December 2, 2026", absolute.items.last().title)
         val beyond = frontier.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }.filter { it.startsWith("Flashpoint Beyond #") }
         assertEquals((0..6).map { "Flashpoint Beyond #$it" }, beyond)
     }

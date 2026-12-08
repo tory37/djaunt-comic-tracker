@@ -22,9 +22,10 @@ Run them from this folder with Python 3.
   week and prints the ones it can't find.
 - `check.py DATES` prints issues out of order or far apart within a series, to
   catch a date from the wrong run.
-- `gen_weeks.py cfg_new52` (or `cfg_rebirth`, `cfg_infinite`, `cfg_dawn`) builds a list from its dates and
+- `gen_weeks.py cfg_new52` (or `cfg_rebirth`, `cfg_infinite`, `cfg_dawn`, `cfg_allin`, `cfg_absolute`) builds a list from its dates and
   the last list in reading order, and writes the list and its upgrade rules
-  (`n52_rules.json`, `rb_rules.json`, `if_rules.json`, `dd_rules.json`), which are appended to the list's
+  (`n52_rules.json`, `rb_rules.json`, `if_rules.json`, `dd_rules.json`,
+  `ai_rules.json`, `ab_rules.json`), which are appended to the list's
   `.upgrade.json`. Each `cfg_*.py` holds that list's header, month notes,
   crossovers, issue notes and fixes to the source list.
 
@@ -42,3 +43,15 @@ For Dawn of DC:
 
     python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/dawn-of-dc.txt 2022-06-01 2026-12-31 > dd_dates.tsv
     python3 -I gen_weeks.py cfg_dawn
+
+For DC All In and the Absolute Universe, which are still coming out:
+
+    ./fetch_cbr.sh 2026-12-09 ... >> cbr.tsv    # the new weeks
+    python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/all-in.txt 2022-06-01 2026-12-31 > ai_dates.tsv
+    python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/absolute.txt 2024-06-01 2026-12-31 > ab_dates.tsv
+    python3 -I gen_weeks.py cfg_allin
+    python3 -I gen_weeks.py cfg_absolute
+
+`THROUGH`, `DROP` (issues not out yet) and, for the Absolute Universe, `EXTRA`
+(issues out but not in the source list) in their settings say how far they go.
+Adding weeks later needs new upgrade rules for the weeks that change.
