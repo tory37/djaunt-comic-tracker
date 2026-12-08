@@ -121,7 +121,7 @@ class ListFormatTest {
         val expected = listOf(
             Triple("dc-rebirth", "DC Rebirth", 283),
             Triple("infinite-frontier", "Infinite Frontier", 162),
-            Triple("dawn-of-dc", "Dawn of DC", 112),
+            Triple("dawn-of-dc", "Dawn of DC", 120),
             Triple("all-in", "DC All In", 160),
             Triple("absolute", "Absolute Universe", 34),
         )
@@ -155,6 +155,11 @@ class ListFormatTest {
         assertEquals(135, frontier.count { it.title.startsWith("Week of ") })
         assertEquals(34, frontierList.entries.filterIsInstance<Heading>().count { it.level == 3 })
         assertEquals("Week of January 6, 2021", frontier.first().title)
+        // So is Dawn of DC, from the Stargirl special of 2021 that its Stargirl story follows.
+        val dawnList = ListFormat.parse(File(dir, "dawn-of-dc.txt").readText())
+        assertEquals(108, dawnList.items.count { it.title.startsWith("Week of ") })
+        assertEquals(34, dawnList.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        assertEquals("Week of May 26, 2021", dawnList.items.first().title)
         val beyond = frontier.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }.filter { it.startsWith("Flashpoint Beyond #") }
         assertEquals((0..6).map { "Flashpoint Beyond #$it" }, beyond)
     }

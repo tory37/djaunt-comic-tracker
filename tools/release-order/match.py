@@ -16,7 +16,7 @@ def list_key(issue):
     name,num=issue.rsplit(' #',1)
     yr=re.search(r'\((\d{4})\)',name); name=re.sub(r'\s*\(\d{4}\)','',name)
     return norm(name).strip(), num, int(yr.group(1)) if yr else None
-def load_weeks(paths=('weeks.tsv','dcn.tsv','fill.tsv')):
+def load_weeks(paths=('weeks.tsv','dcn.tsv','cbr.tsv','fill.tsv')):
     idx=collections.defaultdict(list)   # (name,num)->[dates]
     import os
     for p,l in ((p,l) for p in paths if os.path.exists(p) for l in open(p,encoding='utf-8')):

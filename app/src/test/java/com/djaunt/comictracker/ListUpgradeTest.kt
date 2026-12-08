@@ -32,6 +32,8 @@ class ListUpgradeTest {
     private fun rb0130() = javaClass.getResource("/lists-0.1.30/dc-rebirth.txt")!!.readText()
     /** Infinite Frontier as it shipped in 0.1.32, the last version in Comic Book Treasury's order. */
     private fun if0132() = javaClass.getResource("/lists-0.1.32/infinite-frontier.txt")!!.readText()
+    /** Dawn of DC as it shipped in 0.1.34, the last version in Comic Book Treasury's order. */
+    private fun dd0134() = javaClass.getResource("/lists-0.1.34/dawn-of-dc.txt")!!.readText()
 
     /**
      * Checks a list that moved from books to release weeks: its rules connect the two versions,
@@ -258,8 +260,8 @@ class ListUpgradeTest {
 
     @Test
     fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
-        // The New 52 (since 0.1.30), DC Rebirth and Infinite Frontier are in release weeks; their own tests cover them.
-        for (id in listOf("dawn-of-dc", "all-in", "absolute")) {
+        // The New 52 (since 0.1.30), DC Rebirth, Infinite Frontier and Dawn of DC are in release weeks; their own tests cover them.
+        for (id in listOf("all-in", "absolute")) {
             val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
             if (text.trimEnd() == bundled(id).trimEnd()) continue
             val oldKeys = ListFormat.parse(text).items.map { it.key }
@@ -396,6 +398,20 @@ class ListUpgradeTest {
         // Peacekeeper-01 was listed twice, the second time as "Peacekeeper", and Justice League Incarnate has five issues.
         val gone = listOf("Batman Secret Files: Peacekeeper #1", "Justice League Incarnate #6")
         assertEquals(before.filterNot { it in gone }.sorted(), after.sorted())
+        assertEquals(after.size, after.distinct().size)
+    }
+
+    @Test
+    fun dawnOfDcBecomesReleaseWeeks() {
+        // The Stargirl special of 2021 is the only issue in its week.
+        becomesWeeks("dawn-of-dc", dd0134(), "Stargirl: The Lost Children", "Week of May 26, 2021")
+    }
+
+    @Test
+    fun dawnOfDcWeeksHoldTheSameIssues() {
+        fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val after = issues(bundled("dawn-of-dc"))
+        assertEquals(issues(dd0134()).sorted(), after.sorted())
         assertEquals(after.size, after.distinct().size)
     }
 }
