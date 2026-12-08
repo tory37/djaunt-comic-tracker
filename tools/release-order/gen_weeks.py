@@ -2,7 +2,7 @@
 usage: gen_weeks.py cfg_new52   (writes OUT and RULES named in the settings)"""
 import sys,re,json,collections,datetime as D,importlib
 sys.path.insert(0,'.')
-from listlib import items,key_for,ongoing
+from listlib import items,key_for,ongoing,outside_books,parse_line
 C=importlib.import_module(sys.argv[1])
 text=open(C.SRC,encoding='utf-8').read()
 its=items(text)
@@ -13,6 +13,12 @@ DUP=getattr(C,'DUP',{}); RENAME=getattr(C,'RENAME',{})
 dates.update(getattr(C,'EXTRA_DATES',{}))
 main=[it for it in its if not C.outside(it)]
 rest=[it for it in its if C.outside(it)]
+# Books outside.tsv adds (Black Label and Elseworlds books the source list lacks) go in the first
+# sorted tail section, by the date in outside.tsv.
+added=[]
+for d,t,notes in outside_books(getattr(C,'ID','')):
+    iss=[x for n in notes for x in (parse_line(n) or [])]
+    added.append({'title':t,'notes':notes,'section':['(added)'],'issues':iss,'date':d})
 order=[];holder=collections.defaultdict(list)
 for it in main:
     for i in it['issues']:
@@ -90,11 +96,13 @@ def block(title):
         if l.startswith('>'): b.append(l)
         else: break
     return b
+first_sorted=next((name for name,note,sel,sort in C.TAIL if sort),None)
+assert first_sorted or not added, 'outside.tsv adds books to a list with no sorted tail section'
 for name,note,sel,sort in C.TAIL:
-    group=[it for it in rest if sel(it)]
-    if sort: group.sort(key=lambda it:min((dates.get(i,'9999') for i in it['issues']),default='9999'))
+    group=[it for it in rest if sel(it)]+(added if name==first_sorted else [])
+    if sort: group.sort(key=lambda it:it.get('date') or min((dates.get(i,'9999') for i in it['issues']),default='9999'))
     out+=['',f'## {name}']+(['> '+note] if note else [])
-    for it in group: out+=block(it['title'])
+    for it in group: out+=[it['title']]+['> '+n for n in it['notes']] if 'date' in it else block(it['title'])
 assert sum(1 for it in rest for name,note,sel,sort in C.TAIL if sel(it))==len(rest), 'a kept book is in no tail section'
 open(C.OUT,'w',encoding='utf-8').write('\n'.join(out)+'\n')
 json.dump(rules,open(C.RULES,'w'))

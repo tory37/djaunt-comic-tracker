@@ -74,3 +74,15 @@ def last_week(path='cbr.tsv'):
     import datetime as D
     d=max(l.split('\t')[0] for l in open(path,encoding='utf-8') if l.strip())
     x=D.date.fromisoformat(d); return f"{x.strftime('%B')} {x.day}, {x.year}"
+
+def outside_books(list_id, path='outside.tsv'):
+    """Books outside continuity that the source list lacks (Black Label, Elseworlds), from
+    outside.tsv: list<TAB>first date<TAB>title<TAB>note<TAB>note... Returns (date, title, notes)."""
+    import os
+    if not os.path.exists(path): return []
+    out=[]
+    for l in open(path,encoding='utf-8'):
+        if not l.strip() or l.startswith('#'): continue
+        lid,d,t,*notes=l.rstrip('\n').split('\t')
+        if lid==list_id: out.append((d,t,[n for n in notes if n]))
+    return out

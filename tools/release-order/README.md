@@ -28,6 +28,22 @@ Run them from this folder with Python 3.
   `ai_rules.json`, `ab_rules.json`), which are appended to the list's
   `.upgrade.json`. Each `cfg_*.py` holds that list's header, month notes,
   crossovers, issue notes and fixes to the source list.
+- `outside.tsv` adds the DC Black Label and Elseworlds books the source lists
+  lack to each list's "Outside Continuity" section, by the date their first
+  issue came out (`list<TAB>date<TAB>title<TAB>notes...`).
+- `scores.py [--refresh] LIST.txt...` gives every book in a built list's
+  outside-continuity sections a critic score note, which the app shows as a
+  badge: the average of its issues' critic scores on Comic Book Roundup, read
+  from the series pages. Run it after `gen_weeks.py`. `cbr_series.tsv` maps
+  series names to Comic Book Roundup pages (found by trying likely page names;
+  fix wrong or missing ones by hand), and `cbr_issues.tsv` keeps the issue
+  scores, so a rebuild gives the same list until `--refresh` fetches them again.
+
+To rebuild the finished eras' lists with fresh scores:
+
+    for c in cfg_new52 cfg_rebirth cfg_infinite cfg_dawn; do python3 -I gen_weeks.py $c; done
+    python3 -I scores.py --refresh new-52.txt dc-rebirth.txt infinite-frontier.txt dawn-of-dc.txt
+    python3 -I install.py new-52:n52_rules.json dc-rebirth:rb_rules.json infinite-frontier:if_rules.json dawn-of-dc:dd_rules.json
 
 For DC Rebirth:
 
@@ -51,7 +67,7 @@ Claude Code skill (`.claude/skills/update/SKILL.md`) runs these:
 - `find_new.py --write` adds later issues of the lists' series to `ongoing.tsv` and prints
   everything else (new series, specials) to be decided by hand.
 - `ongoing.tsv` holds the issues those lists get beyond their source lists.
-- `regen_ongoing.sh` dates both lists and rebuilds them; issues not out yet have no date and are
-  left out.
+- `regen_ongoing.sh` dates both lists and rebuilds them, and fetches All In's critic scores
+  again; issues not out yet have no date and are left out.
 - `install.py all-in:ai_rules.json absolute:ab_rules.json` puts them in the app with their upgrade
   information.

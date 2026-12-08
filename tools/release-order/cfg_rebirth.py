@@ -1,4 +1,5 @@
 SRC='../../app/src/test/resources/lists-0.1.30/dc-rebirth.txt'   # the last version in Comic Book Treasury's order
+ID='dc-rebirth'
 DATES='rb_dates.tsv'; OUT='dc-rebirth.txt'; RULES='rb_rules.json'
 def outside(it): return any('utside continuity' in n for n in it['notes']) or it['section'][0]=='Injustice 2'
 # The source list calls the Lazarus Contract Special 'Teen Titans (2016) Annual #1'; the real
@@ -69,8 +70,8 @@ def events(x):
  ('Endless Winter (Justice League titles)',)+item_span('Justice League: Endless Winter'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: it['section'][0]!='Injustice 2', True),
- ('Injustice 2',"The alternate timeline of Injustice: Gods Among Us, in the New 52 list, carried on after the video game Injustice 2. Read it after that.",
+ ('Injustice 2',"The alternate timeline of Injustice: Gods Among Us, in the New 52 list, carried on after the video game Injustice 2. Read it after that. The badges are critic scores, as above.",
   lambda it: it['section'][0]=='Injustice 2', False),
 ]

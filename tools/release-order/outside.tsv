@@ -1,0 +1,52 @@
+# Books outside continuity that the source lists lack: every DC Black Label and Elseworlds book
+# (Vertigo, Hill House, Sandman Universe and Jinxworld books under the label are left out).
+# list<TAB>first issue out<TAB>title<TAB>notes... gen_weeks.py adds them to the outside-continuity section.
+dc-rebirth	2016-06-15	The Dark Knight Returns: The Last Crusade	The Dark Knight Returns: The Last Crusade #1	Outside continuity: a prequel to The Dark Knight Returns (1986), with Jason Todd as Robin, by Frank Miller, Brian Azzarello and John Romita Jr.
+dc-rebirth	2017-11-29	Batman: Creature of the Night	Batman: Creature of the Night #1–4	Outside continuity: Kurt Busiek and John Paul Leon's story of a boy named Bruce Wainwright in a world where Batman is only a comic, a companion to Superman: Secret Identity.
+dc-rebirth	2018-09-19	Batman: Damned	Batman: Damned #1–3	Outside continuity: the first DC Black Label book, Brian Azzarello and Lee Bermejo's supernatural mystery with John Constantine.
+dc-rebirth	2019-06-19	Superman: Year One	Superman: Year One #1–3	Outside continuity: Frank Miller and John Romita Jr.'s DC Black Label retelling of Superman's early years.
+dc-rebirth	2019-10-09	Joker/Harley: Criminal Sanity	Joker/Harley: Criminal Sanity #1–8; Joker/Harley: Criminal Sanity Secret Files #1	Outside continuity: a DC Black Label crime story with Harleen Quinzel as a profiler hunting a serial killer called the Joker, by Kami Garcia, Mico Suayan and Jason Badower.
+dc-rebirth	2019-10-30	The Last God	The Last God #1–12; The Last God: Tales from the Book of Ages #1; The Last God: Songs of Lost Children #1	Outside continuity: a DC Black Label fantasy epic with no DC heroes, by Phillip Kennedy Johnson and Riccardo Federici. The two one-shots add to its world.
+dc-rebirth	2019-10-30	Joker: Killer Smile	Joker: Killer Smile #1–3; Batman: The Smile Killer #1	Outside continuity: Jeff Lemire and Andrea Sorrentino's DC Black Label horror story. The Batman one-shot ends it.
+dc-rebirth	2019-11-20	Batman: White Knight Presents: Von Freeze	Batman: White Knight Presents: Von Freeze #1	Outside continuity: a one-shot from Sean Murphy's White Knight story, about Mr. Freeze's father. Read after Batman: White Knight.
+dc-rebirth	2019-12-11	The Dark Knight Returns: The Golden Child	The Dark Knight Returns: The Golden Child #1	Outside continuity: a DC Black Label sequel to The Dark Knight III: The Master Race, by Frank Miller and Rafael Grampá.
+dc-rebirth	2020-02-12	Harley Quinn and the Birds of Prey	Harley Quinn and the Birds of Prey #1–4	Outside continuity: a DC Black Label comedy by Jimmy Palmiotti and Amanda Conner.
+dc-rebirth	2019-10-16	Tales from the Dark Multiverse	In order: Tales from the Dark Multiverse: Batman: Knightfall #1 → Tales from the Dark Multiverse: The Death of Superman #1 → Tales from the Dark Multiverse: Blackest Night #1 → Tales from the Dark Multiverse: Infinite Crisis #1 → Tales from the Dark Multiverse: The Judas Contract #1 → Tales from the Dark Multiverse: Batman: Hush #1 → Tales from the Dark Multiverse: Wonder Woman: War of the Gods #1 → Tales from the Dark Multiverse: Flashpoint #1 → Tales from the Dark Multiverse: Crisis on Infinite Earths #1 → Tales from the Dark Multiverse: Dark Nights: Metal #1	Outside continuity: one-shots that each retell a famous DC story with a darker ending.
+dc-rebirth	2020-09-02	Hellblazer: Rise and Fall	Hellblazer: Rise and Fall #1–3	Outside continuity: Tom Taylor and Darick Robertson's DC Black Label John Constantine horror story.
+dc-rebirth	2020-10-14	Rorschach	Rorschach #1–12	Outside continuity: Tom King and Jorge Fornés's DC Black Label mystery set decades after Watchmen (1986–1987).
+dc-rebirth	2020-10-21	Batman: White Knight Presents: Harley Quinn	Batman: White Knight Presents: Harley Quinn #1–6	Outside continuity: Harley's story after Batman: Curse of the White Knight, by Katana Collins and Matteo Scalera.
+infinite-frontier	2021-05-12	Justice League: Last Ride	Justice League: Last Ride #1–7	Outside continuity: Chip Zdarsky's story of a broken Justice League's last mission.
+infinite-frontier	2021-06-23	Batman: Reptilian	Batman: Reptilian #1–6	Outside continuity: Garth Ennis and Liam Sharp's DC Black Label horror story.
+infinite-frontier	2021-08-04	Suicide Squad: Get Joker!	Suicide Squad: Get Joker! #1–3	Outside continuity: Brian Azzarello and Alex Maleev's DC Black Label story of a Suicide Squad sent to kill the Joker.
+infinite-frontier	2021-08-11	Batman '89	Batman '89 #1–6	Outside continuity: set in the world of the 1989 and 1992 Batman films, by the first film's writer, Sam Hamm, and Joe Quinones.
+infinite-frontier	2021-08-25	Superman vs. Lobo	Superman vs. Lobo #1–3	Outside continuity: a DC Black Label comedy by Tim Seeley, Sarah Beattie and Mirka Andolfo.
+infinite-frontier	2021-09-29	Batman vs. Bigby! A Wolf in Gotham	Batman vs. Bigby! A Wolf in Gotham #1–6	Outside continuity: a DC Black Label crossover with Bigby Wolf of Fables, by Bill Willingham and Brian Level.
+infinite-frontier	2021-12-29	Swamp Thing: Green Hell	Swamp Thing: Green Hell #1–3	Outside continuity: Jeff Lemire and Doug Mahnke's DC Black Label story of humanity's last days.
+infinite-frontier	2022-01-26	Peacemaker: Disturbing the Peace	Peacemaker: Disturbing the Peace #1	Outside continuity: Garth Ennis and Garry Brown's DC Black Label one-shot about Peacemaker's past.
+infinite-frontier	2022-07-20	DC vs. Vampires: All-Out War	DC vs. Vampires: All-Out War #1–6	Outside continuity: a side story of DC vs. Vampires. Read after DC vs. Vampires Vol. 1.
+infinite-frontier	2022-07-27	DC: Mech	DC: Mech #1–6	Outside continuity: the Justice League as giant robots, by Kenny Porter and Baldemar Rivas.
+infinite-frontier	2022-08-03	Batman: White Knight Presents: Red Hood	Batman: White Knight Presents: Red Hood #1–2	Outside continuity: a Red Hood story from Sean Murphy's White Knight world. Read after Batman: Beyond the White Knight.
+infinite-frontier	2022-09-28	Sgt. Rock vs. the Army of the Dead	DC Horror Presents: Sgt. Rock vs. the Army of the Dead #1–6	Outside continuity: Easy Company against Nazi zombies, by Bruce Campbell and Eduardo Risso.
+infinite-frontier	2022-10-26	The Riddler: Year One	The Riddler: Year One #1–6	Outside continuity: a DC Black Label story by Paul Dano, set in the world of the film The Batman (2022).
+infinite-frontier	2022-11-02	Batman & The Joker: The Deadly Duo	Batman & The Joker: The Deadly Duo #1–7	Outside continuity: Marc Silvestri's DC Black Label story of Batman and the Joker forced to work together.
+dawn-of-dc	2023-03-29	Waller vs. WildStorm	Waller vs. WildStorm #1–4	Outside continuity: a DC Black Label Cold War spy story with the WildStorm heroes, by Christopher Cantwell and Jorge Fornés.
+dawn-of-dc	2023-05-10	Batman: White Knight Presents: Generation Joker	Batman: White Knight Presents: Generation Joker #1–6	Outside continuity: the Joker's children on the run in Sean Murphy's White Knight world. Read after Batman: Beyond the White Knight, in the Infinite Frontier list.
+dawn-of-dc	2023-07-19	Harley Quinn: Black + White + Redder	Harley Quinn: Black + White + Redder #1–6	Outside continuity: an anthology of short Harley Quinn stories.
+dawn-of-dc	2023-11-08	Superman '78: The Metal Curtain	Superman '78: The Metal Curtain #1–6	Outside continuity: follows Superman '78, in the Infinite Frontier list.
+dawn-of-dc	2023-11-29	Batman '89: Echoes	Batman '89: Echoes #1–6	Outside continuity: follows Batman '89, in the Infinite Frontier list.
+dawn-of-dc	2024-06-12	Batman: Gotham by Gaslight: The Kryptonian Age	Batman: Gotham by Gaslight - The Kryptonian Age #1–12	Outside continuity: the first book of the revived DC Elseworlds label, bringing Superman to the Victorian world of Gotham by Gaslight.
+dawn-of-dc	2024-07-17	Dark Knights of Steel: Allwinter	Dark Knights of Steel: Allwinter #1–6	Outside continuity: a DC Elseworlds story from the world of Dark Knights of Steel, in the Infinite Frontier list.
+dawn-of-dc	2024-07-24	The Nice House by the Sea	The Nice House by the Sea #1–12	Outside continuity: a DC Black Label follow-up to The Nice House on the Lake, in the Infinite Frontier list.
+dawn-of-dc	2024-08-14	DC vs. Vampires: World War V	DC vs. Vampires: World War V #1–12	Outside continuity: a DC Elseworlds sequel to DC vs. Vampires, in the Infinite Frontier list.
+dawn-of-dc	2024-08-21	Jenny Sparks	Jenny Sparks #1–7	Outside continuity: Tom King and Jeff Spokes's DC Black Label story about the WildStorm hero.
+dawn-of-dc	2024-09-04	Plastic Man No More!	Plastic Man No More! #1–4	Outside continuity: a DC Black Label story of Plastic Man slowly turning back into an ordinary man, by Christopher Cantwell and Alex Lins.
+all-in	2024-10-23	Green Lantern: Dark	Green Lantern: Dark #1–7	Outside continuity: a DC Elseworlds story of the last Green Lantern in a dying future, by Tate Brombal and Werther Dell'Edera.
+all-in	2024-10-16	Batman: Full Moon	Batman: Full Moon #1–4	Outside continuity: a DC Black Label werewolf story.
+all-in	2025-03-26	Peacemaker Presents: The Vigilante/Eagly Double Feature!	Peacemaker Presents: The Vigilante/Eagly Double Feature! #1–5	Outside continuity: a DC Black Label follow-up to Peacemaker Tries Hard!, in the Dawn of DC list.
+all-in	2025-04-02	Resurrection Man: Quantum Karma	Resurrection Man: Quantum Karma #1–6	Outside continuity: a DC Black Label story of the hero who comes back with a new power each time he dies.
+all-in	2025-11-26	Batman/Green Arrow/The Question: Arcadia	Batman/Green Arrow/The Question: Arcadia #1–4	Outside continuity: a DC Black Label conspiracy story.
+all-in	2026-02-11	Sirens: Love Hurts	Sirens: Love Hurts #1–4	Outside continuity: a DC Black Label story of the Gotham City Sirens.
+all-in	2026-04-29	Swamp Thing 1989	Swamp Thing 1989 #1–4	Outside continuity: a DC Black Label Swamp Thing story.
+all-in	2026-06-03	Supergirl: Survive	Supergirl: Survive #1–6	Outside continuity: a DC Elseworlds Supergirl story, by Ethan S. Parker, Griffin Sheridan and Rod Reis.
+all-in	2026-07-15	Dark Knights of Steel II	Dark Knights of Steel II #1–12	Outside continuity: a DC Elseworlds sequel to Dark Knights of Steel (Infinite Frontier list) by Tom Taylor and Yasmine Putri.
+all-in	2026-09-02	Superman: The Stranger	Superman: The Stranger #1–6	Outside continuity: a DC Black Label Superman story.

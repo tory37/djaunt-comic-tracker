@@ -1,4 +1,5 @@
 SRC='../../app/src/test/resources/lists-0.1.34/dawn-of-dc.txt'   # the last version in Comic Book Treasury's order
+ID='dawn-of-dc'
 DATES='dd_dates.tsv'; OUT='dawn-of-dc.txt'; RULES='dd_rules.json'
 def outside(it): return any('utside continuity' in n for n in it['notes'])
 ISSUE_NOTES={
@@ -31,6 +32,6 @@ def events(x):
  ('Absolute Power',)+span(lambda i:ser(i).startswith('Absolute Power') and 'FCBD' not in i),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book and, from 2024, every DC Elseworlds book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

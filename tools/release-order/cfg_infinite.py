@@ -1,4 +1,5 @@
 SRC='../../app/src/test/resources/lists-0.1.32/infinite-frontier.txt'   # the last version in Comic Book Treasury's order
+ID='infinite-frontier'
 DATES='if_dates.tsv'; OUT='infinite-frontier.txt'; RULES='if_rules.json'
 def outside(it): return any('utside continuity' in n for n in it['notes'])
 # The source list has Peacekeeper-01 under two names, and a sixth Justice League Incarnate, which has five.
@@ -36,6 +37,6 @@ def events(x):
  ('Lazarus Planet: Revenge of the Gods',)+item_span('Lazarus Planet: Revenge of the Gods'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

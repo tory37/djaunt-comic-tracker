@@ -48,6 +48,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,6 +80,7 @@ import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
 import com.djaunt.comictracker.model.IssueNotes
+import com.djaunt.comictracker.model.Score
 import com.djaunt.comictracker.model.Item
 import com.djaunt.comictracker.model.ReadingList
 import com.djaunt.comictracker.ui.theme.Comic
@@ -722,7 +725,8 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                 color = if (row.read) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                 else MaterialTheme.colorScheme.onSurface,
             )
-            row.item.notes.forEach {
+            // The score shows as a badge; its note stays in the long-press details.
+            row.item.notes.filterNot { Score.isScoreNote(it) }.forEach {
                 LinkifiedText(
                     it,
                     style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
@@ -730,6 +734,7 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                 )
             }
         }
+        Score.of(row.item)?.let { ScoreBadge(it, Modifier.padding(start = 8.dp)) }
         if (row.upNext) {
             ComicTag(
                 "UP NEXT!",
@@ -748,6 +753,27 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
             )
         }
     }
+}
+
+/** A critic score out of 10, coloured like a review site's: green for great, yellow for fine, red for poor. */
+@Composable
+private fun ScoreBadge(score: Score, modifier: Modifier = Modifier) {
+    val c = Comic.colors
+    val (bg, fg) = when {
+        score.value >= 8.0 -> Color(0xFF2E9E4F) to Color.White
+        score.value >= 6.0 -> c.yellow to c.onCaption
+        else -> c.red to Color.White
+    }
+    ComicTag(
+        score.label,
+        color = bg,
+        contentColor = fg,
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+        modifier = modifier.semantics {
+            contentDescription = "Critic score ${score.label} out of 10" +
+                (score.reviews?.let { " from $it reviews" } ?: "")
+        },
+    )
 }
 
 /** The issues of one line, each a tap away from DC Universe Infinite. */

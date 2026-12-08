@@ -44,6 +44,6 @@ def events(x):
  ('First Light (Green Lantern, Green Lantern Corps)',item_span('Green Lantern/Green Lantern Corps: First Light')[0],'later'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label and DC Elseworlds book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

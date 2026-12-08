@@ -1,4 +1,5 @@
 SRC='../../app/src/test/resources/lists-0.1.28/new-52.txt'   # the last version in Comic Book Herald's order
+ID='new-52'
 DATES='n52_dates.tsv'; OUT='new-52.txt'; RULES='n52_rules.json'
 DUP={'Justice League: Darkseid War #1':'Justice League: Darkseid War Special #1'}
 def outside(it): return any('utside continuity' in n for n in it['notes']) or (it['section'] and it['section'][0].startswith('37.1) Injustice'))
@@ -62,8 +63,8 @@ def events(x):
  ('The Final Days of Superman (Superman titles)',)+item_span('Superman: The Final Days of Superman'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out.",
+ ('Outside Continuity',"Stand-alone stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. (DC Black Label began in 2018 and the Elseworlds label was dormant.) The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: not it['section'][0].startswith('37.1'), True),
- ('Injustice: Gods Among Us',"Set in the world of the Injustice video game, where Superman becomes a tyrant. Not part of the main story, but a big part of DC's output during the New 52.",
+ ('Injustice: Gods Among Us',"Set in the world of the Injustice video game, where Superman becomes a tyrant. Not part of the main story, but a big part of DC's output during the New 52. The badges are critic scores, as above.",
   lambda it: it['section'][0].startswith('37.1'), False),
 ]
