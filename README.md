@@ -11,7 +11,7 @@ after the one before:
 | **Flashpoint** | Road to Flashpoint lead-ins and the 61-issue Flashpoint checklist in four parts. |
 | **The New 52** | The whole New 52 era (2011–2016) in release order: 280 weeks from Justice League #1 to the last issues in 2016, then stand-alone stories and Injustice: Gods Among Us as books. |
 | **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal, in release order: 259 weeks with crossovers like The Button, Dark Nights: Metal and The Joker War, plus The Sandman Universe, then stand-alone stories and Injustice 2 as books. |
-| **Infinite Frontier** | 2021–2023: Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet in 14 sections, 196 lines. |
+| **Infinite Frontier** | 2021–2023 in release order: 135 weeks of Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet, then stand-alone stories as books. |
 | **Dawn of DC** | 2023–2024: Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power in 13 sections, 112 lines. |
 | **DC All In** | 2024 on: Act I, the DC K.O. crossover, and Act II (the Next Level): 160 lines. DC is still publishing it, so the list ends with the newest issues, some not collected in a book yet. |
 | **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in 34 lines, to read alongside DC All In. |
@@ -25,13 +25,13 @@ you can read them on DC Universe Infinite or anywhere else that sells single
 issues. An issue that's in two books is listed only the first time you meet it,
 and an event's issues are listed only with the event.
 
-Flashpoint's event, the New 52 and DC Rebirth are in DC's release order, one
-line per week of new comics, sorted into years and months. Release weeks come
+Flashpoint's event, the New 52, DC Rebirth and Infinite Frontier are in DC's
+release order, one line per week of new comics, sorted into years and months. Release weeks come
 from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and
 DC Comics News for 2019–2020), checked against DC's own listings. Issues out
 the same week, and Flashpoint's lead-in reading, follow
 [Comic Book Herald](https://www.comicbookherald.com)'s order (Comic Book
-Treasury's for DC Rebirth). Issues never sold on their own, cancelled or
+Treasury's for DC Rebirth and Infinite Frontier). Issues never sold on their own, cancelled or
 digital-only, are where they first came out, with a note.
 The New 52's issues are Comic Book Herald's list, with its gaps filled after
 checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis,

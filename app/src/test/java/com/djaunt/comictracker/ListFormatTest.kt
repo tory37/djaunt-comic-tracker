@@ -120,7 +120,7 @@ class ListFormatTest {
         for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
         val expected = listOf(
             Triple("dc-rebirth", "DC Rebirth", 283),
-            Triple("infinite-frontier", "Infinite Frontier", 196),
+            Triple("infinite-frontier", "Infinite Frontier", 162),
             Triple("dawn-of-dc", "Dawn of DC", 112),
             Triple("all-in", "DC All In", 160),
             Triple("absolute", "Absolute Universe", 34),
@@ -149,7 +149,13 @@ class ListFormatTest {
         val issues = rebirth.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
         val button = listOf("Batman #21", "The Flash #21", "Batman #22", "The Flash #22")
         assertEquals(button, issues.filter { it in button })
-        val frontier = ListFormat.parse(File(dir, "infinite-frontier.txt").readText()).items
-        assertEquals("Flashpoint Beyond #0–6", frontier.single { it.title == "Flashpoint Beyond" }.notes.first())
+        // Infinite Frontier is in release weeks too, from Future State in January 2021, then 27 books.
+        val frontierList = ListFormat.parse(File(dir, "infinite-frontier.txt").readText())
+        val frontier = frontierList.items
+        assertEquals(135, frontier.count { it.title.startsWith("Week of ") })
+        assertEquals(34, frontierList.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        assertEquals("Week of January 6, 2021", frontier.first().title)
+        val beyond = frontier.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }.filter { it.startsWith("Flashpoint Beyond #") }
+        assertEquals((0..6).map { "Flashpoint Beyond #$it" }, beyond)
     }
 }

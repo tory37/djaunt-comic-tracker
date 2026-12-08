@@ -30,6 +30,39 @@ class ListUpgradeTest {
     private fun n520128() = javaClass.getResource("/lists-0.1.28/new-52.txt")!!.readText()
     /** DC Rebirth as it shipped in 0.1.30, the last version in Comic Book Treasury's order. */
     private fun rb0130() = javaClass.getResource("/lists-0.1.30/dc-rebirth.txt")!!.readText()
+    /** Infinite Frontier as it shipped in 0.1.32, the last version in Comic Book Treasury's order. */
+    private fun if0132() = javaClass.getResource("/lists-0.1.32/infinite-frontier.txt")!!.readText()
+
+    /**
+     * Checks a list that moved from books to release weeks: its rules connect the two versions,
+     * reading only [book] marks only [week] read, an outside-continuity book keeps its progress,
+     * and reading everything in [text] (or in 0.1.18's version) leaves nothing (or not everything) unread.
+     */
+    private fun becomesWeeks(id: String, text: String, book: String, week: String) {
+        val parsed = ListFormat.parse(text)
+        val key = { title: String -> parsed.items.single { it.title == title }.key }
+        val now = ListFormat.parse(bundled(id))
+        val info = info(id)
+        assertTrue(id, ListUpgrade.fingerprint(text) in info.previous)
+        assertFalse(id, ListUpgrade.fingerprint(bundled(id)) in info.previous)
+        for (rule in info.rules) {
+            assertTrue(rule.key, rule.key in now.keys)
+            for (set in rule.any) for (k in set) assertTrue("${rule.key} needs $k", k in parsed.keys)
+        }
+        val s = upgrade(stateWith(id, text, listOf(key(book))))
+        assertEquals(bundled(id), s.lists.single().text)
+        val progress = s.progress.getValue(id)
+        assertEquals(listOf(week), now.items.filter { it.key in progress }.map { it.title })
+        val last = now.items.last().title
+        val kept = upgrade(stateWith(id, text, listOf(key(last)))).progress.getValue(id)
+        assertEquals(listOf(last), now.items.filter { it.key in kept }.map { it.title })
+        for (old in listOf(text, javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText())) {
+            val all = upgrade(stateWith(id, old, ListFormat.parse(old).items.map { it.key })).progress.getValue(id)
+            val unread = now.items.filter { it.key !in all }.map { it.title }
+            if (old == text) assertEquals(id, emptyList<String>(), unread)
+            else assertTrue(id, unread.size < now.items.size)
+        }
+    }
 
     @Test
     fun carryOverNeedsAWholeSet() {
@@ -225,8 +258,8 @@ class ListUpgradeTest {
 
     @Test
     fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
-        // The New 52 (since 0.1.30) and DC Rebirth are in release weeks; their own tests cover them.
-        for (id in listOf("infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
+        // The New 52 (since 0.1.30), DC Rebirth and Infinite Frontier are in release weeks; their own tests cover them.
+        for (id in listOf("dawn-of-dc", "all-in", "absolute")) {
             val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
             if (text.trimEnd() == bundled(id).trimEnd()) continue
             val oldKeys = ListFormat.parse(text).items.map { it.key }
@@ -347,5 +380,22 @@ class ListUpgradeTest {
         // Lucifer is the 2018 Sandman Universe series, not the 2016 one.
         val lucifer = weeks.single { Regex("""Lucifer #1( |$)""").containsMatchIn(it.notes.first()) }
         assertEquals("Week of October 17, 2018", lucifer.title)
+    }
+
+    @Test
+    fun infiniteFrontierBecomesReleaseWeeks() {
+        // Every week has issues from more than one book; Tim Drake: Robin Vol. 2 alone finishes one.
+        becomesWeeks("infinite-frontier", if0132(), "Tim Drake: Robin Vol. 2: A Case of Chaos", "Week of May 24, 2023")
+    }
+
+    @Test
+    fun infiniteFrontierWeeksHoldTheSameIssues() {
+        fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val before = issues(if0132())
+        val after = issues(bundled("infinite-frontier"))
+        // Peacekeeper-01 was listed twice, the second time as "Peacekeeper", and Justice League Incarnate has five issues.
+        val gone = listOf("Batman Secret Files: Peacekeeper #1", "Justice League Incarnate #6")
+        assertEquals(before.filterNot { it in gone }.sorted(), after.sorted())
+        assertEquals(after.size, after.distinct().size)
     }
 }

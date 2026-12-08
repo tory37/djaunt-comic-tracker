@@ -19,9 +19,9 @@ Run them from this folder with Python 3.
   week and prints the ones it can't find.
 - `check.py DATES` prints issues out of order or far apart within a series, to
   catch a date from the wrong run.
-- `gen_weeks.py cfg_new52` (or `cfg_rebirth`) builds a list from its dates and
+- `gen_weeks.py cfg_new52` (or `cfg_rebirth`, `cfg_infinite`) builds a list from its dates and
   the last list in reading order, and writes the list and its upgrade rules
-  (`n52_rules.json`, `rb_rules.json`), which are appended to the list's
+  (`n52_rules.json`, `rb_rules.json`, `if_rules.json`), which are appended to the list's
   `.upgrade.json`. Each `cfg_*.py` holds that list's header, month notes,
   crossovers, issue notes and fixes to the source list.
 
@@ -29,3 +29,8 @@ For DC Rebirth:
 
     python3 -I assign.py ../../app/src/test/resources/lists-0.1.30/dc-rebirth.txt 2016-01-01 2026-12-31 > rb_dates.tsv
     python3 -I gen_weeks.py cfg_rebirth
+
+For Infinite Frontier:
+
+    python3 -I assign.py ../../app/src/test/resources/lists-0.1.32/infinite-frontier.txt 2020-06-01 2026-12-31 > if_dates.tsv
+    python3 -I gen_weeks.py cfg_infinite

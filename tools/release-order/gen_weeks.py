@@ -16,6 +16,7 @@ rest=[it for it in its if C.outside(it)]
 order=[];holder=collections.defaultdict(list)
 for it in main:
     for i in it['issues']:
+        if i in getattr(C,'DROP',()): continue   # issues that don't exist
         j=DUP.get(i,i)
         k=key_for(it['title'])
         if k not in holder[j]: holder[j].append(k)
