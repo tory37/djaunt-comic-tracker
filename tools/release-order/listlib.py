@@ -59,3 +59,18 @@ def key_for(title):
             out.append('vol' if tok=='volume' else tok)
     if letters: out.append(letters)
     return ' '.join(out)
+
+def ongoing(list_id, path='ongoing.tsv'):
+    """(issue, note) pairs added to a list still coming out, in the order they were added."""
+    out=[]
+    for l in open(path,encoding='utf-8'):
+        if not l.strip() or l.startswith('#'): continue
+        r=l.rstrip('\n').split('\t')
+        if r[0]==list_id: out.append((r[1], r[2] if len(r)>2 and r[2] else None))
+    return out
+
+def last_week(path='cbr.tsv'):
+    """The newest week in the shipping data, e.g. 'December 2, 2026', for a list's "up to" note."""
+    import datetime as D
+    d=max(l.split('\t')[0] for l in open(path,encoding='utf-8') if l.strip())
+    x=D.date.fromisoformat(d); return f"{x.strftime('%B')} {x.day}, {x.year}"

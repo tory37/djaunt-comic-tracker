@@ -44,14 +44,14 @@ For Dawn of DC:
     python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/dawn-of-dc.txt 2022-06-01 2026-12-31 > dd_dates.tsv
     python3 -I gen_weeks.py cfg_dawn
 
-For DC All In and the Absolute Universe, which are still coming out:
+For DC All In and the Absolute Universe, which are still coming out, the `/update`
+Claude Code skill (`.claude/skills/update/SKILL.md`) runs these:
 
-    ./fetch_cbr.sh 2026-12-09 ... >> cbr.tsv    # the new weeks
-    python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/all-in.txt 2022-06-01 2026-12-31 > ai_dates.tsv
-    python3 -I assign.py ../../app/src/test/resources/lists-0.1.34/absolute.txt 2024-06-01 2026-12-31 > ab_dates.tsv
-    python3 -I gen_weeks.py cfg_allin
-    python3 -I gen_weeks.py cfg_absolute
-
-`THROUGH`, `DROP` (issues not out yet) and, for the Absolute Universe, `EXTRA`
-(issues out but not in the source list) in their settings say how far they go.
-Adding weeks later needs new upgrade rules for the weeks that change.
+- `fetch_new_weeks.sh` appends the weeks since the newest in `cbr.tsv`.
+- `find_new.py --write` adds later issues of the lists' series to `ongoing.tsv` and prints
+  everything else (new series, specials) to be decided by hand.
+- `ongoing.tsv` holds the issues those lists get beyond their source lists.
+- `regen_ongoing.sh` dates both lists and rebuilds them; issues not out yet have no date and are
+  left out.
+- `install.py all-in:ai_rules.json absolute:ab_rules.json` puts them in the app with their upgrade
+  information.

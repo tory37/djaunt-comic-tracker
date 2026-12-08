@@ -122,13 +122,15 @@ class ListFormatTest {
             Triple("dc-rebirth", "DC Rebirth", 283),
             Triple("infinite-frontier", "Infinite Frontier", 162),
             Triple("dawn-of-dc", "Dawn of DC", 120),
+            // DC All In and the Absolute Universe grow as new weeks come out: at least this many lines.
             Triple("all-in", "DC All In", 126),
             Triple("absolute", "Absolute Universe", 94),
         )
+        val ongoing = setOf("all-in", "absolute")
         for ((id, title, count) in expected) {
             val list = ListFormat.parse(File(dir, "$id.txt").readText())
             assertEquals(id, title, list.title)
-            assertEquals(id, count, list.items.size)
+            if (id in ongoing) assertTrue(id, list.items.size >= count) else assertEquals(id, count, list.items.size)
             // Titles are unique, so each line keeps its own progress, and no title was split into issues.
             assertEquals(id, list.items.size, list.keys.size)
             assertEquals(id, 0, list.entries.filterIsInstance<Group>().size)
@@ -160,16 +162,20 @@ class ListFormatTest {
         assertEquals(108, dawnList.items.count { it.title.startsWith("Week of ") })
         assertEquals(34, dawnList.entries.filterIsInstance<Heading>().count { it.level == 3 })
         assertEquals("Week of May 26, 2021", dawnList.items.first().title)
-        // DC All In and the Absolute Universe too, up to the week of December 2, 2026.
-        val allIn = ListFormat.parse(File(dir, "all-in.txt").readText())
-        assertEquals(118, allIn.items.count { it.title.startsWith("Week of ") })
-        assertEquals(31, allIn.entries.filterIsInstance<Heading>().count { it.level == 3 })
-        assertEquals("Week of December 2, 2026", allIn.items.last { it.title.startsWith("Week of ") }.title)
-        val absolute = ListFormat.parse(File(dir, "absolute.txt").readText())
-        assertEquals(94, absolute.items.count { it.title.startsWith("Week of ") })
-        assertEquals(27, absolute.entries.filterIsInstance<Heading>().count { it.level == 3 })
-        assertEquals("Week of October 9, 2024", absolute.items.first().title)
-        assertEquals("Week of December 2, 2026", absolute.items.last().title)
+        // DC All In and the Absolute Universe too, from 2024 to the newest week, which their notes name.
+        for ((id, first) in listOf("all-in" to "Week of August 31, 2022", "absolute" to "Week of October 9, 2024")) {
+            val list = ListFormat.parse(File(dir, "$id.txt").readText())
+            val weeks = list.items.filter { it.title.startsWith("Week of ") }
+            assertEquals(id, first, weeks.first().title)
+            val fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy", java.util.Locale.US)
+            val days = weeks.map { java.time.LocalDate.parse(it.title.removePrefix("Week of "), fmt) }
+            assertEquals(id, days.sorted(), days)
+            assertTrue(id, days.last() >= java.time.LocalDate.of(2026, 12, 2))
+            val newest = days.last().format(fmt)
+            assertTrue(id, list.notes.any { "every week up to $newest" in it })
+            // A month section for each month with new comics.
+            assertEquals(id, days.map { it.withDayOfMonth(1) }.distinct().size, list.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        }
         val beyond = frontier.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }.filter { it.startsWith("Flashpoint Beyond #") }
         assertEquals((0..6).map { "Flashpoint Beyond #$it" }, beyond)
     }

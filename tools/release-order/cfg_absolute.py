@@ -1,14 +1,9 @@
 SRC='../../app/src/test/resources/lists-0.1.34/absolute.txt'   # the last version in Comic Book Treasury's order
 DATES='ab_dates.tsv'; OUT='absolute.txt'; RULES='ab_rules.json'
-THROUGH='December 2, 2026'
+from listlib import last_week
+ID='absolute'; ONGOING=True   # still coming out: see ongoing.tsv
+THROUGH=last_week()
 def outside(it): return False
-DROP={'Absolute Catwoman #5','Absolute Catwoman #6'}   # not out by THROUGH
-# Out by THROUGH, but not yet placed by Comic Book Treasury: each goes after the issue before it.
-EXTRA=[('Absolute Wonder Woman #23','Absolute Wonder Woman #22'),('Absolute Wonder Woman #24','Absolute Wonder Woman #23'),
- ('Absolute Wonder Woman #25','Absolute Wonder Woman #24'),('Absolute Wonder Woman #26','Absolute Wonder Woman #25'),
- ('Absolute Green Lantern #20','Absolute Green Lantern #19'),('Absolute Superman #26','Absolute Superman #25')]
-EXTRA_DATES={'Absolute Wonder Woman #23':'2026-08-26','Absolute Wonder Woman #24':'2026-09-23','Absolute Wonder Woman #25':'2026-10-28',
- 'Absolute Wonder Woman #26':'2026-11-25','Absolute Green Lantern #20':'2026-11-04','Absolute Superman #26':'2026-12-02'}
 ISSUE_NOTES={
  'FCBD 2025: All In/Absolute Universe Special Edition #1':'Free Comic Book Day 2025. Read it for the "Mirror, Mirror" story, a teaser for the Absolute books that come next.',
  'Batman Day 2026: Batman of Two Worlds #1':'Read it for the short "Cut Short" story, set early in Batman\'s career.',

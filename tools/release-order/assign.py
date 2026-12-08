@@ -6,9 +6,13 @@ run when an old one used the same numbers."""
 import sys,re,os,collections,datetime as D
 sys.path.insert(0,'.')
 from match import *
+from listlib import ongoing
 lst,start,end=sys.argv[1],sys.argv[2],sys.argv[3]
 idx=load_weeks()
 its=items(open(lst,encoding='utf-8').read())
+# a list still coming out also has the issues ongoing.tsv adds to it
+extra=[i for i,_ in ongoing(os.path.basename(lst)[:-4])]
+if extra: its.append({'title':'(ongoing.tsv)','notes':[],'section':[],'issues':extra})
 def tsv(p):
     return [l.rstrip('\n').split('\t') for l in open(p,encoding='utf-8') if l.strip() and not l.startswith('#')] if os.path.exists(p) else []
 alias={r[0]:r[1:] for r in tsv('alias.tsv')}

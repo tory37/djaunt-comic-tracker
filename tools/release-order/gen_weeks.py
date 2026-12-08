@@ -2,7 +2,7 @@
 usage: gen_weeks.py cfg_new52   (writes OUT and RULES named in the settings)"""
 import sys,re,json,collections,datetime as D,importlib
 sys.path.insert(0,'.')
-from listlib import items,key_for
+from listlib import items,key_for,ongoing
 C=importlib.import_module(sys.argv[1])
 text=open(C.SRC,encoding='utf-8').read()
 its=items(text)
@@ -23,6 +23,18 @@ for it in main:
         if j not in order: order.append(j)
 # EXTRA: issues the source list leaves out, each placed after an issue it has
 for i,after in getattr(C,'EXTRA',[]): order.insert(order.index(after)+1,i)
+# A list still coming out (ONGOING) also gets the issues ongoing.tsv adds, each after the last issue
+# of its series (or at the end), and leaves out issues that aren't out yet: they have no date.
+ONGOING=getattr(C,'ONGOING',False)
+NOTE=dict(getattr(C,'ISSUE_NOTES',{}))
+if ONGOING:
+    for i,note in ongoing(C.ID):
+        if i in order: continue
+        ser=i.rsplit(' #',1)[0]
+        same=[k for k,x in enumerate(order) if x.rsplit(' #',1)[0]==ser]
+        order.insert(same[-1]+1 if same else len(order),i)
+        if note: NOTE[i]=note
+    order=[i for i in order if i in dates]
 pos={i:k for k,i in enumerate(order)}
 # Issues are grouped by calendar week (Monday to Sunday). Most weeks have one release day; when
 # sources give two (DC moved new comics to Tuesdays in 2020), the week is named for the commoner one.
@@ -42,12 +54,11 @@ class Ctx:
     def span(self,sel):
         ds=sorted(dates[i] for i in order if sel(i)); return ds[0][:7],ds[-1][:7]
     def item_span(self,title):
-        it=next(x for x in main if x['title']==title); ds=sorted(dates[DUP.get(i,i)] for i in it['issues'] if i not in getattr(C,'DROP',())); return ds[0][:7],ds[-1][:7]
+        it=next(x for x in main if x['title']==title); ds=sorted(dates[DUP.get(i,i)] for i in it['issues'] if i not in getattr(C,'DROP',()) and DUP.get(i,i) in dates); return ds[0][:7],ds[-1][:7]
 EV=C.events(Ctx())
 months=collections.OrderedDict()
 for d in sorted(wk): months.setdefault(d[:7],[]).append(d)
 out=list(C.HEADER); rules=[]; year=None
-NOTE=getattr(C,'ISSUE_NOTES',{})
 for m,ws in months.items():
     y=m[:4]
     if y!=year: out+=['',f'## {y}']; year=y

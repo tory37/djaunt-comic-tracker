@@ -37,6 +37,8 @@ class ListUpgradeTest {
     /** A list as it shipped in 0.1.34; DC All In and the Absolute Universe were last in reading-guide order then. */
     private fun v0134(id: String) = javaClass.getResource("/lists-0.1.34/$id.txt")!!.readText()
     private fun issuesIn(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+    private fun issuesIn(list: com.djaunt.comictracker.model.ReadingList, title: String) =
+        com.djaunt.comictracker.model.IssueNotes.issues(list.items.single { it.title == title })
 
     /**
      * Checks a list that moved from books to release weeks: its rules connect the two versions,
@@ -64,7 +66,9 @@ class ListUpgradeTest {
         for (old in listOf(text, javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText())) {
             val all = upgrade(stateWith(id, old, ListFormat.parse(old).items.map { it.key })).progress.getValue(id)
             val unread = now.items.filter { it.key !in all }.map { it.title }
-            if (old == text) assertEquals(id, emptyList<String>(), unread)
+            // Reading everything leaves only weeks whose issues that version didn't have (in a list still coming out).
+            val oldIssues = issuesIn(old).toSet()
+            if (old == text) assertEquals(id, emptyList<String>(), unread.filter { week -> issuesIn(now, week).any { it in oldIssues } })
             else assertTrue(id, unread.size < now.items.size)
         }
     }
@@ -408,15 +412,16 @@ class ListUpgradeTest {
     }
 
     @Test
-    fun allInWeeksHoldTheIssuesOutByDecember2026() {
+    fun allInWeeksHoldTheIssuesOutSoFar() {
         val before = issuesIn(v0134("all-in"))
         val after = issuesIn(bundled("all-in"))
-        // Left out: issues not out by December 2, 2026 (they come in later updates), the Legion of Darkseid
-        // Special (it came out as the Omega Act Special, already listed), and a note the old list wrote like an issue.
+        // Left out: the Legion of Darkseid Special (it came out as the Omega Act Special, already listed), a note
+        // the old list wrote like an issue, and issues not out yet (36 in all in December 2026; fewer as they come out).
         val gone = before.filter { it !in after }
-        assertTrue(gone.toString(), "Justice League: Legion of Darkseid Special #1" in gone && "The Fury of Firestorm #15" in gone)
-        assertEquals(36, gone.size)
-        assertTrue(after.all { it in before })
+        assertTrue(gone.toString(), "Justice League: Legion of Darkseid Special #1" in gone && "Leads into Justice League Unlimited #23." in gone)
+        assertTrue(gone.size <= 36)
+        // New issues and series come from ongoing.tsv as they come out.
+        assertTrue(after.size >= 860)
         assertEquals(after.size, after.distinct().size)
     }
 
@@ -436,19 +441,22 @@ class ListUpgradeTest {
         val s = upgrade(stateWith(id, text, listOf(fcbd)))
         assertEquals(bundled(id), s.lists.single().text)
         assertEquals(listOf("Week of May 3, 2025"), now.items.filter { it.key in s.progress.getValue(id) }.map { it.title })
-        // Everything read: every week is read but the two that hold only issues the old list didn't have.
+        // Everything read: every week is read but those holding only issues the old list didn't have.
         val all = upgrade(stateWith(id, text, parsed.items.map { it.key })).progress.getValue(id)
-        assertEquals(listOf("Week of November 25, 2026", "Week of December 2, 2026"), now.items.filter { it.key !in all }.map { it.title })
+        val before = issuesIn(text).toSet()
+        val unread = now.items.filter { it.key !in all }
+        assertTrue(unread.map { it.title }.toString(), unread.all { week -> issuesIn(now, week.title).none { it in before } })
+        assertTrue("Week of November 25, 2026" in unread.map { it.title })
     }
 
     @Test
-    fun absoluteWeeksHoldTheIssuesOutByDecember2026() {
+    fun absoluteWeeksHoldTheIssuesOutSoFar() {
         val before = issuesIn(v0134("absolute"))
         val after = issuesIn(bundled("absolute"))
-        val added = listOf("Absolute Wonder Woman #23", "Absolute Wonder Woman #24", "Absolute Wonder Woman #25",
-            "Absolute Wonder Woman #26", "Absolute Green Lantern #20", "Absolute Superman #26")
-        val notOut = listOf("Absolute Catwoman #5", "Absolute Catwoman #6")
-        assertEquals((before.filterNot { it in notOut } + added).sorted(), after.sorted())
+        // Only issues not out yet are left out; issues out but not in the old list come from ongoing.tsv.
+        val gone = before.filter { it !in after }
+        assertTrue(gone.toString(), gone.all { it in listOf("Absolute Catwoman #5", "Absolute Catwoman #6") })
+        assertTrue(after.containsAll(listOf("Absolute Wonder Woman #26", "Absolute Superman #26")))
         assertEquals(after.size, after.distinct().size)
     }
 }

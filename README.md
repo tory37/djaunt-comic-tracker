@@ -13,8 +13,8 @@ after the one before:
 | **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal, in release order: 259 weeks with crossovers like The Button, Dark Nights: Metal and The Joker War, plus The Sandman Universe, then stand-alone stories and Injustice 2 as books. |
 | **Infinite Frontier** | 2021–2023 in release order: 135 weeks of Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet, then stand-alone stories as books. |
 | **Dawn of DC** | 2023–2024 in release order: 108 weeks of Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power, then stand-alone stories as books. |
-| **DC All In** | 2024 on, in release order: 118 weeks of Act I, the DC K.O. crossover and Act II (the Next Level), up to December 2, 2026, then stand-alone stories as books. |
-| **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in release order: 94 weeks up to December 2, 2026, to read alongside DC All In. |
+| **DC All In** | 2024 on, in release order: every week of Act I, the DC K.O. crossover and Act II (the Next Level) so far, then stand-alone stories as books. |
+| **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in release order, every week so far, to read alongside DC All In. |
 
 Flashpoint's epilogue, later stories where the Flashpoint world comes back, is
 where it falls in reading order: DC Universe: Rebirth #1, The Button and
@@ -32,8 +32,9 @@ GoCollect, to February 2026; DC Comics News for 2019–2020; and Comic Book
 Roundup's weekly release pages for the weeks the archive lacks and everything
 since), checked against DC's own listings. Issues never sold on their own,
 cancelled or digital-only, are where they first came out, with a note. DC All
-In and the Absolute Universe are still coming out: they have every week up to
-December 2, 2026, and later weeks come in app updates.
+In and the Absolute Universe are still coming out: each update adds the new
+weeks, with new issues and new series that belong in them (the `/update` Claude
+Code skill in `.claude/skills/update`).
 
 Which issues each era includes, and their order within a week, come from the
 reading guides: [Comic Book Herald](https://www.comicbookherald.com) for

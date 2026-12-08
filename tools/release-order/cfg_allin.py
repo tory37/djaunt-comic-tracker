@@ -1,16 +1,13 @@
 SRC='../../app/src/test/resources/lists-0.1.34/all-in.txt'   # the last version in Comic Book Treasury's and Comic Book Herald's order
 DATES='ai_dates.tsv'; OUT='all-in.txt'; RULES='ai_rules.json'
-THROUGH='December 2, 2026'
+from listlib import last_week
+ID='all-in'; ONGOING=True   # still coming out: see ongoing.tsv
+THROUGH=last_week()
 def outside(it): return any('utside continuity' in n for n in it['notes'])
 # The Legion of Darkseid Special came out as the Omega Act Special, already listed in DC K.O.
 DUP={'Justice League: Legion of Darkseid Special #1':'Justice League: The Omega Act Special #1'}
-# Issues not out by THROUGH, and a note the source list wrote like an issue. Later weeks come in later updates.
-DROP={'Leads into Justice League Unlimited #23.',
- *[f'Barbara Gordon: Breakout #{n}' for n in range(8,13)], *[f'Lobo #{n}' for n in range(10,13)],
- *[f'Jonah Hex and the Shadow of Death #{n}' for n in range(4,7)], 'Bizarro: Year None #4',
- *[f'Legion of Super-Heroes (2026) #{n}' for n in range(4,8)], 'Wonder Woman #40', 'Clayface #6', 'New Titans #42',
- *[f'The Fury of Firestorm #{n}' for n in range(9,16)], *[f'The Deadman #{n}' for n in range(7,13)],
- 'Green Lantern Corps #23', 'Green Lantern #42'}
+# A note the source list wrote like an issue. (Issues not out yet have no date, so they're left out.)
+DROP={'Leads into Justice League Unlimited #23.'}
 ISSUE_NOTES={
  'Justice League: The Omega Act Special #1':'Some lists call it Justice League: Legion of Darkseid Special #1.',
  'The Power Company: Josiah Power #1':'A one-shot from 2002, reprinted in DC Power: Rise of the Power Company: Josiah Power\'s origin.',
