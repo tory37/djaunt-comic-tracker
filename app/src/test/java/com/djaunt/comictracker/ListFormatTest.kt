@@ -119,7 +119,7 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
         val expected = listOf(
-            Triple("dc-rebirth", "DC Rebirth", 448),
+            Triple("dc-rebirth", "DC Rebirth", 283),
             Triple("infinite-frontier", "Infinite Frontier", 196),
             Triple("dawn-of-dc", "Dawn of DC", 112),
             Triple("all-in", "DC All In", 160),
@@ -138,11 +138,17 @@ class ListFormatTest {
             }
             assertEquals(id, emptyList<String>(), noIssues.map { it.title })
         }
-        // The Flashpoint epilogue, in reading order.
-        val rebirth = ListFormat.parse(File(dir, "dc-rebirth.txt").readText()).items
-        assertEquals("DC Universe: Rebirth", rebirth.first().title)
-        val button = rebirth.single { it.title == "Batman/The Flash: The Button" }
-        assertEquals("In order: Batman #21 → The Flash #21 → Batman #22 → The Flash #22", button.notes.first())
+        // DC Rebirth is in release weeks, 2016 to 2021 (and Red Hood: The Hill in 2024), then 24 books.
+        val rebirthList = ListFormat.parse(File(dir, "dc-rebirth.txt").readText())
+        val rebirth = rebirthList.items
+        assertEquals(259, rebirth.count { it.title.startsWith("Week of ") })
+        assertEquals(73, rebirthList.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        val rebirthWeek = rebirth.single { it.title == "Week of May 25, 2016" }
+        assertEquals("In order: DC Universe: Rebirth #1", rebirthWeek.notes.single())
+        // The Flashpoint epilogue, in reading order across four weeks.
+        val issues = rebirth.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val button = listOf("Batman #21", "The Flash #21", "Batman #22", "The Flash #22")
+        assertEquals(button, issues.filter { it in button })
         val frontier = ListFormat.parse(File(dir, "infinite-frontier.txt").readText()).items
         assertEquals("Flashpoint Beyond #0–6", frontier.single { it.title == "Flashpoint Beyond" }.notes.first())
     }

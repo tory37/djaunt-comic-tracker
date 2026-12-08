@@ -28,6 +28,8 @@ class ListUpgradeTest {
     private fun weeks(text: String) = ListFormat.parse(text).items.filter { it.title.startsWith("Week of ") }
     /** The New 52 as it shipped in 0.1.28, the last version in Comic Book Herald's order. */
     private fun n520128() = javaClass.getResource("/lists-0.1.28/new-52.txt")!!.readText()
+    /** DC Rebirth as it shipped in 0.1.30, the last version in Comic Book Treasury's order. */
+    private fun rb0130() = javaClass.getResource("/lists-0.1.30/dc-rebirth.txt")!!.readText()
 
     @Test
     fun carryOverNeedsAWholeSet() {
@@ -223,8 +225,8 @@ class ListUpgradeTest {
 
     @Test
     fun listsFrom0118KeepTheirProgressAndGainTheNewLines() {
-        // The New 52 is in release weeks since 0.1.29; newFiftyTwoBecomesReleaseWeeks covers it.
-        for (id in listOf("dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
+        // The New 52 (since 0.1.30) and DC Rebirth are in release weeks; their own tests cover them.
+        for (id in listOf("infinite-frontier", "dawn-of-dc", "all-in", "absolute")) {
             val text = javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText()
             if (text.trimEnd() == bundled(id).trimEnd()) continue
             val oldKeys = ListFormat.parse(text).items.map { it.key }
@@ -290,5 +292,60 @@ class ListUpgradeTest {
         val weeks = weeks(bundled("new-52")).flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
         val batman = weeks.filter { Regex("""Batman #\d+""").matches(it) }
         assertEquals(((1..12) + 0 + (13..52)).map { "Batman #$it" }, batman)
+    }
+
+    @Test
+    fun rebirthBecomesReleaseWeeks() {
+        val text = rb0130()
+        val parsed = ListFormat.parse(text)
+        val key = { title: String -> parsed.items.single { it.title == title }.key }
+        val now = ListFormat.parse(bundled("dc-rebirth"))
+        val info = info("dc-rebirth")
+        assertTrue(ListUpgrade.fingerprint(text) in info.previous)
+        assertFalse(ListUpgrade.fingerprint(bundled("dc-rebirth")) in info.previous)
+        for (rule in info.rules) {
+            assertTrue(rule.key, rule.key in now.keys)
+            for (set in rule.any) for (k in set) assertTrue("${rule.key} needs $k", k in parsed.keys)
+        }
+
+        // Only DC Universe: Rebirth read: only its week, which had nothing else.
+        val s = upgrade(stateWith("dc-rebirth", text, listOf(key("DC Universe: Rebirth"))))
+        assertEquals(bundled("dc-rebirth"), s.lists.single().text)
+        val progress = s.progress.getValue("dc-rebirth")
+        assertEquals(listOf("Week of May 25, 2016"), now.items.filter { it.key in progress }.map { it.title })
+
+        // A book outside continuity keeps its line and its progress.
+        val book = now.items.last().title
+        val kept = upgrade(stateWith("dc-rebirth", text, listOf(key(book)))).progress.getValue("dc-rebirth")
+        assertEquals(listOf(book), now.items.filter { it.key in kept }.map { it.title })
+
+        // Everything read in 0.1.30: every week is read. From 0.1.18, the lines it had stay read.
+        for (version in listOf("0.1.18", "0.1.30")) {
+            val old = javaClass.getResource("/lists-$version/dc-rebirth.txt")!!.readText()
+            val all = upgrade(stateWith("dc-rebirth", old, ListFormat.parse(old).items.map { it.key })).progress.getValue("dc-rebirth")
+            val unread = now.items.filter { it.key !in all }.map { it.title }
+            if (version == "0.1.30") assertEquals(version, emptyList<String>(), unread)
+            else assertTrue(version, unread.size < now.items.size)
+        }
+    }
+
+    @Test
+    fun rebirthWeeksHoldTheSameIssues() {
+        fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val before = issues(rb0130())
+        val after = issues(bundled("dc-rebirth"))
+        // There is no Shade #13 (its book ends with the Milk Wars special, already listed). The old list
+        // used "Teen Titans (2016) Annual #1" for the Lazarus Contract Special; now both are there.
+        val expected = before.filterNot { it == "Shade, The Changing Girl #13" } + "Titans: The Lazarus Contract Special #1"
+        assertEquals(expected.sorted(), after.sorted())
+        assertEquals(after.size, after.distinct().size)
+        val weeks = weeks(bundled("dc-rebirth"))
+        val lazarus = weeks.single { "Titans: The Lazarus Contract Special #1" in it.notes.first() }
+        assertEquals("Week of May 31, 2017", lazarus.title)
+        val annual = weeks.single { "Teen Titans (2016) Annual #1" in it.notes.first() }
+        assertEquals("Week of January 30, 2019", annual.title)
+        // Lucifer is the 2018 Sandman Universe series, not the 2016 one.
+        val lucifer = weeks.single { Regex("""Lucifer #1( |$)""").containsMatchIn(it.notes.first()) }
+        assertEquals("Week of October 17, 2018", lucifer.title)
     }
 }

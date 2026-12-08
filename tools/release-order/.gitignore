@@ -4,3 +4,6 @@ raw_alt/
 __pycache__/
 new-52.txt
 n52_rules.json
+dc-rebirth.txt
+rb_rules.json
+*_miss.txt

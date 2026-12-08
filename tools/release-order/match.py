@@ -16,13 +16,13 @@ def list_key(issue):
     name,num=issue.rsplit(' #',1)
     yr=re.search(r'\((\d{4})\)',name); name=re.sub(r'\s*\(\d{4}\)','',name)
     return norm(name).strip(), num, int(yr.group(1)) if yr else None
-def load_weeks(paths=('weeks.tsv','fill.tsv')):
+def load_weeks(paths=('weeks.tsv','dcn.tsv','fill.tsv')):
     idx=collections.defaultdict(list)   # (name,num)->[dates]
     import os
     for p,l in ((p,l) for p in paths if os.path.exists(p) for l in open(p,encoding='utf-8')):
         d,e=l.rstrip('\n').split('\t',1)
-        if p!=paths[0]: e=e+' (not verified by Diamond)'
-        if re.search(r'printing|facsimile|dollar comics|director.s cut|special edition$|2nd ptg|3rd ptg',e,re.I) and 'Special Edition' not in e: continue
+        if p.endswith('fill.tsv'): e=e+' (not verified by Diamond)'
+        if re.search(r'printing|facsimile|dollar comics|director.s cut|special edition$|\bptg\b|signed|cgc|graded|dynamic forces|remarked|sketch',e,re.I) and 'Special Edition' not in e: continue
         k=ship_key(e)
         if k and 'not verified by Diamond' in e: k=('?'+k[0],k[1])
         if k and d not in idx[k]: idx[k].append(d)

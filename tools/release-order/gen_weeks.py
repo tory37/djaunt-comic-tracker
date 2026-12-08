@@ -1,0 +1,89 @@
+"""Build a list in release order, one line per week, from a dates file and a settings module.
+usage: gen_weeks.py cfg_new52   (writes OUT and RULES named in the settings)"""
+import sys,re,json,collections,datetime as D,importlib
+sys.path.insert(0,'.')
+from listlib import items,key_for
+C=importlib.import_module(sys.argv[1])
+text=open(C.SRC,encoding='utf-8').read()
+its=items(text)
+dates={}
+for l in open(C.DATES,encoding='utf-8'):
+    i,d,*_=l.rstrip('\n').split('\t'); dates[i]=d
+DUP=getattr(C,'DUP',{}); RENAME=getattr(C,'RENAME',{})
+dates.update(getattr(C,'EXTRA_DATES',{}))
+main=[it for it in its if not C.outside(it)]
+rest=[it for it in its if C.outside(it)]
+order=[];holder=collections.defaultdict(list)
+for it in main:
+    for i in it['issues']:
+        j=DUP.get(i,i)
+        k=key_for(it['title'])
+        if k not in holder[j]: holder[j].append(k)
+        if j not in order: order.append(j)
+# EXTRA: issues the source list leaves out, each placed after an issue it has
+for i,after in getattr(C,'EXTRA',[]): order.insert(order.index(after)+1,i)
+pos={i:k for k,i in enumerate(order)}
+# Issues are grouped by calendar week (Monday to Sunday). Most weeks have one release day; when
+# sources give two (DC moved new comics to Tuesdays in 2020), the week is named for the commoner one.
+def monday(d): x=D.date.fromisoformat(d); return (x-D.timedelta(days=x.weekday())).isoformat()
+byweek=collections.defaultdict(list)
+for i in order: byweek[monday(dates[i])].append(i)
+wk={}
+for m,iss in byweek.items():
+    c=collections.Counter(dates[i] for i in iss)
+    wk[min(c,key=lambda d:(-c[d],d))]=iss
+def wname(d): dt=D.date.fromisoformat(d); return f"Week of {dt.strftime('%B')} {dt.day}, {dt.year}"
+class Ctx:
+    def num(self,i):
+        try: return float(i.rsplit('#',1)[1])
+        except: return -1
+    def ser(self,i): return i.rsplit(' #',1)[0]
+    def span(self,sel):
+        ds=sorted(dates[i] for i in order if sel(i)); return ds[0][:7],ds[-1][:7]
+    def item_span(self,title):
+        it=next(x for x in main if x['title']==title); ds=sorted(dates[DUP.get(i,i)] for i in it['issues']); return ds[0][:7],ds[-1][:7]
+EV=C.events(Ctx())
+months=collections.OrderedDict()
+for d in sorted(wk): months.setdefault(d[:7],[]).append(d)
+out=list(C.HEADER); rules=[]; year=None
+NOTE=getattr(C,'ISSUE_NOTES',{})
+for m,ws in months.items():
+    y=m[:4]
+    if y!=year: out+=['',f'## {y}']; year=y
+    dt=D.date.fromisoformat(m+'-01')
+    out+=['',f"### {dt.strftime('%B')} {dt.year}"]
+    notes=list(C.MONTH_NOTES.get(m,[]))
+    for e in EV:
+        if e[1]==m and e[2]==m: notes.append(e[0]+'.' if 'Month' in e[0] else 'Crossover this month: '+e[0]+'.')
+    st=[e[0] for e in EV if e[1]==m and e[2]!=m]
+    en=[e[0] for e in EV if e[2]==m and e[1]!=m]
+    if st: notes.append('Starting: '+'; '.join(st)+'.')
+    if en: notes.append('Ending: '+'; '.join(en)+'.')
+    out+=['> '+n for n in notes]
+    for d in ws:
+        iss=sorted(wk[d],key=lambda i:pos[i])
+        out.append(wname(d)); out.append('> In order: '+' → '.join(RENAME.get(i,i) for i in iss))
+        for i in iss:
+            if i in NOTE: out.append('> '+RENAME.get(i,i)+': '+NOTE[i])
+        need=[]
+        for i in iss:
+            for k in holder[i]:
+                if k not in need: need.append(k)
+        assert need, d+' holds only added issues'
+        rules.append({'key':key_for(wname(d)),'any':[need]})
+lines=text.splitlines()
+def block(title):
+    k=lines.index(title); b=[title]
+    for l in lines[k+1:]:
+        if l.startswith('>'): b.append(l)
+        else: break
+    return b
+for name,note,sel,sort in C.TAIL:
+    group=[it for it in rest if sel(it)]
+    if sort: group.sort(key=lambda it:min((dates.get(i,'9999') for i in it['issues']),default='9999'))
+    out+=['',f'## {name}']+(['> '+note] if note else [])
+    for it in group: out+=block(it['title'])
+assert sum(1 for it in rest for name,note,sel,sort in C.TAIL if sel(it))==len(rest), 'a kept book is in no tail section'
+open(C.OUT,'w',encoding='utf-8').write('\n'.join(out)+'\n')
+json.dump(rules,open(C.RULES,'w'))
+print(len(wk),'weeks',len(months),'months',len(order),'issues in weeks',sum(len(i['issues']) for i in rest),'kept as books')
