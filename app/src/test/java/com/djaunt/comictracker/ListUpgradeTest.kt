@@ -23,6 +23,9 @@ class ListUpgradeTest {
     /** The lists as they shipped in 0.1.6. */
     private fun old(id: String) = javaClass.getResource("/lists-0.1.6/$id.txt")!!.readText()
     private val ids = listOf("flashpoint", "new-52")
+    /** Flashpoint as it shipped in 0.1.26, the last version in Comic Book Herald's four parts. */
+    private fun fp0126() = javaClass.getResource("/lists-0.1.26/flashpoint.txt")!!.readText()
+    private fun weeks(text: String) = ListFormat.parse(text).items.filter { it.title.startsWith("Week of ") }
 
     @Test
     fun carryOverNeedsAWholeSet() {
@@ -54,9 +57,11 @@ class ListUpgradeTest {
             val upgrade = info(id)
             assertTrue(id, ListUpgrade.fingerprint(old(id)) in upgrade.previous)
             assertFalse(id, ListUpgrade.fingerprint(bundled(id)) in upgrade.previous)
+            // Flashpoint's rules also read the four parts that 0.1.8 to 0.1.26 had.
+            val laterKeys = if (id == "flashpoint") ListFormat.parse(fp0126()).keys else emptySet()
             for (rule in upgrade.rules) {
                 assertTrue("$id: ${rule.key} isn't in the list", rule.key in newKeys)
-                for (set in rule.any) for (k in set) assertTrue("$id: ${rule.key} needs $k, which 0.1.6 didn't have", k in oldKeys)
+                for (set in rule.any) for (k in set) assertTrue("$id: ${rule.key} needs $k, which no earlier version had", k in oldKeys || k in laterKeys)
             }
         }
     }
@@ -88,15 +93,58 @@ class ListUpgradeTest {
     }
 
     @Test
-    fun flashpointPartsNeedEveryIssue() {
+    fun flashpointWeeksNeedEveryIssue() {
         val oldItems = ListFormat.parse(old("flashpoint")).items.map { it.key }
         val all = upgrade(stateWith("flashpoint", old("flashpoint"), oldItems)).progress.getValue("flashpoint")
-        val parts = ListFormat.parse(bundled("flashpoint")).items.filter { it.title.startsWith("Flashpoint Part") }
-        assertEquals(4, parts.size)
-        assertTrue(parts.all { it.key in all })
+        val weeks = weeks(bundled("flashpoint"))
+        assertEquals(16, weeks.size)
+        assertTrue(weeks.all { it.key in all })
 
+        // 0.1.6's first ten lines are lead-ins and early tie-ins: no whole week is read.
         val some = upgrade(stateWith("flashpoint", old("flashpoint"), oldItems.take(10))).progress.getValue("flashpoint")
-        assertTrue(parts.none { it.key in some })
+        assertTrue(weeks.none { it.key in some })
+    }
+
+    @Test
+    fun flashpointPartsBecomeReleaseWeeks() {
+        val text = fp0126()
+        val parsed = ListFormat.parse(text)
+        val part = { n: Int -> parsed.items.single { it.title.startsWith("Flashpoint Part $n:") }.key }
+        val leadIns = parsed.items.filterNot { it.title.startsWith("Flashpoint Part") }.map { it.key }
+
+        // Lead-ins read, the parts not: no week is read, the lead-ins stay read.
+        val s = upgrade(stateWith("flashpoint", text, leadIns))
+        assertEquals(bundled("flashpoint"), s.lists.single().text)
+        val progress = s.progress.getValue("flashpoint")
+        assertTrue(leadIns.all { it in progress })
+        assertTrue(weeks(bundled("flashpoint")).none { it.key in progress })
+
+        // Parts 1 and 2 read: only the weeks whose every issue is in those parts.
+        val early = upgrade(stateWith("flashpoint", text, leadIns + part(1) + part(2))).progress.getValue("flashpoint")
+        val readWeeks = weeks(bundled("flashpoint")).filter { it.key in early }.map { it.title }
+        assertEquals(
+            listOf("Week of May 11, 2011", "Week of June 15, 2011", "Week of June 29, 2011", "Week of July 20, 2011"),
+            readWeeks,
+        )
+
+        // Every part read: every week is read.
+        val done = upgrade(stateWith("flashpoint", text, parsed.items.map { it.key })).progress.getValue("flashpoint")
+        assertTrue(ListFormat.parse(bundled("flashpoint")).keys.all { it in done })
+    }
+
+    @Test
+    fun flashpointWeeksHoldTheSameIssuesAsTheParts() {
+        fun issues(text: String) = ListFormat.parse(text).items
+            .filter { it.title.startsWith("Flashpoint Part") || it.title.startsWith("Week of ") }
+            .flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+        val before = issues(fp0126())
+        val after = issues(bundled("flashpoint"))
+        assertEquals(61, after.size)
+        assertEquals(before.sorted(), after.sorted())
+        // The main series is in order, and #1 comes first.
+        assertEquals((1..5).map { "Flashpoint #$it" }, after.filter { Regex("""Flashpoint #\d""").matches(it) })
+        assertEquals("Flashpoint #1", after.first())
+        assertEquals("Flashpoint #5", after.last())
     }
 
     @Test
@@ -164,11 +212,10 @@ class ListUpgradeTest {
         val read = ListFormat.parse(text).items.map { it.key }
         val s = upgrade(stateWith("flashpoint", text, read))
         assertEquals(bundled("flashpoint"), s.lists.single().text)
-        // Everything read stays read; The Flash Vol. 1, back in the list, is unread.
-        val (added, kept) = ListFormat.parse(bundled("flashpoint")).items.partition { it.key !in read }
-        assertEquals(listOf("The Flash Vol. 1: The Dastardly Death of the Rogues"), added.map { it.title })
-        assertTrue(kept.all { it.key in s.progress.getValue("flashpoint") })
-        assertTrue(added.single().key !in s.progress.getValue("flashpoint"))
+        // Everything read stays read, the release weeks included; The Flash Vol. 1, back in the list, is unread.
+        val progress = s.progress.getValue("flashpoint")
+        val unread = ListFormat.parse(bundled("flashpoint")).items.filter { it.key !in progress }
+        assertEquals(listOf("The Flash Vol. 1: The Dastardly Death of the Rogues"), unread.map { it.title })
     }
 
     @Test

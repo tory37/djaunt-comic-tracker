@@ -25,8 +25,11 @@ you can read them on DC Universe Infinite or anywhere else that sells single
 issues. An issue that's in two books is listed only the first time you meet it,
 and an event's issues are listed only with the event.
 
-Flashpoint and The New 52 follow [Comic Book Herald](https://www.comicbookherald.com)'s
-order, with the New 52's gaps filled after checking it against Comic Book
+Flashpoint's event is in DC's 2011 release order, one line per week of new
+comics, with release dates from DC's own listings checked against comic shops'
+weekly shipping lists. Its lead-in reading, and the order of issues out the same
+week, follow [Comic Book Herald](https://www.comicbookherald.com). The New 52
+follows Comic Book Herald's order, with its gaps filled after checking it against Comic Book
 Treasury, Storytelling DB, Crushing Krisis, Comic Book Reading Orders and
 Wikipedia's list of collected editions. The later eras follow
 [Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides, with

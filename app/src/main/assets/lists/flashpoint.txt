@@ -1,7 +1,7 @@
 # Flashpoint
-> Reading order from Comic Book Herald: https://www.comicbookherald.com/reading-dc-comics/flashpoint-reading-order/
+> The event is in DC's 2011 release order, week by week. The lead-in reading and the order within each week are from Comic Book Herald: https://www.comicbookherald.com/reading-dc-comics/flashpoint-reading-order/
 > Next: The New 52
-> Each line is one collected edition or one stretch of the event. Its note lists the single issues to read, in order, for reading on DC Universe Infinite or anywhere else.
+> Each line is one collected edition or one week of the event. Its note lists the single issues to read, in order, for reading on DC Universe Infinite or anywhere else.
 > The tie-ins are the 2011 Flashpoint one-shots and minis; on DC Universe Infinite they are listed as e.g. Flashpoint: Emperor Aquaman (2011).
 > Comic Book Herald's epilogue, later stories where the Flashpoint world comes back, is in the DC Rebirth and Infinite Frontier lists, where it falls in reading order: DC Universe: Rebirth #1, Batman/The Flash: The Button, Batman #50 and Flashpoint Beyond.
 
@@ -16,15 +16,40 @@ The Flash Vol. 2: The Road to Flashpoint
 > The Flash (2010) #8–12
 Time Masters: Vanishing Point
 > Time Masters: Vanishing Point #1–6
-> Booster Gold (2007) #44–47 also lead in. They are in the checklist parts below.
+> Booster Gold (2007) #44–47 also lead in. They are in the week-by-week list below, in the weeks they came out.
 
-## Flashpoint Comics Checklist
-> Comic Book Herald's issue-by-issue order, in four parts. Each part is one line here.
-Flashpoint Part 1: Intro to the Flashpoint Universe
-> In order: Flashpoint: Reverse Flash #1 → Flashpoint: Project Superman #1–2 → Flashpoint: Wonder Woman and the Furies #1 → Flashpoint: Green Arrow Industries #1 → Flashpoint: Wonder Woman and the Furies #2 → Flashpoint: Lois Lane and the Resistance #1 → Flashpoint: The Canterbury Cricket #1 → Flashpoint: Deadman and the Flying Graysons #1–3 → Flashpoint: Grodd of War #1 → Flashpoint: Legion of Doom #1–3 → Flashpoint: Abin Sur: The Green Lantern #1 → Flashpoint: Hal Jordan #1 → Flashpoint: Abin Sur: The Green Lantern #2 → Flashpoint: Hal Jordan #2
-Flashpoint Part 2: Flashpoint Event Begins
-> In order: Flashpoint #1 → Flashpoint: The Outsider #1 → Flashpoint: Secret Seven #1 → Flashpoint: Citizen Cold #1 → Flashpoint: Secret Seven #2–3 → Flashpoint: Citizen Cold #2–3 → Flashpoint: Deathstroke and the Curse of the Ravager #1 → Flashpoint #2 → Flashpoint: Deathstroke and the Curse of the Ravager #2 → Flashpoint: The Outsider #2 → Flashpoint: Batman: Knight of Vengeance #1–3 → Flashpoint: Deathstroke and the Curse of the Ravager #3
-Flashpoint Part 3: The World of Flashpoint
-> In order: Flashpoint #3 → Flashpoint: Lois Lane and the Resistance #2 → Booster Gold (2007) #44–46 → Flashpoint: Frankenstein and the Creatures of the Unknown #1–3 → Flashpoint: The Outsider #3 → The World of Flashpoint #1–2 → Flashpoint: Hal Jordan #3 → Flashpoint: Emperor Aquaman #1–2 → Flashpoint: Wonder Woman and the Furies #3 → Flashpoint: Emperor Aquaman #3 → Flashpoint: Abin Sur: The Green Lantern #3
-Flashpoint Part 4: Flashpoint, Pandora, and the New 52
-> In order: Flashpoint #4 → Booster Gold (2007) #47 → The World of Flashpoint #3 → Flashpoint: Lois Lane and the Resistance #3 → Flashpoint: Project Superman #3 → Flashpoint: Kid Flash Lost #1–3 → Flashpoint #5
+## Flashpoint, Week by Week
+> Every issue of the event in the order DC released it in 2011, one line per week of new comics (they came out on Wednesdays). Release dates are from DC's own listings, checked against comic shops' weekly shipping lists.
+> Issues out the same week are in Comic Book Herald's order, with the main Flashpoint issue first.
+Week of May 11, 2011
+> In order: Flashpoint #1
+Week of May 18, 2011
+> In order: Booster Gold (2007) #44
+Week of June 1, 2011
+> In order: Flashpoint #2 → Flashpoint: Abin Sur: The Green Lantern #1 → Flashpoint: Secret Seven #1 → Flashpoint: Batman: Knight of Vengeance #1 → The World of Flashpoint #1
+Week of June 8, 2011
+> In order: Flashpoint: Citizen Cold #1 → Flashpoint: Deathstroke and the Curse of the Ravager #1 → Booster Gold (2007) #45 → Flashpoint: Frankenstein and the Creatures of the Unknown #1 → Flashpoint: Emperor Aquaman #1
+Week of June 15, 2011
+> In order: Flashpoint: Wonder Woman and the Furies #1 → Flashpoint: Deadman and the Flying Graysons #1 → Flashpoint: Grodd of War #1 → Flashpoint: Legion of Doom #1
+Week of June 22, 2011
+> In order: Flashpoint: Reverse Flash #1 → Flashpoint: Lois Lane and the Resistance #1 → Flashpoint: The Outsider #1 → Flashpoint: Kid Flash Lost #1
+Week of June 29, 2011
+> In order: Flashpoint: Project Superman #1 → Flashpoint: Green Arrow Industries #1 → Flashpoint: The Canterbury Cricket #1 → Flashpoint: Hal Jordan #1
+Week of July 6, 2011
+> In order: Flashpoint #3 → Flashpoint: Abin Sur: The Green Lantern #2 → Flashpoint: Secret Seven #2 → Flashpoint: Batman: Knight of Vengeance #2 → The World of Flashpoint #2
+Week of July 13, 2011
+> In order: Flashpoint: Citizen Cold #2 → Flashpoint: Deathstroke and the Curse of the Ravager #2 → Booster Gold (2007) #46 → Flashpoint: Frankenstein and the Creatures of the Unknown #2 → Flashpoint: Emperor Aquaman #2
+Week of July 20, 2011
+> In order: Flashpoint: Wonder Woman and the Furies #2 → Flashpoint: Deadman and the Flying Graysons #2 → Flashpoint: Legion of Doom #2 → Flashpoint: The Outsider #2
+Week of July 27, 2011
+> In order: Flashpoint: Project Superman #2 → Flashpoint: Hal Jordan #2 → Flashpoint: Lois Lane and the Resistance #2 → Flashpoint: Kid Flash Lost #2
+Week of August 3, 2011
+> In order: Flashpoint #4 → Flashpoint: Secret Seven #3 → Flashpoint: Batman: Knight of Vengeance #3 → Flashpoint: Deathstroke and the Curse of the Ravager #3 → The World of Flashpoint #3
+Week of August 10, 2011
+> In order: Flashpoint: Deadman and the Flying Graysons #3 → Flashpoint: Citizen Cold #3 → Flashpoint: Frankenstein and the Creatures of the Unknown #3 → Flashpoint: Emperor Aquaman #3 → Booster Gold (2007) #47
+Week of August 17, 2011
+> In order: Flashpoint: Legion of Doom #3 → Flashpoint: The Outsider #3 → Flashpoint: Wonder Woman and the Furies #3 → Flashpoint: Abin Sur: The Green Lantern #3
+Week of August 24, 2011
+> In order: Flashpoint: Hal Jordan #3 → Flashpoint: Lois Lane and the Resistance #3 → Flashpoint: Project Superman #3 → Flashpoint: Kid Flash Lost #3
+Week of August 31, 2011
+> In order: Flashpoint #5
