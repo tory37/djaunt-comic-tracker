@@ -5,8 +5,11 @@ easy to customise: every list is just plain text, one comic per line.
 
 **Website:** every list is also published as a web page, with a download
 button for the app: <https://tory37.github.io/djaunt-comic-tracker/>. It's
-built from the same list files by `site/build.py` and republished by GitHub
-Actions (`.github/workflows/pages.yml`) whenever the lists change.
+built from the same list files by `site/build.py` into `docs/`, which GitHub
+Pages serves from the main branch (Settings → Pages: Deploy from a branch,
+`main`, `/docs`). `scripts/publish-release.sh --commit` rebuilds it with every
+release; after changing only the site, run `python3 site/build.py` and commit
+`docs/`.
 
 It ships with a list for each era of DC Comics from Flashpoint on, each read
 after the one before:

@@ -19,7 +19,9 @@ if [[ "${1:-}" == "--commit" ]]; then
   mkdir -p releases
   cp "$APK" releases/comic-tracker.apk
   echo "$VERSION" > releases/VERSION
-  git add releases/comic-tracker.apk releases/VERSION
+  # The website (docs/, served by GitHub Pages from main) is rebuilt from the same lists.
+  python3 site/build.py docs >/dev/null
+  git add releases/comic-tracker.apk releases/VERSION docs
   git commit -q -m "Update APK to $VERSION"
   echo "Committed releases/comic-tracker.apk ($VERSION). Push to publish it."
   exit 0

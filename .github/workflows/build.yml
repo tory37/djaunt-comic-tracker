@@ -11,7 +11,7 @@ on:
     # The website alone changing doesn't need a new app.
     paths-ignore:
       - "site/**"
-      - ".github/workflows/pages.yml"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:

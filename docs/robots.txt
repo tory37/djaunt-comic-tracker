@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tory37.github.io/djaunt-comic-tracker/sitemap.xml

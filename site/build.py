@@ -1,10 +1,11 @@
 """Builds the reading-order website from the app's built-in lists.
 
-usage: python3 site/build.py [OUT]   (default _site; run from anywhere)
+usage: python3 site/build.py [OUT]   (default docs; run from anywhere)
 
 Every page comes from app/src/main/assets/lists/*.txt, the same text the app ships, so the site
-and the app always hold the same lists. GitHub Actions runs this on every push to main and
-publishes OUT to GitHub Pages (.github/workflows/pages.yml).
+and the app always hold the same lists. The built site is committed in docs/, which GitHub Pages
+serves straight from the main branch (Settings > Pages: Deploy from a branch, main, /docs), so
+publishing needs no Actions minutes. scripts/publish-release.sh rebuilds it with every release.
 """
 import html, json, os, re, shutil, subprocess, sys, urllib.parse, datetime as D
 
@@ -284,7 +285,11 @@ def verification():
 
 
 def updated(file):
+    """The day the list last changed: its last commit, or today if it has uncommitted changes."""
     try:
+        if subprocess.run(['git', 'status', '--porcelain', '--', file], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip():
+            return D.date.today().isoformat()
         d = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', file], cwd=ROOT,
                            capture_output=True, text=True).stdout.strip()
         if d: return d
@@ -402,4 +407,4 @@ year and event, jump to what's up next, and open any issue on DC Universe Infini
 
 
 if __name__ == '__main__':
-    build(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site')))
+    build(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs')))

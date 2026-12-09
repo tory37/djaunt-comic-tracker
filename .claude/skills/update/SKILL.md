@@ -110,7 +110,8 @@ From the repository root, as this repo always releases:
 1. Commit everything (the lists, their `.upgrade.json`, `tools/release-order` data including
    `cbr_series.tsv` and `cbr_issues.tsv`) with a message that says which weeks were added, how
    many issues, and which new series and outside-continuity books.
-2. `scripts/publish-release.sh --commit` builds the APK and commits "Update APK to X".
+2. `scripts/publish-release.sh --commit` builds the APK, rebuilds the website in `docs/` from the
+   new lists, and commits both as "Update APK to X".
 3. Amend that commit's message with a short what's-new for the user (e.g. "DC All In and the
    Absolute Universe now go up to <newest week>, with <new series> added.").
 4. Push to main: `git push origin HEAD:main` (and the current branch, if it isn't main).
