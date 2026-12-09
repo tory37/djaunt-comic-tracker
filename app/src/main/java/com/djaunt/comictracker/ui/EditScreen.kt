@@ -105,10 +105,7 @@ fun EditScreen(repo: Repository, listId: String?, onDone: (String?) -> Unit) {
                     ComicButton(
                         onClick = ::save,
                         enabled = title.isNotBlank(),
-                        color = c.yellow,
-                        contentColor = c.onCaption,
-                        shadow = 3.dp,
-                        modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 3.dp),
+                        modifier = Modifier.padding(start = 4.dp, end = 8.dp),
                     ) {
                         Icon(Icons.Default.Check, null, Modifier.size(20.dp))
                         Text("SAVE", modifier = Modifier.padding(start = 4.dp))

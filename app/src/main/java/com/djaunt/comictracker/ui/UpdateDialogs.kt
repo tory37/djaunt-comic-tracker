@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.update.InstallStatus
 import com.djaunt.comictracker.update.UpdateInfo
 import com.djaunt.comictracker.update.Updater
-import com.djaunt.comictracker.ui.theme.Comic
 import com.djaunt.comictracker.ui.theme.ComicAlertDialog
 
 /** The update popup and everything after "Install": shown over whatever screen is open. */
@@ -76,7 +75,7 @@ fun NewVersionDialog(info: UpdateInfo, installedName: String, onLater: () -> Uni
                 )
                 if (info.notes.any { it.second.isNotBlank() }) {
                     Spacer(Modifier.height(12.dp))
-                    Text("What's new", style = MaterialTheme.typography.titleMedium, color = Comic.colors.red)
+                    Text("What's new", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     for ((name, notes) in info.notes) {
                         if (notes.isBlank()) continue
                         Text(

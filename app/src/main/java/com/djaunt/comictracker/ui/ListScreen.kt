@@ -94,12 +94,13 @@ import com.djaunt.comictracker.ui.theme.ComicTitle
 import com.djaunt.comictracker.ui.theme.ComicTopBar
 import com.djaunt.comictracker.ui.theme.InkRule
 import com.djaunt.comictracker.ui.theme.comicPage
+import com.djaunt.comictracker.ui.theme.leftStripe
+import com.djaunt.comictracker.ui.theme.cutCorner
 import com.djaunt.comictracker.ui.theme.comicPanel
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
@@ -291,11 +292,13 @@ fun ListScreen(
     BackHandler(enabled = searching) { searching = false; query = "" }
 
     val c = Comic.colors
+    val era = Comic.eraColor(stored.builtIn) ?: c.accent
     Scaffold(
         modifier = Modifier.comicPage(),
         containerColor = Color.Transparent,
         topBar = {
                 ComicTopBar(
+                    rule = era,
                     navigationIcon = {
                         IconButton(onClick = { if (searching) { searching = false; query = "" } else onBack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
@@ -316,8 +319,8 @@ fun ListScreen(
                                     unfocusedContainerColor = Color.Transparent,
                                     focusedTextColor = Color.White,
                                     unfocusedTextColor = Color.White,
-                                    cursorColor = c.yellow,
-                                    focusedIndicatorColor = c.yellow,
+                                    cursorColor = c.accentBright,
+                                    focusedIndicatorColor = c.accentBright,
                                     unfocusedIndicatorColor = Color.White.copy(alpha = 0.6f),
                                     focusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
                                     unfocusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
@@ -372,9 +375,8 @@ fun ListScreen(
                         }
                     },
                     below = {
-                        InkRule(thickness = 2.dp)
-                        Box(Modifier.fillMaxWidth().height(9.dp).background(Color.Black.copy(alpha = 0.35f))) {
-                            Box(Modifier.fillMaxWidth(progress.fraction).fillMaxHeight().background(c.yellow))
+                        Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.12f))) {
+                            Box(Modifier.fillMaxWidth(progress.fraction).fillMaxHeight().background(c.accentBright))
                         }
                     },
                 )
@@ -410,7 +412,7 @@ fun ListScreen(
                         val toggle = { collapsed = if (row.collapsed) collapsed - row.index else collapsed + row.index }
                         if (row.heading.level == 2) {
                             stickyHeader(key = row.key, contentType = "section") {
-                                SectionHeader(row, onClick = toggle, onLongClick = { sectionDialog = row })
+                                SectionHeader(row, era, onClick = toggle, onLongClick = { sectionDialog = row })
                             }
                         } else {
                             item(key = row.key, contentType = "subsection") {
@@ -550,10 +552,10 @@ private fun ListNotes(notes: List<String>) {
     }
 }
 
-/** Section headings are narration captions: yellow boxes in comic lettering. */
+/** Section headings are night-sky bars in capitals, with the list's colour down the left edge. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SectionHeader(row: Row.HeadingRow, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun SectionHeader(row: Row.HeadingRow, stripe: Color, onClick: () -> Unit, onLongClick: () -> Unit) {
     val c = Comic.colors
     val done = row.progress.total > 0 && row.progress.read == row.progress.total
     // Opaque strip behind the caption, so rows don't show around it while it's stuck to the top.
@@ -561,35 +563,37 @@ private fun SectionHeader(row: Row.HeadingRow, onClick: () -> Unit, onLongClick:
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(end = 3.dp, bottom = 3.dp)
-                .comicPanel(c.caption, c.ink, c.shadow, RectangleShape, border = 2.5.dp, shadow = 3.dp)
+                .padding(bottom = 2.dp)
+                .comicPanel(c.masthead, c.masthead, c.shadow, cutCorner(14.dp), border = 0.dp, shadow = 2.dp)
+                .clip(cutCorner(14.dp))
+                .leftStripe(stripe, 5.dp)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     row.heading.text.uppercase(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = c.onCaption,
-                    modifier = Modifier.weight(1f),
+                    color = c.onMasthead,
+                    modifier = Modifier.weight(1f).padding(top = 2.dp),
                 )
                 ComicTag(
                     if (done) "✓ ${row.progress.total}" else "${row.progress.read}/${row.progress.total}",
-                    color = if (done) c.red else Color.White,
-                    contentColor = if (done) Color.White else c.onCaption,
+                    color = if (done) c.accent else c.group,
+                    contentColor = c.onMasthead,
                     modifier = Modifier.padding(start = 8.dp),
                 )
                 Icon(
                     if (row.collapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
                     if (row.collapsed) "Expand" else "Collapse",
-                    tint = c.onCaption,
+                    tint = c.onMasthead,
                     modifier = Modifier.padding(start = 4.dp),
                 )
             }
             if (!row.collapsed) row.heading.notes.forEach {
                 LinkifiedText(
                     it,
-                    color = c.onCaption.copy(alpha = 0.8f),
+                    color = c.onMasthead.copy(alpha = 0.75f),
                     style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                     modifier = Modifier.padding(top = 2.dp, end = 8.dp),
                 )
@@ -611,7 +615,7 @@ private fun SubsectionHeader(row: Row.HeadingRow, onClick: () -> Unit, onLongCli
             Text(
                 row.heading.text,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -627,11 +631,11 @@ private fun SubsectionHeader(row: Row.HeadingRow, onClick: () -> Unit, onLongCli
             )
         }
         row.heading.notes.forEach { LinkifiedText(it, modifier = Modifier.padding(top = 2.dp, end = 8.dp)) }
-        InkRule(Modifier.padding(top = 4.dp, end = 8.dp), thickness = 2.dp, color = MaterialTheme.colorScheme.onSurface)
+        InkRule(Modifier.padding(top = 4.dp, end = 8.dp), thickness = 2.dp, color = MaterialTheme.colorScheme.primary)
     }
 }
 
-/** Crossover events are blue panels; their issues hang off a blue rail below. */
+/** Crossover events are night-blue panels; their issues hang off a blue rail below. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GroupHeader(row: Row.GroupRow, onToggleCollapse: () -> Unit, onToggleAll: () -> Unit) {
@@ -645,8 +649,8 @@ private fun GroupHeader(row: Row.GroupRow, onToggleCollapse: () -> Unit, onToggl
         Modifier
             .fillMaxWidth()
             .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 2.dp)
-            .padding(end = 3.dp, bottom = 3.dp)
-            .comicPanel(c.blue, c.ink, c.shadow, RoundedCornerShape(3.dp), border = 2.5.dp, shadow = 3.dp)
+            .padding(bottom = 2.dp)
+            .comicPanel(c.group, c.group, c.shadow, cutCorner(10.dp), border = 0.dp, shadow = 2.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ComicCheckbox(state, onToggleAll, contentDescription = "Mark every issue")
@@ -713,7 +717,7 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                     .padding(start = 22.dp, end = 0.dp)
                     .width(4.dp)
                     .fillMaxHeight()
-                    .background(c.blue.copy(alpha = 0.6f))
+                    .background(c.accent.copy(alpha = 0.5f))
             )
         }
         ComicCheckbox(row.read, onToggle)
@@ -737,10 +741,9 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
         Score.of(row.item)?.let { ScoreBadge(it, Modifier.padding(start = 8.dp)) }
         if (row.upNext) {
             ComicTag(
-                "UP NEXT!",
-                color = c.red,
-                contentColor = Color.White,
-                tilt = -6f,
+                "UP NEXT",
+                color = c.accent,
+                contentColor = c.onAccent,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                 modifier = Modifier.padding(start = 8.dp),
             )
@@ -755,13 +758,13 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
     }
 }
 
-/** A critic score out of 10, coloured like a review site's: green for great, yellow for fine, red for poor. */
+/** A critic score out of 10, coloured like a review site's: green for great, gold for fine, red for poor. */
 @Composable
 private fun ScoreBadge(score: Score, modifier: Modifier = Modifier) {
     val c = Comic.colors
     val (bg, fg) = when {
-        score.value >= 8.0 -> Color(0xFF2E9E4F) to Color.White
-        score.value >= 6.0 -> c.yellow to c.onCaption
+        score.value >= 8.0 -> c.green to Color.White
+        score.value >= 6.0 -> c.gold to c.masthead
         else -> c.red to Color.White
     }
     ComicTag(
@@ -830,7 +833,7 @@ fun ReadOnDcDialog(
                             if (i == last) {
                                 ComicTag("LAST OPENED", modifier = Modifier.padding(start = 6.dp))
                             } else if (next) {
-                                ComicTag("NEXT", color = c.red, contentColor = Color.White, modifier = Modifier.padding(start = 6.dp))
+                                ComicTag("NEXT", color = c.accent, contentColor = c.onAccent, modifier = Modifier.padding(start = 6.dp))
                             }
                             Icon(
                                 Icons.AutoMirrored.Filled.OpenInNew,

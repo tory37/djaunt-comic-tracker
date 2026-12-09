@@ -22,67 +22,87 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djaunt.comictracker.R
 
-/** Comic lettering, for titles, headers and buttons. Has one (heavy) weight. */
-val Bangers = FontFamily(Font(R.font.bangers))
+/** Headline capitals: tall, condensed, one weight. For titles, headers and buttons. */
+val BebasNeue = FontFamily(Font(R.font.bebas_neue))
 
-/** A readable comic-style face for everything else. */
-val ComicNeue = FontFamily(
-    Font(R.font.comic_neue_regular),
-    Font(R.font.comic_neue_bold, FontWeight.Bold),
-    Font(R.font.comic_neue_italic, style = FontStyle.Italic),
+/** A clean, slightly narrow sans for everything else. */
+val Barlow = FontFamily(
+    Font(R.font.barlow_regular),
+    Font(R.font.barlow_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_bold, FontWeight.Bold),
+    Font(R.font.barlow_italic, style = FontStyle.Italic),
 )
 
 /** Colours the Material scheme has no slot for. */
 @Immutable
 data class ComicColors(
-    /** The page behind everything: newsprint. */
+    /** The page behind everything. */
     val paper: Color,
     /** Panels (cards) sitting on the page. */
     val panel: Color,
-    /** Outlines. */
+    /** Thin outlines around panels and controls. */
     val ink: Color,
-    /** Hard drop shadows under panels. */
+    /** The soft shadow under panels. */
     val shadow: Color,
+    /** The one bright colour: buttons, ticks, progress. */
+    val accent: Color,
+    val onAccent: Color,
+    /** The accent where it sits on the night-sky masthead. */
+    val accentBright: Color,
+    /** The masthead (top bars) and section headers. */
+    val masthead: Color,
+    val onMasthead: Color,
+    /** A lighter night blue, for groups of issues. */
+    val group: Color,
+    /** Body text. */
+    val text: Color,
+    val gold: Color,
     val red: Color,
-    val yellow: Color,
-    val blue: Color,
-    /** Narration caption boxes (section headers). */
-    val caption: Color,
-    val onCaption: Color,
+    val green: Color,
     /** Background of the "up next" comic. */
     val highlight: Color,
-    /** Halftone dots on the page. */
-    val dots: Color,
+    /** The faint diagonal streaks on the page. */
+    val streaks: Color,
     val dark: Boolean,
 )
 
 private val LightComic = ComicColors(
-    paper = Color(0xFFF5EBD3),
-    panel = Color(0xFFFFFCF5),
-    ink = Color(0xFF17151A),
-    shadow = Color(0xFF17151A),
-    red = Color(0xFFD7262B),
-    yellow = Color(0xFFFFD43B),
-    blue = Color(0xFF1D5FC4),
-    caption = Color(0xFFFFE873),
-    onCaption = Color(0xFF17151A),
-    highlight = Color(0xFFFFF1A6),
-    dots = Color(0xFFD9C9A3),
+    paper = Color(0xFFEEF1F6),
+    panel = Color(0xFFFFFFFF),
+    ink = Color(0xFFD3DAE5),
+    shadow = Color(0x1F0A1020),
+    accent = Color(0xFF0476F2),
+    onAccent = Color.White,
+    accentBright = Color(0xFF3D9BFF),
+    masthead = Color(0xFF0A1020),
+    onMasthead = Color.White,
+    group = Color(0xFF142342),
+    text = Color(0xFF0A1020),
+    gold = Color(0xFFF5B700),
+    red = Color(0xFFE4002B),
+    green = Color(0xFF13A05A),
+    highlight = Color(0xFFE2EEFF),
+    streaks = Color(0x0D0476F2),
     dark = false,
 )
 
 private val DarkComic = ComicColors(
-    paper = Color(0xFF1E1A24),
-    panel = Color(0xFF2C2733),
-    ink = Color(0xFF050407),
-    shadow = Color(0xFF050407),
-    red = Color(0xFFE8363B),
-    yellow = Color(0xFFFFD43B),
-    blue = Color(0xFF2D6AD1),
-    caption = Color(0xFFFFE066),
-    onCaption = Color(0xFF17151A),
-    highlight = Color(0xFF4A3F17),
-    dots = Color(0xFF2A2531),
+    paper = Color(0xFF060A14),
+    panel = Color(0xFF0F1728),
+    ink = Color(0xFF1F2C45),
+    shadow = Color(0x66000000),
+    accent = Color(0xFF1F86FF),
+    onAccent = Color.White,
+    accentBright = Color(0xFF3D9BFF),
+    masthead = Color(0xFF000000),
+    onMasthead = Color.White,
+    group = Color(0xFF142342),
+    text = Color(0xFFE8EEF8),
+    gold = Color(0xFFF5B700),
+    red = Color(0xFFFF4D5E),
+    green = Color(0xFF13A05A),
+    highlight = Color(0xFF102A52),
+    streaks = Color(0x0B3D9BFF),
     dark = true,
 )
 
@@ -90,97 +110,109 @@ val LocalComicColors = staticCompositionLocalOf { LightComic }
 
 object Comic {
     val colors: ComicColors @Composable get() = LocalComicColors.current
+
+    /** Each built-in era's own colour, the same as on the website. */
+    fun eraColor(builtIn: String?): Color? = when (builtIn) {
+        "flashpoint" -> Color(0xFFF5B700)
+        "new-52" -> Color(0xFFE4002B)
+        "dc-rebirth" -> Color(0xFF0476F2)
+        "infinite-frontier" -> Color(0xFF7C4DFF)
+        "dawn-of-dc" -> Color(0xFFFF7A00)
+        "all-in" -> Color(0xFF00B3A4)
+        "absolute" -> Color(0xFFD4007A)
+        else -> null
+    }
 }
 
 private fun schemeFor(c: ComicColors) = if (c.dark) {
     darkColorScheme(
-        primary = Color(0xFFFF6B6E),
-        onPrimary = Color(0xFF2A0002),
+        primary = Color(0xFF5EAAFF),
+        onPrimary = Color(0xFF001B3D),
         primaryContainer = c.highlight,
-        onPrimaryContainer = Color(0xFFFFE9A8),
-        secondary = c.blue,
-        onSecondary = Color.White,
-        secondaryContainer = Color(0xFF203B66),
-        onSecondaryContainer = Color(0xFFDCE6FF),
-        tertiary = c.yellow,
-        onTertiary = c.onCaption,
-        tertiaryContainer = Color(0xFF5A4A10),
-        onTertiaryContainer = Color(0xFFFFE9A8),
+        onPrimaryContainer = Color(0xFFD6E6FF),
+        secondary = c.accentBright,
+        onSecondary = Color(0xFF001B3D),
+        secondaryContainer = c.group,
+        onSecondaryContainer = Color(0xFFD6E6FF),
+        tertiary = c.gold,
+        onTertiary = c.masthead,
+        tertiaryContainer = Color(0xFF4A3A00),
+        onTertiaryContainer = Color(0xFFFFE08A),
         background = c.paper,
-        onBackground = Color(0xFFF3EBDD),
+        onBackground = c.text,
         surface = c.paper,
-        onSurface = Color(0xFFF3EBDD),
-        onSurfaceVariant = Color(0xFFBDB3A4),
-        surfaceContainerLowest = Color(0xFF18151D),
-        surfaceContainerLow = Color(0xFF241F2A),
+        onSurface = c.text,
+        onSurfaceVariant = Color(0xFF97A3BA),
+        surfaceContainerLowest = Color(0xFF03060D),
+        surfaceContainerLow = Color(0xFF0B1220),
         surfaceContainer = c.panel,
-        surfaceContainerHigh = Color(0xFF353040),
-        surfaceContainerHighest = Color(0xFF3E3849),
-        outline = Color(0xFF8C8478),
-        outlineVariant = Color(0xFF4A4452),
-        error = Color(0xFFFF8A80),
+        surfaceContainerHigh = Color(0xFF162036),
+        surfaceContainerHighest = Color(0xFF1D2942),
+        outline = Color(0xFF3A4A68),
+        outlineVariant = c.ink,
+        error = Color(0xFFFF8A8A),
     )
 } else {
     lightColorScheme(
-        primary = c.red,
-        onPrimary = Color.White,
+        primary = c.accent,
+        onPrimary = c.onAccent,
         primaryContainer = c.highlight,
-        onPrimaryContainer = c.ink,
-        secondary = c.blue,
+        onPrimaryContainer = c.text,
+        secondary = c.group,
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFD3E2FF),
-        onSecondaryContainer = Color(0xFF00204F),
-        tertiary = Color(0xFF8A6A00),
+        secondaryContainer = Color(0xFFD6E4FA),
+        onSecondaryContainer = Color(0xFF001B3D),
+        tertiary = Color(0xFF7A5C00),
         onTertiary = Color.White,
-        tertiaryContainer = c.caption,
-        onTertiaryContainer = c.ink,
+        tertiaryContainer = Color(0xFFFFE08A),
+        onTertiaryContainer = c.text,
         background = c.paper,
-        onBackground = c.ink,
+        onBackground = c.text,
         surface = c.paper,
-        onSurface = c.ink,
-        onSurfaceVariant = Color(0xFF62584A),
+        onSurface = c.text,
+        onSurfaceVariant = Color(0xFF56607A),
         surfaceContainerLowest = Color.White,
         surfaceContainerLow = c.panel,
         surfaceContainer = c.panel,
-        surfaceContainerHigh = Color(0xFFF9F0DC),
-        surfaceContainerHighest = Color(0xFFF1E5C9),
-        outline = c.ink,
-        outlineVariant = Color(0xFFCDBE9C),
+        surfaceContainerHigh = Color(0xFFF4F6FA),
+        surfaceContainerHighest = Color(0xFFE6EAF1),
+        outline = Color(0xFF8792A8),
+        outlineVariant = c.ink,
         error = Color(0xFFB3261E),
     )
 }
 
 private val ComicTypography = Typography().let { t ->
-    fun TextStyle.letters(size: Int, spacing: Double = 1.0) =
-        copy(fontFamily = Bangers, fontWeight = FontWeight.Normal, fontSize = size.sp, letterSpacing = spacing.sp)
+    fun TextStyle.caps(size: Int, spacing: Double = 0.8) =
+        copy(fontFamily = BebasNeue, fontWeight = FontWeight.Normal, fontSize = size.sp, lineHeight = (size * 1.1).sp, letterSpacing = spacing.sp)
     fun TextStyle.body(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
-        copy(fontFamily = ComicNeue, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = 0.sp)
+        copy(fontFamily = Barlow, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = 0.sp)
     Typography(
-        displayLarge = t.displayLarge.letters(57),
-        displayMedium = t.displayMedium.letters(45),
-        displaySmall = t.displaySmall.letters(36),
-        headlineLarge = t.headlineLarge.letters(32),
-        headlineMedium = t.headlineMedium.letters(28),
-        headlineSmall = t.headlineSmall.letters(24),
-        titleLarge = t.titleLarge.letters(26),
-        titleMedium = t.titleMedium.letters(20, 0.8),
+        displayLarge = t.displayLarge.caps(60),
+        displayMedium = t.displayMedium.caps(48),
+        displaySmall = t.displaySmall.caps(38),
+        headlineLarge = t.headlineLarge.caps(34),
+        headlineMedium = t.headlineMedium.caps(30),
+        headlineSmall = t.headlineSmall.caps(26),
+        titleLarge = t.titleLarge.caps(28),
+        titleMedium = t.titleMedium.caps(21, 1.0),
         titleSmall = t.titleSmall.body(16, 20, FontWeight.Bold),
-        bodyLarge = t.bodyLarge.body(17, 22),
+        bodyLarge = t.bodyLarge.body(17, 23),
         bodyMedium = t.bodyMedium.body(15, 20),
         bodySmall = t.bodySmall.body(13, 17),
-        labelLarge = t.labelLarge.body(15, 20, FontWeight.Bold),
-        labelMedium = t.labelMedium.body(13, 16, FontWeight.Bold),
-        labelSmall = t.labelSmall.body(12, 16, FontWeight.Bold),
+        labelLarge = t.labelLarge.body(15, 20, FontWeight.SemiBold),
+        labelMedium = t.labelMedium.body(13, 16, FontWeight.SemiBold),
+        labelSmall = t.labelSmall.body(12, 16, FontWeight.SemiBold),
     )
 }
 
-// Comic panels are boxes: keep corners tight.
+// Sharp edges: barely-rounded corners everywhere.
 private val ComicShapes = Shapes(
-    extraSmall = RoundedCornerShape(3.dp),
-    small = RoundedCornerShape(4.dp),
-    medium = RoundedCornerShape(6.dp),
-    large = RoundedCornerShape(8.dp),
-    extraLarge = RoundedCornerShape(10.dp),
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(2.dp),
+    medium = RoundedCornerShape(3.dp),
+    large = RoundedCornerShape(4.dp),
+    extraLarge = RoundedCornerShape(6.dp),
 )
 
 @Composable

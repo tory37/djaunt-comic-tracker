@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -25,8 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -54,19 +55,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
@@ -74,90 +71,65 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
 
 // ---------------------------------------------------------------------------
 // Drawing helpers
 // ---------------------------------------------------------------------------
 
-/** A comic panel: hard drop shadow, flat fill, ink outline. Draws behind the content. */
+/** A panel: a soft shadow below, flat fill, thin outline. Draws behind the content. */
 fun Modifier.comicPanel(
     color: Color,
     ink: Color,
     shadowColor: Color,
     shape: Shape = RectangleShape,
-    border: Dp = 2.5.dp,
-    shadow: Dp = 4.dp,
+    border: Dp = 1.dp,
+    shadow: Dp = 3.dp,
 ): Modifier = drawWithCache {
     val b = border.toPx()
     val s = shadow.toPx()
     // Inset by half the stroke so the whole outline stays inside the bounds (never clipped).
     val outline = shape.createOutline(Size(size.width - b, size.height - b), layoutDirection, this)
-    val stroke = Stroke(b, join = StrokeJoin.Round)
+    val stroke = Stroke(b, join = StrokeJoin.Miter)
     onDrawBehind {
         translate(b / 2, b / 2) {
-            if (s > 0f) translate(s, s) { drawOutline(outline, shadowColor) }
+            if (s > 0f) {
+                translate(0f, s) { drawOutline(outline, shadowColor.copy(alpha = shadowColor.alpha * 0.5f)) }
+                translate(0f, s / 2) { drawOutline(outline, shadowColor) }
+            }
             drawOutline(outline, color)
             if (b > 0f) drawOutline(outline, ink, style = stroke)
         }
     }
 }
 
-/**
- * Ben-Day halftone: a grid of dots on a 45° slant, growing from [from] to [to]
- * (fractions of [maxRadius]) across the width.
- */
-fun Modifier.halftone(
-    color: Color,
-    spacing: Dp = 8.dp,
-    maxRadius: Dp = 3.dp,
-    from: Float = 0f,
-    to: Float = 1f,
-): Modifier = drawWithCache {
-    val sp = spacing.toPx()
-    val maxR = maxRadius.toPx()
-    val path = Path()
-    var row = 0
-    var y = 0f
-    while (y < size.height + sp) {
-        var x = if (row % 2 == 0) 0f else sp / 2
-        while (x < size.width + sp) {
-            val t = (x / size.width).coerceIn(0f, 1f)
-            val r = maxR * (from + (to - from) * t)
-            if (r > 0.3f) path.addOval(Rect(Offset(x, y), r))
-            x += sp
-        }
-        y += sp / 2
-        row++
-    }
-    onDrawBehind { clipRect { drawPath(path, color) } }
+/** A solid bar down the left edge, the width of [width]. */
+fun Modifier.leftStripe(color: Color, width: Dp = 4.dp): Modifier = drawWithContent {
+    drawContent()
+    drawRect(color, size = Size(width.toPx(), size.height))
 }
 
-/** An even sprinkle of tiny dots, like cheap newsprint. Drawn with a tiled shader, so it's cheap. */
-fun Modifier.paperDots(color: Color, spacing: Dp = 7.dp, radius: Dp = 0.9.dp): Modifier = drawWithCache {
-    val sp = ceil(spacing.toPx()).toInt().coerceAtLeast(2)
-    val r = radius.toPx()
-    val tile = ImageBitmap(sp, sp)
+/** Faint diagonal streaks, like light rain over a night city. A tiled shader, so it's cheap. */
+fun Modifier.streaks(color: Color, spacing: Dp = 22.dp, width: Dp = 1.dp): Modifier = drawWithCache {
+    val n = ceil(spacing.toPx()).toInt().coerceAtLeast(4)
+    val tile = ImageBitmap(n, n)
     val canvas = androidx.compose.ui.graphics.Canvas(tile)
-    val paint = Paint().apply { this.color = color; isAntiAlias = true }
-    canvas.drawCircle(Offset(sp / 4f, sp / 4f), r, paint)
-    canvas.drawCircle(Offset(sp * 3 / 4f, sp * 3 / 4f), r, paint)
+    val paint = Paint().apply { this.color = color; isAntiAlias = true; strokeWidth = width.toPx() }
+    val f = n.toFloat()
+    // Lines x + y = 0, n and 2n, so the tile joins up with its neighbours.
+    canvas.drawLine(Offset(-1f, 1f), Offset(1f, -1f), paint)
+    canvas.drawLine(Offset(0f, f), Offset(f, 0f), paint)
+    canvas.drawLine(Offset(f - 1f, f + 1f), Offset(f + 1f, f - 1f), paint)
     val brush = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated))
     onDrawBehind { drawRect(brush) }
 }
@@ -166,72 +138,32 @@ fun Modifier.paperDots(color: Color, spacing: Dp = 7.dp, radius: Dp = 0.9.dp): M
 @Composable
 fun Modifier.comicPage(): Modifier {
     val c = Comic.colors
-    return background(c.paper).paperDots(c.dots)
+    return background(c.paper).streaks(c.streaks)
 }
 
-// ---------------------------------------------------------------------------
-// Shapes
-// ---------------------------------------------------------------------------
+/** A square with its top-right corner cut off: the panel shape. */
+fun cutCorner(size: Dp = 12.dp) = CutCornerShape(topEnd = size)
 
-/** A speech balloon with its tail on the top edge, pointing up and to the left. */
-class SpeechBubbleShape(
-    private val tailX: Dp = 26.dp,
-    private val tailHeight: Dp = 12.dp,
-    private val corner: Dp = 16.dp,
-) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
-        val th = tailHeight.toPx()
-        val tx = tailX.toPx()
-        val body = Path().apply {
-            addRoundRect(RoundRect(Rect(0f, th, size.width, size.height), CornerRadius(corner.toPx())))
-        }
-        val tail = Path().apply {
-            moveTo(tx, th + 2f)
-            lineTo(tx - th * 0.6f, 0f)
-            lineTo(tx + th * 1.4f, th + 2f)
-            close()
-        }
-        Outline.Generic(Path.combine(PathOperation.Union, body, tail))
-    }
-}
-
-/** A jagged starburst, for things worth shouting about. */
-class BurstShape(private val points: Int = 12, private val inner: Float = 0.72f) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val cx = size.width / 2
-        val cy = size.height / 2
-        val path = Path()
-        val n = points * 2
-        for (i in 0 until n) {
-            // Alternate long and short spikes, a little uneven, like it was inked by hand.
-            val wobble = if (i % 4 == 0) 1f else if (i % 4 == 2) 0.92f else 1f
-            val r = if (i % 2 == 0) wobble else inner
-            val a = -PI / 2 + i * 2 * PI / n
-            val x = cx + (cx * r * cos(a)).toFloat()
-            val y = cy + (cy * r * sin(a)).toFloat()
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        return Outline.Generic(path)
-    }
-}
+/** Opposite corners cut: the button shape. */
+fun cutButton(size: Dp = 10.dp) = CutCornerShape(topStart = size, bottomEnd = size)
 
 // ---------------------------------------------------------------------------
 // Components
 // ---------------------------------------------------------------------------
 
 /**
- * An outlined comic panel. With [onClick] it's pressable: it sinks into its
- * shadow while held.
+ * An outlined panel. With [onClick] it's pressable: it sinks onto its shadow
+ * while held. [stripe] draws a bar of colour down its left edge.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ComicPanel(
     modifier: Modifier = Modifier,
     color: Color = Comic.colors.panel,
-    shape: Shape = RoundedCornerShape(3.dp),
-    border: Dp = 2.5.dp,
-    shadow: Dp = 5.dp,
+    shape: Shape = cutCorner(),
+    border: Dp = 1.dp,
+    shadow: Dp = 3.dp,
+    stripe: Color? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -242,10 +174,11 @@ fun ComicPanel(
     val sink by animateDpAsState(if (pressed) shadow * 0.7f else 0.dp, label = "sink")
     Column(
         modifier
-            .padding(end = shadow, bottom = shadow)
-            .offset(sink, sink)
+            .padding(bottom = shadow)
+            .offset(0.dp, sink)
             .comicPanel(color, c.ink, c.shadow, shape, border, shadow - sink)
             .clip(shape)
+            .then(if (stripe != null) Modifier.leftStripe(stripe, 5.dp) else Modifier)
             .then(
                 if (onClick != null) {
                     Modifier.combinedClickable(
@@ -262,39 +195,49 @@ fun ComicPanel(
     )
 }
 
-/** Title lettering: coloured fill, thick ink outline and a drop shadow. */
+/** Masthead lettering: plain capitals. */
 @Composable
 fun ComicTitle(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.titleLarge,
-    fill: Color = Comic.colors.yellow,
-    outline: Color = Comic.colors.ink,
+    fill: Color = Comic.colors.onMasthead,
     maxLines: Int = 1,
 ) {
-    val px = with(LocalDensity.current) { 4.dp.toPx() }
-    val strokeStyle = style.copy(drawStyle = Stroke(width = px, join = StrokeJoin.Round))
-    Box(modifier) {
-        Text(text, style = strokeStyle, color = outline, maxLines = maxLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(2.dp, 2.dp))
-        Text(text, style = strokeStyle, color = outline, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-        Text(text, style = style, color = fill, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-    }
+    Text(
+        text.uppercase(),
+        style = style.copy(letterSpacing = 1.2.sp),
+        color = fill,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }
 
-/** The red masthead with halftone shading and an ink rule under it. */
+/** The night-sky masthead: a blue glow in the corner, faint streaks, and a coloured rule under it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ComicTopBar(
     title: @Composable () -> Unit,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    rule: Color = Comic.colors.accent,
     below: @Composable () -> Unit = {},
 ) {
     val c = Comic.colors
     Column(
         Modifier
-            .background(c.red)
-            .halftone(Color.Black.copy(alpha = 0.16f), spacing = 9.dp, maxRadius = 3.4.dp, from = -0.2f, to = 1f)
+            .background(c.masthead)
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(c.accent.copy(alpha = 0.35f), Color.Transparent),
+                        center = Offset(size.width, 0f),
+                        radius = size.width * 0.75f,
+                    )
+                )
+            }
+            .streaks(Color.White.copy(alpha = 0.035f), spacing = 16.dp)
     ) {
         TopAppBar(
             title = title,
@@ -302,55 +245,44 @@ fun ComicTopBar(
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
-                titleContentColor = Color.White,
-                navigationIconContentColor = Color.White,
-                actionIconContentColor = Color.White,
+                titleContentColor = c.onMasthead,
+                navigationIconContentColor = c.onMasthead,
+                actionIconContentColor = c.onMasthead,
             ),
         )
         below()
-        Box(Modifier.fillMaxWidth().height(3.dp).background(c.ink))
+        Box(Modifier.fillMaxWidth().height(3.dp).background(rule))
     }
 }
 
-/** A thick, outlined progress bar with a halftone track. */
+/** A thin, square-ended progress bar. */
 @Composable
 fun ComicProgressBar(
     fraction: Float,
     modifier: Modifier = Modifier,
-    height: Dp = 14.dp,
-    fill: Color = Comic.colors.red,
+    height: Dp = 8.dp,
+    fill: Color = Comic.colors.accent,
 ) {
     val c = Comic.colors
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
-            .drawWithCache {
-                val b = 2.dp.toPx()
-                val r = CornerRadius(3.dp.toPx())
-                val inner = Rect(b / 2, b / 2, size.width - b / 2, size.height - b / 2)
-                val filled = inner.copy(right = inner.left + inner.width * fraction.coerceIn(0f, 1f))
-                val shine = filled.copy(top = filled.top + b, bottom = filled.top + b + size.height * 0.18f)
-                    .let { it.copy(left = it.left + b * 1.5f, right = (it.right - b * 1.5f).coerceAtLeast(it.left + b * 1.5f)) }
-                onDrawBehind {
-                    drawRoundRect(c.panel, inner.topLeft, inner.size, r)
-                    if (filled.width > 0f) {
-                        drawRoundRect(fill, filled.topLeft, filled.size, r)
-                        drawRoundRect(Color.White.copy(alpha = 0.35f), shine.topLeft, shine.size, CornerRadius(shine.height / 2))
-                    }
-                    drawRoundRect(c.ink, inner.topLeft, inner.size, r, style = Stroke(b))
-                }
+            .drawBehind {
+                drawRect(c.ink)
+                val w = size.width * fraction.coerceIn(0f, 1f)
+                if (w > 0f) drawRect(fill, size = Size(w, size.height))
             }
     )
 }
 
-/** A chunky checkbox: red with a white tick when checked. [state] Indeterminate shows a dash. */
+/** A square checkbox: blue with a white tick when checked. [state] Indeterminate shows a dash. */
 @Composable
 fun ComicCheckbox(
     state: ToggleableState,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    size: Dp = 24.dp,
+    size: Dp = 22.dp,
     contentDescription: String? = null,
 ) {
     val c = Comic.colors
@@ -365,18 +297,18 @@ fun ComicCheckbox(
             Modifier
                 .size(size)
                 .comicPanel(
-                    color = if (on) c.red else c.panel,
-                    ink = c.ink,
-                    shadowColor = c.shadow,
-                    shape = RoundedCornerShape(4.dp),
+                    color = if (on) c.accent else c.panel,
+                    ink = if (on) c.accent else MaterialTheme.colorScheme.outline,
+                    shadowColor = Color.Transparent,
+                    shape = RectangleShape,
                     border = 2.dp,
-                    shadow = if (on) 0.dp else 2.dp,
+                    shadow = 0.dp,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             when (state) {
-                ToggleableState.On -> Icon(Icons.Default.Check, contentDescription, tint = Color.White, modifier = Modifier.size(size - 4.dp))
-                ToggleableState.Indeterminate -> Icon(Icons.Default.Remove, contentDescription, tint = c.red, modifier = Modifier.size(size - 6.dp))
+                ToggleableState.On -> Icon(Icons.Default.Check, contentDescription, tint = c.onAccent, modifier = Modifier.size(size - 4.dp))
+                ToggleableState.Indeterminate -> Icon(Icons.Default.Remove, contentDescription, tint = c.accent, modifier = Modifier.size(size - 6.dp))
                 ToggleableState.Off -> Unit
             }
         }
@@ -387,30 +319,32 @@ fun ComicCheckbox(
 fun ComicCheckbox(checked: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier) =
     ComicCheckbox(ToggleableState(checked), onClick, modifier)
 
-/** A pressable, outlined button with lettering. */
+/** A pressable button with two corners cut off and capitals on it. */
 @Composable
 fun ComicButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    color: Color = Comic.colors.red,
-    contentColor: Color = Color.White,
-    shadow: Dp = 4.dp,
+    color: Color = Comic.colors.accent,
+    contentColor: Color = Comic.colors.onAccent,
+    shadow: Dp = 0.dp,
     textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val c = Comic.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val sink by animateDpAsState(if (pressed && enabled) shadow * 0.8f else 0.dp, label = "sink")
-    val shape = RoundedCornerShape(5.dp)
-    val fill = if (enabled) color else MaterialTheme.colorScheme.surfaceContainerHighest
+    val shape = cutButton()
+    val fill = when {
+        !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest
+        pressed -> lerp(color, Color.Black, 0.18f)
+        else -> color
+    }
     Row(
         modifier
-            .padding(end = shadow, bottom = shadow)
-            .offset(sink, sink)
-            .comicPanel(fill, c.ink, c.shadow, shape, 2.5.dp, if (enabled) shadow - sink else 0.dp)
+            .then(if (shadow > 0.dp && enabled) Modifier.shadow(shadow, shape) else Modifier)
             .clip(shape)
+            .background(fill)
+            .then(if (color == Comic.colors.panel) Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape) else Modifier)
             .then(
                 if (enabled) {
                     Modifier.combinedClickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
@@ -418,7 +352,7 @@ fun ComicButton(
                     Modifier
                 }
             )
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -429,32 +363,28 @@ fun ComicButton(
     }
 }
 
-/** The big yellow action button. */
+/** The big blue action button. */
 @Composable
 fun ComicFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = Comic.colors
     ComicButton(
         onClick = onClick,
         modifier = modifier,
-        color = c.yellow,
-        contentColor = c.onCaption,
-        shadow = 5.dp,
+        shadow = 8.dp,
         textStyle = MaterialTheme.typography.headlineSmall,
     ) {
-        Icon(icon, null, Modifier.size(26.dp))
+        Icon(icon, null, Modifier.size(24.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text.uppercase())
+        Text(text.uppercase(), modifier = Modifier.padding(top = 2.dp))
     }
 }
 
-/** A small outlined label, optionally tilted, like a sticker slapped on the page. */
+/** A small square label. Outlined when it's the colour of the panel under it. */
 @Composable
 fun ComicTag(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Comic.colors.panel,
-    contentColor: Color = Comic.colors.ink,
-    tilt: Float = 0f,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     style: TextStyle = MaterialTheme.typography.labelMedium,
 ) {
     val c = Comic.colors
@@ -464,41 +394,39 @@ fun ComicTag(
         color = contentColor,
         maxLines = 1,
         modifier = modifier
-            .rotate(tilt)
-            .comicPanel(color, c.ink, c.shadow, RoundedCornerShape(3.dp), border = 1.5.dp, shadow = 2.dp)
+            .comicPanel(color, if (color == c.panel) c.ink else color, Color.Transparent, RectangleShape, border = 1.dp, shadow = 0.dp)
             .padding(horizontal = 7.dp, vertical = 2.dp),
     )
 }
 
-/** Text in a starburst. */
+/** An eight-sided badge (a square with its corners cut), for numbers and short shouts. */
 @Composable
-fun ComicBurst(
+fun ComicBadge(
     modifier: Modifier = Modifier,
-    color: Color = Comic.colors.yellow,
-    points: Int = 12,
+    color: Color = Comic.colors.accent,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val c = Comic.colors
     Box(
-        modifier.comicPanel(color, c.ink, c.shadow, BurstShape(points), border = 2.dp, shadow = 3.dp),
+        modifier.background(color, CutCornerShape(28)),
         contentAlignment = Alignment.Center,
         content = content,
     )
 }
 
-/** A speech balloon around [content]. */
+/** A callout: a tinted box with a bar of the accent colour down its left edge. */
 @Composable
-fun SpeechBubble(modifier: Modifier = Modifier, color: Color = Comic.colors.panel, content: @Composable BoxScope.() -> Unit) {
+fun Callout(modifier: Modifier = Modifier, color: Color = Comic.colors.highlight, content: @Composable BoxScope.() -> Unit) {
     val c = Comic.colors
     Box(
         modifier
-            .comicPanel(color, c.ink, c.shadow, SpeechBubbleShape(), border = 2.dp, shadow = 0.dp)
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp + 8.dp, bottom = 9.dp),
+            .background(color)
+            .leftStripe(c.accent, 4.dp)
+            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         content = content,
     )
 }
 
-/** A dialog drawn as a comic panel. Same slots as Material's AlertDialog. */
+/** A dialog drawn as a panel with an accent rule along the top. Same slots as Material's AlertDialog. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ComicAlertDialog(
@@ -510,12 +438,18 @@ fun ComicAlertDialog(
     text: (@Composable () -> Unit)? = null,
 ) {
     val c = Comic.colors
+    val shape = cutCorner(18.dp)
     BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
         Column(
             Modifier
-                .padding(end = 6.dp, bottom = 6.dp)
-                .comicPanel(c.panel, c.ink, c.shadow, RoundedCornerShape(4.dp), border = 3.dp, shadow = 6.dp)
-                .padding(start = 22.dp, end = 16.dp, top = 20.dp, bottom = 10.dp)
+                .shadow(16.dp, shape)
+                .clip(shape)
+                .background(c.panel)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(c.accent, size = Size(size.width, 4.dp.toPx()))
+                }
+                .padding(start = 22.dp, end = 16.dp, top = 22.dp, bottom = 10.dp)
         ) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 if (title != null) {
@@ -540,7 +474,7 @@ fun ComicAlertDialog(
     }
 }
 
-/** Material's dropdown menu, inked. */
+/** Material's dropdown menu, squared off. */
 @Composable
 fun ComicMenu(
     expanded: Boolean,
@@ -553,31 +487,31 @@ fun ComicMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         scrollState = scrollState,
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(2.dp),
         containerColor = c.panel,
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(2.5.dp, c.ink),
+        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, c.ink),
         content = content,
     )
 }
 
-/** Text field colours that sit on the page: panel fill, ink outline, red when focused. */
+/** Text field colours that sit on the page: panel fill, thin outline, blue when focused. */
 @Composable
 fun comicFieldColors(): TextFieldColors {
     val c = Comic.colors
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = c.panel,
         unfocusedContainerColor = c.panel,
-        unfocusedBorderColor = if (c.dark) MaterialTheme.colorScheme.outline else c.ink,
-        focusedBorderColor = c.red,
-        focusedLabelColor = c.red,
-        cursorColor = c.red,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+        focusedBorderColor = c.accent,
+        focusedLabelColor = c.accent,
+        cursorColor = c.accent,
     )
 }
 
-/** An ink rule. */
+/** A thin rule. */
 @Composable
-fun InkRule(modifier: Modifier = Modifier, thickness: Dp = 2.dp, color: Color = Comic.colors.ink) {
+fun InkRule(modifier: Modifier = Modifier, thickness: Dp = 1.dp, color: Color = Comic.colors.ink) {
     Box(modifier.fillMaxWidth().height(thickness).drawBehind { drawRect(color) })
 }

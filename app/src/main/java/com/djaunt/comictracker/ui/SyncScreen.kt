@@ -69,7 +69,7 @@ import com.djaunt.comictracker.sync.SyncManager
 import com.djaunt.comictracker.sync.SyncStatus
 import com.djaunt.comictracker.ui.theme.Comic
 import com.djaunt.comictracker.ui.theme.ComicAlertDialog
-import com.djaunt.comictracker.ui.theme.ComicBurst
+import com.djaunt.comictracker.ui.theme.ComicBadge
 import com.djaunt.comictracker.ui.theme.ComicButton
 import com.djaunt.comictracker.ui.theme.ComicPanel
 import com.djaunt.comictracker.ui.theme.ComicTitle
@@ -181,8 +181,6 @@ private fun NotConnected(config: SyncConfig, onConnect: suspend (String) -> Stri
         Spacer(Modifier.height(8.dp))
         ComicButton(
             onClick = { uri.openUri(SyncManager.TOKEN_URL) },
-            color = Comic.colors.yellow,
-            contentColor = Comic.colors.onCaption,
         ) {
             Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
@@ -339,11 +337,9 @@ private fun Connected(
                     ComicButton(
                         onClick = { check(direction) },
                         enabled = busy == null && status != SyncStatus.Syncing,
-                        color = Comic.colors.yellow,
-                        contentColor = Comic.colors.onCaption,
                     ) {
                         if (busy == direction) {
-                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Comic.colors.onCaption)
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Comic.colors.onAccent)
                         } else {
                             Icon(
                                 if (direction == Overwrite.Push) Icons.Outlined.CloudUpload else Icons.Outlined.CloudDownload,
@@ -479,8 +475,8 @@ private fun Step(n: Int, title: String, content: @Composable () -> Unit) {
     ComicPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ComicBurst(Modifier.size(46.dp), points = 9) {
-                    Text("$n", style = MaterialTheme.typography.headlineSmall, color = Comic.colors.onCaption)
+                ComicBadge(Modifier.size(38.dp), color = Comic.colors.masthead) {
+                    Text("$n", style = MaterialTheme.typography.headlineSmall, color = Comic.colors.onMasthead)
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(title.uppercase(), style = MaterialTheme.typography.headlineSmall)

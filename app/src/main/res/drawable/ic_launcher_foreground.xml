@@ -3,15 +3,8 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Speech bubble -->
+    <!-- Star -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M30,34 Q30,28 36,28 L72,28 Q78,28 78,34 L78,62 Q78,68 72,68 L50,68 L38,79 L40,68 L36,68 Q30,68 30,62 Z" />
-    <!-- Lightning bolt -->
-    <path
-        android:fillColor="#FFFFC107"
-        android:strokeColor="#FF3E2723"
-        android:strokeWidth="1.5"
-        android:strokeLineJoin="round"
-        android:pathData="M58,31 L42,51 L52,51 L47,66 L66,44 L56,44 L62,31 Z" />
+        android:pathData="M54.00,30.00 L60.23,47.42 L78.73,47.97 L64.08,59.28 L69.28,77.03 L54.00,66.60 L38.72,77.03 L43.92,59.28 L29.27,47.97 L47.77,47.42 Z" />
 </vector>

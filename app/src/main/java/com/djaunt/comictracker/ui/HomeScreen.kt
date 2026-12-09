@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -58,14 +59,14 @@ import com.djaunt.comictracker.model.ListFormat
 import com.djaunt.comictracker.sync.SyncStatus
 import com.djaunt.comictracker.ui.theme.Comic
 import com.djaunt.comictracker.ui.theme.ComicAlertDialog
-import com.djaunt.comictracker.ui.theme.ComicBurst
+import com.djaunt.comictracker.ui.theme.ComicBadge
+import com.djaunt.comictracker.ui.theme.Callout
 import com.djaunt.comictracker.ui.theme.ComicFab
 import com.djaunt.comictracker.ui.theme.ComicMenu
 import com.djaunt.comictracker.ui.theme.ComicPanel
 import com.djaunt.comictracker.ui.theme.ComicProgressBar
 import com.djaunt.comictracker.ui.theme.ComicTitle
 import com.djaunt.comictracker.ui.theme.ComicTopBar
-import com.djaunt.comictracker.ui.theme.SpeechBubble
 import com.djaunt.comictracker.ui.theme.comicPage
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -197,11 +198,11 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ComicBurst(Modifier.size(150.dp)) {
-                    Text("EMPTY!", style = MaterialTheme.typography.headlineMedium, color = Comic.colors.onCaption)
+                ComicBadge(Modifier.size(130.dp)) {
+                    Text("EMPTY", style = MaterialTheme.typography.headlineMedium, color = Comic.colors.onAccent)
                 }
                 Spacer(Modifier.height(20.dp))
-                SpeechBubble {
+                Callout {
                     Text(
                         "No reading lists yet. Tap “New list” and paste in a reading order, or restore the built-in lists from the menu.",
                         style = MaterialTheme.typography.bodyLarge,
@@ -265,8 +266,9 @@ private fun ListCard(
     var menu by remember { mutableStateOf(false) }
 
     val c = Comic.colors
-    ComicPanel(Modifier.fillMaxWidth(), onClick = onOpen) {
-        Column(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 16.dp)) {
+    val era = Comic.eraColor(stored.builtIn)
+    ComicPanel(Modifier.fillMaxWidth(), stripe = era, onClick = onOpen) {
+        Column(Modifier.padding(start = if (era != null) 19.dp else 16.dp, top = 8.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     list.title,
@@ -288,7 +290,7 @@ private fun ListCard(
                 }
             }
             Column(Modifier.padding(end = 16.dp)) {
-                ComicProgressBar(progress.fraction, Modifier.padding(top = 2.dp, bottom = 6.dp))
+                ComicProgressBar(progress.fraction, Modifier.padding(top = 2.dp, bottom = 6.dp), fill = era ?: c.accent)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${progress.read} of ${progress.total} read",
@@ -296,7 +298,7 @@ private fun ListCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = c.red)
+                    Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.height(8.dp))
                 when {
@@ -305,15 +307,15 @@ private fun ListCard(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     next == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        ComicBurst(Modifier.size(86.dp), points = 11) {
-                            Text("KAPOW!", style = MaterialTheme.typography.titleMedium, color = c.onCaption)
+                        ComicBadge(Modifier.size(56.dp), color = c.green) {
+                            Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
                         }
                         Spacer(Modifier.width(12.dp))
-                        Text("All read!", style = MaterialTheme.typography.headlineSmall, color = c.red)
+                        Text("All read!", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                     }
-                    else -> SpeechBubble(Modifier.fillMaxWidth()) {
+                    else -> Callout(Modifier.fillMaxWidth()) {
                         Column {
-                            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = c.red)
+                            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                             Text(
                                 next.title,
                                 style = MaterialTheme.typography.bodyLarge,

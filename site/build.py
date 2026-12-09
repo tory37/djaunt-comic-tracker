@@ -37,6 +37,9 @@ ERAS = [
     ('absolute', 'absolute-universe-reading-order', 'Absolute Universe', '2024–now',
      'Absolute Batman, Superman, Wonder Woman and the rest, week by week.'),
 ]
+# Each era's accent colour: the stripe on its card, page header and weeks.
+ERA_COLORS = {'flashpoint': '#f5b700', 'new-52': '#e4002b', 'dc-rebirth': '#0476f2', 'infinite-frontier': '#7c4dff',
+              'dawn-of-dc': '#ff7a00', 'all-in': '#00b3a4', 'absolute': '#d4007a'}
 OUTSIDE = ('Outside Continuity', 'Injustice: Gods Among Us', 'Injustice 2')
 SCORE = re.compile(r'^Critic score:\s*(\d{1,2}(?:\.\d+)?)\s*/\s*10\b(?:.*?\bfrom\s+(\d+)\s+review)?', re.I)
 WEEK = re.compile(r'^Week of (\w+ \d{1,2}, \d{4})$')
@@ -230,7 +233,7 @@ def cta(small=False):
             f'<a href="{BASE}#install">How to install</a></p></div>')
 
 
-def page(path, title, desc, body, jsonld, extra_head=''):
+def page(path, title, desc, body, jsonld, extra_head='', era=None):
     canon = BASE + path
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in jsonld)
     return f'''<!DOCTYPE html>
@@ -248,13 +251,13 @@ def page(path, title, desc, body, jsonld, extra_head=''):
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{BASE}social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#d7262b">
+<meta name="theme-color" content="#0a1020">
 <link rel="icon" href="{BASE}icon.svg" type="image/svg+xml">
-<link rel="preload" href="{BASE}fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{BASE}fonts/bebas_neue.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}style.css">
 {ld}{extra_head}
 </head>
-<body>
+<body{f' style="--era:{era}"' if era else ''}>
 <header class="top"><div class="wrap top-in">
 <a class="brand" href="{BASE}"><img src="{BASE}icon.svg" alt="" width="36" height="36"><span>DC Reading Orders</span></a>
 <a class="btn btn-top" href="{APK}" rel="nofollow">Get the app</a>
@@ -345,10 +348,10 @@ def build(out):
                    'author': {'@type': 'Organization', 'name': APP}, 'image': f'{BASE}social.png'}
         os.makedirs(os.path.join(out, path))
         open(os.path.join(out, path, 'index.html'), 'w', encoding='utf-8').write(
-            page(path + '/', title, desc, body, [crumbs, article]))
+            page(path + '/', title, desc, body, [crumbs, article], era=ERA_COLORS[lid]))
         urls.append((f'{BASE}{path}/', mod))
 
-    cards = ''.join(f'''<li class="era panel"><a href="{BASE}{path}/">
+    cards = ''.join(f'''<li class="era panel" style="--era:{ERA_COLORS[lid]}"><a href="{BASE}{path}/">
 <span class="era-n">{n + 1}</span><h3>{esc(name)}</h3><p class="years">{years}</p><p>{esc(blurb)}</p>
 <p class="era-facts">{st["weeks"]} weeks · {st["issues"]:,} issues{f" · {st['books']} books" if st['books'] else ""}</p></a></li>'''
                     for n, (lid, path, name, years, blurb, st) in enumerate(eras))

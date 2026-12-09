@@ -209,11 +209,12 @@ Requires JDK 17+ and the Android SDK (or just open the project in Android Studio
 ./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
 ```
 
-Look: comic-book styling (ink outlines, hard shadows, Ben-Day halftone, caption
-boxes, speech balloons) built from small Compose pieces in
+Look: a modern DC-style look (night-sky mastheads, one bright blue, tall
+condensed capitals, cut corners, and a colour for each era, the same on the
+website) built from small Compose pieces in
 `app/src/main/java/com/djaunt/comictracker/ui/theme/Comic.kt`. Fonts:
-[Bangers](https://github.com/googlefonts/bangers) for lettering and
-[Comic Neue](https://github.com/crozynski/comicneue) for text, both under the
+[Bebas Neue](https://github.com/dharmatype/Bebas-Neue) for headings and
+[Barlow](https://github.com/jpt/barlow) for text, both under the
 SIL Open Font License (copies in `app/src/main/assets/licenses/`).
 
 Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose,
