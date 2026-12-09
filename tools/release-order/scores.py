@@ -14,6 +14,10 @@ Caches, kept in git so a rebuild gives the same list:
                   (e.g. Injustice: Gods Among Us: Year Two is dc-comics/injustice-year-two).
                   An optional third column N says the page lists the digital chapters, N to each
                   printed issue (issue #2 is chapters 3-4 when N is 2), as it does for Injustice.
+                  A page name can end in #PREFIX for a series the site files on another
+                  series' page: issue #N is then PREFIXN there, e.g. The Bat-Man: Second Knight
+                  is dc-comics/the-bat-man-(2024)#second-knight-. For a book with no issues
+                  listed (a graphic novel), PREFIX is the whole issue name.
   cbr_issues.tsv  page name<TAB>issue<TAB>critic score<TAB>reviews
 Only series not in the caches are fetched, unless --refresh, which fetches every series the
 lists use again (scores change as reviews come in)."""
@@ -94,7 +98,7 @@ def main(args):
         for s,nums in groups.items():
             if s not in series_map:
                 series_map[s]=find(s,nums); print(f'{s} -> {series_map[s]}',file=sys.stderr)
-            slug=series_map[s]
+            slug,_,prefix=series_map[s].partition('#')
             if slug=='-': continue
             if slug not in cache or (refresh and slug not in fetched):
                 code,page=fetch(slug)
@@ -102,7 +106,8 @@ def main(args):
             r=cache.get(slug,{})
             if s in per and nums:   # printed issues -> digital chapters
                 nums=[str((int(n)-1)*per[s]+k) for n in nums if n.isdigit() for k in range(1,per[s]+1)]+[n for n in nums if not n.isdigit()]
-            vals+=[r[n] for n in (nums or r) if n in r]
+            ids=[prefix+n for n in nums] if nums else ([prefix] if prefix else list(r))
+            vals+=[r[n] for n in ids if n in r]
         if not vals: return None
         return sum(v for v,_ in vals)/len(vals), sum(c for _,c in vals)
     for f in files:

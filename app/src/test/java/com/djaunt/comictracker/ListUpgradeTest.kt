@@ -37,6 +37,19 @@ class ListUpgradeTest {
     /** A list as it shipped in 0.1.34; DC All In and the Absolute Universe were last in reading-guide order then. */
     private fun v0134(id: String) = javaClass.getResource("/lists-0.1.34/$id.txt")!!.readText()
     private fun issuesIn(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+    /** The issues of [now]'s weeks and of the books [old] had: everything but the books added since (outside.tsv). */
+    private fun issuesExceptAdded(now: String, old: String): List<String> {
+        val had = ListFormat.parse(old).items.map { it.title }.toSet()
+        return ListFormat.parse(now).items.filter { it.title.startsWith("Week of ") || it.title in had }
+            .flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+    }
+
+    /** Lines of [now] that [old] didn't have and that aren't weeks: the Black Label and Elseworlds books added since. */
+    private fun addedBooks(now: String, old: String): List<String> {
+        val had = ListFormat.parse(old).items.map { it.title }.toSet()
+        return ListFormat.parse(now).items.map { it.title }.filter { !it.startsWith("Week of ") && it !in had }
+    }
+
     private fun issuesIn(list: com.djaunt.comictracker.model.ReadingList, title: String) =
         com.djaunt.comictracker.model.IssueNotes.issues(list.items.single { it.title == title })
 
@@ -60,7 +73,7 @@ class ListUpgradeTest {
         assertEquals(bundled(id), s.lists.single().text)
         val progress = s.progress.getValue(id)
         assertEquals(listOf(week), now.items.filter { it.key in progress }.map { it.title })
-        val last = now.items.last().title
+        val last = now.items.last { o -> parsed.items.any { it.title == o.title } }.title
         val kept = upgrade(stateWith(id, text, listOf(key(last)))).progress.getValue(id)
         assertEquals(listOf(last), now.items.filter { it.key in kept }.map { it.title })
         for (old in listOf(text, javaClass.getResource("/lists-0.1.18/$id.txt")!!.readText())) {
@@ -340,7 +353,7 @@ class ListUpgradeTest {
         assertEquals(listOf("Week of May 25, 2016"), now.items.filter { it.key in progress }.map { it.title })
 
         // A book outside continuity keeps its line and its progress.
-        val book = now.items.last().title
+        val book = now.items.last { o -> parsed.items.any { it.title == o.title } }.title
         val kept = upgrade(stateWith("dc-rebirth", text, listOf(key(book)))).progress.getValue("dc-rebirth")
         assertEquals(listOf(book), now.items.filter { it.key in kept }.map { it.title })
 
@@ -349,7 +362,8 @@ class ListUpgradeTest {
             val old = javaClass.getResource("/lists-$version/dc-rebirth.txt")!!.readText()
             val all = upgrade(stateWith("dc-rebirth", old, ListFormat.parse(old).items.map { it.key })).progress.getValue("dc-rebirth")
             val unread = now.items.filter { it.key !in all }.map { it.title }
-            if (version == "0.1.30") assertEquals(version, emptyList<String>(), unread)
+            // The Black Label books added since start unread.
+            if (version == "0.1.30") assertEquals(version, addedBooks(bundled("dc-rebirth"), old), unread)
             else assertTrue(version, unread.size < now.items.size)
         }
     }
@@ -358,7 +372,7 @@ class ListUpgradeTest {
     fun rebirthWeeksHoldTheSameIssues() {
         fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
         val before = issues(rb0130())
-        val after = issues(bundled("dc-rebirth"))
+        val after = issuesExceptAdded(bundled("dc-rebirth"), rb0130())
         // There is no Shade #13 (its book ends with the Milk Wars special, already listed). The old list
         // used "Teen Titans (2016) Annual #1" for the Lazarus Contract Special; now both are there.
         val expected = before.filterNot { it == "Shade, The Changing Girl #13" } + "Titans: The Lazarus Contract Special #1"
@@ -384,7 +398,7 @@ class ListUpgradeTest {
     fun infiniteFrontierWeeksHoldTheSameIssues() {
         fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
         val before = issues(if0132())
-        val after = issues(bundled("infinite-frontier"))
+        val after = issuesExceptAdded(bundled("infinite-frontier"), if0132())
         // Peacekeeper-01 was listed twice, the second time as "Peacekeeper", and Justice League Incarnate has five issues.
         val gone = listOf("Batman Secret Files: Peacekeeper #1", "Justice League Incarnate #6")
         assertEquals(before.filterNot { it in gone }.sorted(), after.sorted())
@@ -400,7 +414,7 @@ class ListUpgradeTest {
     @Test
     fun dawnOfDcWeeksHoldTheSameIssues() {
         fun issues(text: String) = ListFormat.parse(text).items.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
-        val after = issues(bundled("dawn-of-dc"))
+        val after = issuesExceptAdded(bundled("dawn-of-dc"), dd0134())
         assertEquals(issues(dd0134()).sorted(), after.sorted())
         assertEquals(after.size, after.distinct().size)
     }
@@ -414,7 +428,7 @@ class ListUpgradeTest {
     @Test
     fun allInWeeksHoldTheIssuesOutSoFar() {
         val before = issuesIn(v0134("all-in"))
-        val after = issuesIn(bundled("all-in"))
+        val after = issuesExceptAdded(bundled("all-in"), v0134("all-in"))
         // Left out: the Legion of Darkseid Special (it came out as the Omega Act Special, already listed), a note
         // the old list wrote like an issue, and issues not out yet (36 in all in December 2026; fewer as they come out).
         val gone = before.filter { it !in after }

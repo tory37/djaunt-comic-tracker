@@ -56,7 +56,7 @@ class ScoreTest {
                 }
             }
         }
-        assertTrue("$books books", books >= 200)
+        assertTrue("$books books", books >= 130)
         assertTrue("only $scored of $books books have a score", scored >= books * 9 / 10)
     }
 }

@@ -120,6 +120,14 @@ class ScreenshotTest {
     }
 
     @Test
+    fun scoreBadges() {
+        // Every week read, so the list opens at the books outside continuity and their critic scores.
+        val weeks = repo.parsed(repo.find("dc-rebirth")!!).items.filter { it.title.startsWith("Week of ") }
+        repo.setRead("dc-rebirth", weeks.map { it.key }, true)
+        shot("12-score-badges") { ListScreen(repo, "dc-rebirth", {}, {}) }
+    }
+
+    @Test
     fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }
 
     @Test

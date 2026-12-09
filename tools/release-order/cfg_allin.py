@@ -3,7 +3,9 @@ DATES='ai_dates.tsv'; OUT='all-in.txt'; RULES='ai_rules.json'
 from listlib import last_week
 ID='all-in'; ONGOING=True   # still coming out: see ongoing.tsv
 THROUGH=last_week()
-def outside(it): return any('utside continuity' in n for n in it['notes'])
+# Black Label books the source list put among the main-line books
+BLACK_LABEL={'Batman/Green Arrow/The Question: Arcadia'}
+def outside(it): return any('utside continuity' in n for n in it['notes']) or it['title'] in BLACK_LABEL
 # The Legion of Darkseid Special came out as the Omega Act Special, already listed in DC K.O.
 DUP={'Justice League: Legion of Darkseid Special #1':'Justice League: The Omega Act Special #1'}
 # A note the source list wrote like an issue. (Issues not out yet have no date, so they're left out.)

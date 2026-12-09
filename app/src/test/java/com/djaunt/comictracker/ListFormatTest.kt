@@ -119,11 +119,11 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
         val expected = listOf(
-            Triple("dc-rebirth", "DC Rebirth", 283),
-            Triple("infinite-frontier", "Infinite Frontier", 162),
-            Triple("dawn-of-dc", "Dawn of DC", 120),
+            Triple("dc-rebirth", "DC Rebirth", 296),
+            Triple("infinite-frontier", "Infinite Frontier", 176),
+            Triple("dawn-of-dc", "Dawn of DC", 131),
             // DC All In and the Absolute Universe grow as new weeks come out: at least this many lines.
-            Triple("all-in", "DC All In", 126),
+            Triple("all-in", "DC All In", 136),
             Triple("absolute", "Absolute Universe", 94),
         )
         val ongoing = setOf("all-in", "absolute")

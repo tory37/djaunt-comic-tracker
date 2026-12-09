@@ -1,5 +1,5 @@
 {
- "previous": ["bbbc50cde1f2cebf27512bfe38d9b29a7c9b17f1f2030be8667680602c2f61ae", "85542377ee60152b760fe0c3c238d3a940c74a4e05beb7a59e7c792d0aa98d37"],
+ "previous": ["bbbc50cde1f2cebf27512bfe38d9b29a7c9b17f1f2030be8667680602c2f61ae", "85542377ee60152b760fe0c3c238d3a940c74a4e05beb7a59e7c792d0aa98d37", "4df543760d8540cd8dcc47d43bdb1e3e7c30b435fed43dd005f7d729ff28678c"],
  "rules": [
   {"key": "week of may 26 2021", "any": [["stargirl lost children"]]},
   {"key": "week of september 21 2022", "any": [["batman superman worlds finest vol 2 strange visitor"]]},
