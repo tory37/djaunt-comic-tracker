@@ -1,0 +1,26 @@
+# Books left out of the lists because they have nothing to do with the DC Universe: no DC heroes,
+# set in another world, and no crossover with the main books. list<TAB>book title<TAB>why
+# gen_weeks.py drops them from the source list and from outside.tsv.
+new-52	The Sandman: Overture	Neil Gaiman's Sandman prequel; the Sandman books aren't in these lists
+dc-rebirth	The Flintstones Vol. 1	Hanna-Barbera, no DC heroes
+dc-rebirth	The Flintstones Vol. 2	Hanna-Barbera, no DC heroes
+dc-rebirth	Exit, Stage Left!: The Snagglepuss Chronicles	Hanna-Barbera, no DC heroes
+dc-rebirth	The Last God	Black Label fantasy in its own world, no DC heroes
+dc-rebirth	The Sandman Universe	Sandman Universe line, never crosses into the main books
+dc-rebirth	The Dreaming Vol. 1: Pathways and Emanations	Sandman Universe line
+dc-rebirth	The Dreaming Vol. 2: Empty Shells	Sandman Universe line
+dc-rebirth	The Dreaming Vol. 3: One Magical Movement	Sandman Universe line
+dc-rebirth	The Dreaming: Waking Hours	Sandman Universe line
+dc-rebirth	House of Whispers Vol. 1: The Powers Divided	Sandman Universe line
+dc-rebirth	House of Whispers Vol. 2: Ananse	Sandman Universe line
+dc-rebirth	House of Whispers Vol. 3: Watching the Watchers	Sandman Universe line
+dc-rebirth	Lucifer Vol. 1: The Infernal Comedy	Sandman Universe line
+dc-rebirth	Lucifer Vol. 2: The Divine Tragedy	Sandman Universe line
+dc-rebirth	Lucifer Vol. 3: The Wild Hunt	Sandman Universe line
+dc-rebirth	Lucifer Vol. 4: The Devil at Heart	Sandman Universe line
+dc-rebirth	Books of Magic Vol. 1: Moveable Type	Sandman Universe line
+dc-rebirth	Books of Magic Vol. 2: Second Quarto	Sandman Universe line
+dc-rebirth	Books of Magic Vol. 3: Dwelling in Possibility	Sandman Universe line
+infinite-frontier	The Nice House on the Lake Vol. 1	Black Label horror, no DC heroes
+infinite-frontier	The Nice House on the Lake Vol. 2	Black Label horror, no DC heroes
+dawn-of-dc	The Nice House by the Sea	Black Label horror, no DC heroes

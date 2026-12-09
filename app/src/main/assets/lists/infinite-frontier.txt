@@ -4,6 +4,7 @@
 > The issues are Comic Book Treasury's complete Infinite Frontier guide (https://www.comicbooktreasury.com/infinite-frontier-reading-order/) and its Future State guide, with gaps filled. Crossovers follow Comic Book Herald's issue order where it gives one.
 > Batman, Detective Comics, Action Comics, Nightwing, Wonder Woman, The Flash, Catwoman, Justice League and Superman carry on from DC Rebirth, e.g. Batman (2016) and Superman (2018). Other series are the runs that started in 2021–2022, e.g. Harley Quinn (2021).
 > Stand-alone stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.
+> Left out, as it has nothing to do with the DC Universe: The Nice House on the Lake, a DC Black Label horror story with no DC characters.
 > Previously: DC Rebirth. Next: Dawn of DC.
 
 ## 2021
@@ -374,7 +375,7 @@ Week of October 25, 2023
 > In order: Detective Comics #1075
 
 ## Outside Continuity
-> Stand-alone stories from the same years: every DC Black Label book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.
+> Stand-alone stories from the same years: every DC Black Label book about DC characters, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.
 Batman Black & White
 > Batman: Black & White #1–6
 > Outside continuity: an anthology of short black-and-white Batman stories by top creators.
@@ -387,10 +388,6 @@ Justice League: Last Ride
 > Justice League: Last Ride #1–7
 > Outside continuity: Chip Zdarsky's story of a broken Justice League's last mission.
 > Critic score: 8.2/10 from 86 reviews on Comic Book Roundup.
-The Nice House on the Lake Vol. 1
-> The Nice House on the Lake #1–6
-> Outside continuity: a DC Black Label horror story with no DC heroes. Won the 2022 Eisner Award for Best New Series.
-> Critic score: 9.3/10 from 67 reviews on Comic Book Roundup.
 Static: Season One
 > Static: Season One #1–6
 > Outside continuity: the relaunched Milestone universe, separate from DC's at the time.
@@ -463,10 +460,6 @@ Suicide Squad: Blaze
 > Suicide Squad: Blaze #1–3
 > Outside continuity: a DC Black Label story. Jordie Bellaire's 2023 Eisner for Best Coloring cited it.
 > Critic score: 8.2/10 from 21 reviews on Comic Book Roundup.
-The Nice House on the Lake Vol. 2
-> The Nice House on the Lake #7–12
-> Outside continuity.
-> Critic score: 9.3/10 from 42 reviews on Comic Book Roundup.
 Batman: Killing Time
 > Batman: Killing Time #1–6
 > Outside continuity: Tom King's heist story set early in Batman's career. Tom King's 2023 Eisner nomination for Best Writer cited it.

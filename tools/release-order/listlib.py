@@ -86,3 +86,10 @@ def outside_books(list_id, path='outside.tsv'):
         lid,d,t,*notes=l.rstrip('\n').split('\t')
         if lid==list_id: out.append((d,t,[n for n in notes if n]))
     return out
+
+def unrelated(list_id, path='unrelated.tsv'):
+    """Titles of books left out of a list because they have nothing to do with the DC Universe."""
+    import os
+    if not os.path.exists(path): return set()
+    return {l.split('\t')[1] for l in open(path,encoding='utf-8')
+            if l.strip() and not l.startswith('#') and l.split('\t')[0]==list_id}

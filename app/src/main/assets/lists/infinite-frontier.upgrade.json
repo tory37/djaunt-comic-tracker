@@ -1,5 +1,5 @@
 {
- "previous": ["ad1c7feb64919a32c8f0465d1ea99ff50afbd3ce9842a7a81c1ba0f7d84c4d4e", "b58b167b61c09435c1a7b30dabf54ae09d8d8ea617db26a5853b93b7ddafbfd1", "512338cd280096d9674684ce972368823473342db149893df4c4d0d33c9560f4"],
+ "previous": ["ad1c7feb64919a32c8f0465d1ea99ff50afbd3ce9842a7a81c1ba0f7d84c4d4e", "b58b167b61c09435c1a7b30dabf54ae09d8d8ea617db26a5853b93b7ddafbfd1", "512338cd280096d9674684ce972368823473342db149893df4c4d0d33c9560f4", "b662aefd34898a5c54185b3008140052f7702c9be334c007ca79bd444ea89d14"],
  "rules": [
   {"key": "week of january 6 2021", "any": [["future state next batman", "future state dark detective", "future state justice league", "future state superman", "future state suicide squad", "future state wonder woman"]]},
   {"key": "week of january 13 2021", "any": [["future state dark detective", "future state justice league", "future state superman", "future state suicide squad", "future state wonder woman"]]},

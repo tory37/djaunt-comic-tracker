@@ -1,5 +1,6 @@
 # Books outside continuity that the source lists lack: every DC Black Label and Elseworlds book
-# (Vertigo, Hill House, Sandman Universe and Jinxworld books under the label are left out).
+# about DC characters (Vertigo, Hill House, Sandman Universe and Jinxworld books under the label, and
+# books with nothing to do with the DC Universe, in unrelated.tsv, are left out).
 # list<TAB>first issue out<TAB>title<TAB>notes... gen_weeks.py adds them to the outside-continuity section.
 dc-rebirth	2016-06-15	The Dark Knight Returns: The Last Crusade	The Dark Knight Returns: The Last Crusade #1	Outside continuity: a prequel to The Dark Knight Returns (1986), with Jason Todd as Robin, by Frank Miller, Brian Azzarello and John Romita Jr.
 dc-rebirth	2017-11-29	Batman: Creature of the Night	Batman: Creature of the Night #1–4	Outside continuity: Kurt Busiek and John Paul Leon's story of a boy named Bruce Wainwright in a world where Batman is only a comic, a companion to Superman: Secret Identity.

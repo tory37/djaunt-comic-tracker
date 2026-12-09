@@ -16,6 +16,7 @@ HEADER=[ '# The New 52',
  "> The issues are Comic Book Herald's New 52 list (https://www.comicbookherald.com/reading-dc-comics/new-52-reading-order/), with the series it skipped added, checked against Comic Book Treasury, Storytelling DB, Crushing Krisis and Wikipedia.",
  "> Series are the 2011–2016 runs unless a year is given. Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2011-2016). Where two runs in this era share a name, the year is given, e.g. Teen Titans (2014).",
  "> Stand-alone stories outside continuity, and the Injustice: Gods Among Us series, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
+ "> Left out, as it has nothing to do with the DC Universe: The Sandman: Overture, Neil Gaiman's prequel to The Sandman.",
  "> Previously: Flashpoint. Next: DC Rebirth.",
 ]
 MONTH_NOTES={

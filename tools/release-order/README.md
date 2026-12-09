@@ -31,6 +31,9 @@ Run them from this folder with Python 3.
 - `outside.tsv` adds the DC Black Label and Elseworlds books the source lists
   lack to each list's "Outside Continuity" section, by the date their first
   issue came out (`list<TAB>date<TAB>title<TAB>notes...`).
+- `unrelated.tsv` names books left out of a list because they have nothing to do with
+  the DC Universe (the Sandman Universe line, Hanna-Barbera books, Black Label books with no DC
+  characters). `gen_weeks.py` drops them from the source list and `outside.tsv`.
 - `scores.py [--refresh] LIST.txt...` gives every book in a built list's
   outside-continuity sections a critic score note, which the app shows as a
   badge: the average of its issues' critic scores on Comic Book Roundup, read
@@ -70,4 +73,5 @@ Claude Code skill (`.claude/skills/update/SKILL.md`) runs these:
 - `regen_ongoing.sh` dates both lists and rebuilds them, and fetches All In's critic scores
   again; issues not out yet have no date and are left out.
 - `install.py all-in:ai_rules.json absolute:ab_rules.json` puts them in the app with their upgrade
-  information.
+  information: rules built now replace older ones for the same week, and rules for lines the new
+  list drops are removed.

@@ -4,6 +4,7 @@
 > The issues are Comic Book Treasury's complete DC Rebirth guide (https://www.comicbooktreasury.com/dc-rebirth-complete-reading-order/), with the series it skipped added. Crossovers were checked against Comic Book Herald's issue order.
 > Series are the 2016–2021 runs unless a year is given. Where two runs share a name, the year is given, e.g. Justice League (2018). Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2016-).
 > Stand-alone stories outside continuity, such as DC Black Label books, and Injustice 2 are at the end as books. They don't affect the main story, so they can be read at any time or skipped.
+> Left out, as they have nothing to do with the DC Universe: the Sandman Universe line (The Dreaming, House of Whispers, Lucifer and Books of Magic; its John Constantine: Hellblazer is at the end as a book), the Hanna-Barbera books (The Flintstones and Exit, Stage Left!: The Snagglepuss Chronicles) and The Last God.
 > Previously: The New 52. Next: Infinite Frontier.
 
 ## 2016
@@ -326,7 +327,7 @@ Week of August 1, 2018
 > In order: Mister Miracle (2017) #10 → Shade, the Changing Woman #6 → Deathstroke #34 → The Unexpected #3 → Adventures of the Super Sons #1 → Green Lanterns #52 → Justice League (2018) #5 → Justice League 100-Page Giant #2 → Nightwing #47 → Batman #52 → Green Arrow #43 → The Curse of Brimstone #5 → Harley Quinn #47
 > Justice League 100-Page Giant #2: Sold only at Walmart; out in the first week of August 2018.
 Week of August 8, 2018
-> In order: Eternity Girl #6 → The Sandman Universe #1 → Hawkman #3 → Hal Jordan and the Green Lantern Corps #50 → Wonder Woman #52 → Red Hood and the Outlaws #25 → Detective Comics #986 → Catwoman #2 → Plastic Man #3 → Superman (2018) #2 → Supergirl #21 → Sideways #7 → The Immortal Men #5 → The Flash #52 → Titans #24 → Suicide Squad (2016) #45
+> In order: Eternity Girl #6 → Hawkman #3 → Hal Jordan and the Green Lantern Corps #50 → Wonder Woman #52 → Red Hood and the Outlaws #25 → Detective Comics #986 → Catwoman #2 → Plastic Man #3 → Superman (2018) #2 → Supergirl #21 → Sideways #7 → The Immortal Men #5 → The Flash #52 → Titans #24 → Suicide Squad (2016) #45
 Week of August 15, 2018
 > In order: Cave Carson Has an Interstellar Eye #6 → Green Lanterns #53 → Justice League (2018) #6 → Batgirl #25 → Batwoman #18 → New Challengers #4 → Batman #53 → Damage #8 → Aquaman #39 → Harley Quinn #48
 Week of August 22, 2018
@@ -337,9 +338,9 @@ Week of August 29, 2018
 ### September 2018
 > Starting: Heroes in Crisis.
 Week of September 5, 2018
-> In order: The Dreaming #1 → Deathstroke #35 → The Unexpected #4 → Adventures of the Super Sons #2 → Green Lanterns #54 → Justice League (2018) #7 → Nightwing #48 → Batman #54 → Green Arrow #44 → The Curse of Brimstone #6 → Harley Quinn #49
+> In order: Deathstroke #35 → The Unexpected #4 → Adventures of the Super Sons #2 → Green Lanterns #54 → Justice League (2018) #7 → Nightwing #48 → Batman #54 → Green Arrow #44 → The Curse of Brimstone #6 → Harley Quinn #49
 Week of September 12, 2018
-> In order: House of Whispers #1 → Hawkman #4 → Wonder Woman #54 → Catwoman #3 → Plastic Man #4 → Detective Comics #988 → Superman (2018) #3 → Supergirl #22 → Sideways #8 → The Immortal Men #6 → The Flash #54 → Titans #25 → Red Hood: Outlaw #26 → Suicide Squad (2016) #46
+> In order: Hawkman #4 → Wonder Woman #54 → Catwoman #3 → Plastic Man #4 → Detective Comics #988 → Superman (2018) #3 → Supergirl #22 → Sideways #8 → The Immortal Men #6 → The Flash #54 → Titans #25 → Red Hood: Outlaw #26 → Suicide Squad (2016) #46
 Week of September 19, 2018
 > In order: Mister Miracle (2017) #11 → Green Lanterns #55 → Nightwing #49 → New Challengers #5 → Teen Titans (2016) #22 → Batman #55 → Damage #9 → Aquaman #40 → Justice League (2018) #8 → Harley Quinn #50
 Week of September 26, 2018
@@ -349,212 +350,208 @@ Week of September 26, 2018
 > Crossover this month: The Witching Hour (Wonder Woman, Justice League Dark).
 > Starting: Drowned Earth (Justice League, Aquaman, Titans).
 Week of October 3, 2018
-> In order: The Dreaming #2 → The Unexpected #5 → Adventures of the Super Sons #3 → Green Lanterns #56 → Batman #56 → Nightwing #50 → Green Arrow #45 → Justice League (2018) #9 → Wonder Woman/Justice League Dark: The Witching Hour #1 → The Curse of Brimstone #7 → Deathstroke #36 → Harley Quinn #51
+> In order: The Unexpected #5 → Adventures of the Super Sons #3 → Green Lanterns #56 → Batman #56 → Nightwing #50 → Green Arrow #45 → Justice League (2018) #9 → Wonder Woman/Justice League Dark: The Witching Hour #1 → The Curse of Brimstone #7 → Deathstroke #36 → Harley Quinn #51
 Week of October 10, 2018
-> In order: House of Whispers #2 → Hawkman #5 → Catwoman #4 → Plastic Man #5 → Detective Comics #990 → Superman (2018) #4 → Supergirl #23 → The Flash #56 → Titans #27 → Red Hood: Outlaw #27 → Wonder Woman #56 → Suicide Squad (2016) #47
+> In order: Hawkman #5 → Catwoman #4 → Plastic Man #5 → Detective Comics #990 → Superman (2018) #4 → Supergirl #23 → The Flash #56 → Titans #27 → Red Hood: Outlaw #27 → Wonder Woman #56 → Suicide Squad (2016) #47
 Week of October 17, 2018
-> In order: Lucifer #1 → Green Lanterns #57 → New Challengers #6 → Teen Titans (2016) #23 → Batman #57 → Nightwing #51 → Sideways #9 → Damage #10 → Justice League (2018) #10 → Aquaman #41 → Justice League Dark #4 → Harley Quinn #52
+> In order: Green Lanterns #57 → New Challengers #6 → Teen Titans (2016) #23 → Batman #57 → Nightwing #51 → Sideways #9 → Damage #10 → Justice League (2018) #10 → Aquaman #41 → Justice League Dark #4 → Harley Quinn #52
 Week of October 24, 2018
-> In order: Batman Beyond #25 → Books of Magic #1 → Raven: Daughter of Darkness #9 → The Terrifics #9 → Detective Comics #991 → Batgirl #28 → Action Comics #1004 → The Silencer #10 → The Flash #57 → Titans #28 → Wonder Woman #57 → Justice League Odyssey #2
+> In order: Batman Beyond #25 → Raven: Daughter of Darkness #9 → The Terrifics #9 → Detective Comics #991 → Batgirl #28 → Action Comics #1004 → The Silencer #10 → The Flash #57 → Titans #28 → Wonder Woman #57 → Justice League Odyssey #2
 Week of October 31, 2018
 > In order: Doom Patrol #12 → Batman Secret Files #1 → Heroes in Crisis #2 → Justice League/Aquaman: Drowned Earth #1 → Justice League Dark/Wonder Woman: The Witching Hour #1 → The Terrifics Annual #1
 
 ### November 2018
 > Ending: Drowned Earth (Justice League, Aquaman, Titans).
 Week of November 7, 2018
-> In order: The Dreaming #3 → The Unexpected #6 → Adventures of the Super Sons #4 → Nightwing #52 → Batman #58 → Sideways Annual #1 → Green Arrow #46 → Justice League (2018) #11 → The Curse of Brimstone #8 → Deathstroke #37 → The Green Lantern #1 → Harley Quinn #53
+> In order: The Unexpected #6 → Adventures of the Super Sons #4 → Nightwing #52 → Batman #58 → Sideways Annual #1 → Green Arrow #46 → Justice League (2018) #11 → The Curse of Brimstone #8 → Deathstroke #37 → The Green Lantern #1 → Harley Quinn #53
 Week of November 14, 2018
-> In order: Mister Miracle (2017) #12 → House of Whispers #3 → Hawkman #6 → Catwoman #5 → Plastic Man #6 → Detective Comics #992 → Superman (2018) #5 → Supergirl #24 → The Flash #58 → Red Hood: Outlaw #28 → Suicide Squad (2016) #48 → Wonder Woman #58 → Electric Warriors #1 → Titans #29
+> In order: Mister Miracle (2017) #12 → Hawkman #6 → Catwoman #5 → Plastic Man #6 → Detective Comics #992 → Superman (2018) #5 → Supergirl #24 → The Flash #58 → Red Hood: Outlaw #28 → Suicide Squad (2016) #48 → Wonder Woman #58 → Electric Warriors #1 → Titans #29
 Week of November 21, 2018
-> In order: Lucifer #2 → Teen Titans (2016) #24 → Nightwing #53 → Batman #59 → Sideways #10 → Damage #11 → Aquaman #42 → Justice League (2018) #12 → Justice League Dark #5 → Harley Quinn #54
+> In order: Teen Titans (2016) #24 → Nightwing #53 → Batman #59 → Sideways #10 → Damage #11 → Aquaman #42 → Justice League (2018) #12 → Justice League Dark #5 → Harley Quinn #54
 Week of November 28, 2018
-> In order: Batman Beyond #26 → Books of Magic #2 → Raven: Daughter of Darkness #10 → The Terrifics #10 → Detective Comics #993 → Batgirl #29 → Action Comics #1005 → The Silencer #11 → Heroes in Crisis #3 → The Flash #59 → Aquaman/Justice League: Drowned Earth #1 → Wonder Woman #59 → DC Nuclear Winter Special #1 → Titans #30 → Justice League Odyssey #3
+> In order: Batman Beyond #26 → Raven: Daughter of Darkness #10 → The Terrifics #10 → Detective Comics #993 → Batgirl #29 → Action Comics #1005 → The Silencer #11 → Heroes in Crisis #3 → The Flash #59 → Aquaman/Justice League: Drowned Earth #1 → Wonder Woman #59 → DC Nuclear Winter Special #1 → Titans #30 → Justice League Odyssey #3
 
 ### December 2018
 Week of December 5, 2018
-> In order: The Dreaming #4 → The Unexpected #7 → Adventures of the Super Sons #5 → Nightwing #54 → Batman #60 → Red Hood: Outlaw #29 → Green Arrow #47 → The Curse of Brimstone #9 → Deathstroke #38 → Harley Quinn #55 → Shazam! #1 → Martian Manhunter #1 → Justice League (2018) #13 → The Green Lantern #2 → Doomsday Clock #8
+> In order: The Unexpected #7 → Adventures of the Super Sons #5 → Nightwing #54 → Batman #60 → Red Hood: Outlaw #29 → Green Arrow #47 → The Curse of Brimstone #9 → Deathstroke #38 → Harley Quinn #55 → Shazam! #1 → Martian Manhunter #1 → Justice League (2018) #13 → The Green Lantern #2 → Doomsday Clock #8
 Week of December 12, 2018
-> In order: House of Whispers #4 → Hawkman #7 → Batman Annual #3 → Detective Comics #994 → Superman (2018) #6 → Supergirl #25 → Sideways #11 → The Flash #60 → Justice League Dark #6 → Suicide Squad (2016) #49 → Wonder Woman #60 → Electric Warriors #2 → Titans #31 → The Batman Who Laughs #1
+> In order: Hawkman #7 → Batman Annual #3 → Detective Comics #994 → Superman (2018) #6 → Supergirl #25 → Sideways #11 → The Flash #60 → Justice League Dark #6 → Suicide Squad (2016) #49 → Wonder Woman #60 → Electric Warriors #2 → Titans #31 → The Batman Who Laughs #1
 Week of December 19, 2018
-> In order: Lucifer #3 → Catwoman #6 → Nightwing #55 → Batman #61 → Damage #12 → Aquaman #43 → Teen Titans (2016) #25 → Freedom Fighters #1 → Justice League (2018) #14 → Harley Quinn #56
+> In order: Catwoman #6 → Nightwing #55 → Batman #61 → Damage #12 → Aquaman #43 → Teen Titans (2016) #25 → Freedom Fighters #1 → Justice League (2018) #14 → Harley Quinn #56
 
 ## 2019
 
 ### January 2019
 > Ending: The Lazarus Contract (Titans, Teen Titans, Deathstroke).
 Week of January 2, 2019
-> In order: Batman Beyond #27 → Books of Magic #3 → Raven: Daughter of Darkness #11 → The Terrifics #11 → Detective Comics #995 → Action Comics #1006 → The Silencer #12 → Heroes in Crisis #4 → The Flash #61 → Wonder Woman #61 → Titans #32 → Batgirl #30 → Justice League Odyssey #4
+> In order: Batman Beyond #27 → Raven: Daughter of Darkness #11 → The Terrifics #11 → Detective Comics #995 → Action Comics #1006 → The Silencer #12 → Heroes in Crisis #4 → The Flash #61 → Wonder Woman #61 → Titans #32 → Batgirl #30 → Justice League Odyssey #4
 Week of January 9, 2019
-> In order: The Dreaming #5 → The Unexpected #8 → Adventures of the Super Sons #6 → Nightwing #56 → Batman #62 → Green Arrow #48 → The Curse of Brimstone #10 → Deathstroke #39 → Martian Manhunter #2 → Justice League (2018) #15 → The Green Lantern #3 → Young Justice #1 → Harley Quinn #57
+> In order: The Unexpected #8 → Adventures of the Super Sons #6 → Nightwing #56 → Batman #62 → Green Arrow #48 → The Curse of Brimstone #10 → Deathstroke #39 → Martian Manhunter #2 → Justice League (2018) #15 → The Green Lantern #3 → Young Justice #1 → Harley Quinn #57
 Week of January 16, 2019
-> In order: House of Whispers #5 → Hawkman #8 → Detective Comics #996 → Supergirl #26 → The Flash #62 → Red Hood: Outlaw #30 → Justice League Dark #7 → Suicide Squad (2016) #50 → Wonder Woman #62 → Electric Warriors #3 → Titans #33 → The Batman Who Laughs #2 → Catwoman #7 → Superman (2018) #7
+> In order: Hawkman #8 → Detective Comics #996 → Supergirl #26 → The Flash #62 → Red Hood: Outlaw #30 → Justice League Dark #7 → Suicide Squad (2016) #50 → Wonder Woman #62 → Electric Warriors #3 → Titans #33 → The Batman Who Laughs #2 → Catwoman #7 → Superman (2018) #7
 Week of January 23, 2019
-> In order: Lucifer #4 → Batman #63 → Sideways #12 → Aquaman #44 → The Curse of Brimstone Annual #1 → Teen Titans (2016) #26 → Shazam! #2 → Freedom Fighters #2 → Justice League (2018) #16 → Naomi #1
+> In order: Batman #63 → Sideways #12 → Aquaman #44 → The Curse of Brimstone Annual #1 → Teen Titans (2016) #26 → Shazam! #2 → Freedom Fighters #2 → Justice League (2018) #16 → Naomi #1
 Week of January 30, 2019
-> In order: Batman Beyond #28 → Books of Magic #4 → Raven: Daughter of Darkness #12 → The Terrifics #12 → Detective Comics #997 → Heroes in Crisis #5 → The Flash #63 → The Flash Annual #2 → Wonder Woman #63 → Mysteries of Love in Space #1 → Teen Titans (2016) Annual #1 → The Silencer #13 → Justice League (2018) Annual #1 → Batgirl #31 → Justice League Odyssey #5 → Action Comics #1007
+> In order: Batman Beyond #28 → Raven: Daughter of Darkness #12 → The Terrifics #12 → Detective Comics #997 → Heroes in Crisis #5 → The Flash #63 → The Flash Annual #2 → Wonder Woman #63 → Mysteries of Love in Space #1 → Teen Titans (2016) Annual #1 → The Silencer #13 → Justice League (2018) Annual #1 → Batgirl #31 → Justice League Odyssey #5 → Action Comics #1007
 > Teen Titans (2016) Annual #1: Added: Comic Book Treasury's list gives this name to the Lazarus Contract Special.
 
 ### February 2019
 Week of February 6, 2019
-> In order: The Dreaming #6 → Adventures of the Super Sons #7 → Green Arrow #49 → Batman #64 → The Curse of Brimstone #11 → Deathstroke #40 → Female Furies #1 → Justice League (2018) #17 → The Green Lantern #4 → Young Justice #2 → Harley Quinn #58
+> In order: Adventures of the Super Sons #7 → Green Arrow #49 → Batman #64 → The Curse of Brimstone #11 → Deathstroke #40 → Female Furies #1 → Justice League (2018) #17 → The Green Lantern #4 → Young Justice #2 → Harley Quinn #58
 Week of February 13, 2019
-> In order: House of Whispers #6 → Hawkman #9 → Detective Comics #998 → Red Hood: Outlaw #31 → The Flash #64 → Wonder Woman #64 → Electric Warriors #4 → Titans #34 → The Batman Who Laughs #3 → Wonder Twins #1 → Justice League Dark #8 → Superman (2018) #8 → Supergirl #27
+> In order: Hawkman #9 → Detective Comics #998 → Red Hood: Outlaw #31 → The Flash #64 → Wonder Woman #64 → Electric Warriors #4 → Titans #34 → The Batman Who Laughs #3 → Wonder Twins #1 → Justice League Dark #8 → Superman (2018) #8 → Supergirl #27
 Week of February 20, 2019
-> In order: Lucifer #5 → Batman #65 → Aquaman #45 → Teen Titans (2016) #27 → Justice League (2018) #18 → Naomi #2 → Nightwing #57 → Catwoman #8
+> In order: Batman #65 → Aquaman #45 → Teen Titans (2016) #27 → Justice League (2018) #18 → Naomi #2 → Nightwing #57 → Catwoman #8
 Week of February 27, 2019
-> In order: Batman Beyond #29 → Books of Magic #5 → The Terrifics #13 → Detective Comics #999 → Sideways #13 → Heroes in Crisis #6 → The Flash #65 → Wonder Woman #65 → The Silencer #14 → Shazam! #3 → Martian Manhunter #3 → Freedom Fighters #3 → Batgirl #32 → Justice League Odyssey #6 → Action Comics #1008
+> In order: Batman Beyond #29 → The Terrifics #13 → Detective Comics #999 → Sideways #13 → Heroes in Crisis #6 → The Flash #65 → Wonder Woman #65 → The Silencer #14 → Shazam! #3 → Martian Manhunter #3 → Freedom Fighters #3 → Batgirl #32 → Justice League Odyssey #6 → Action Comics #1008
 
 ### March 2019
 > Detective Comics #1000 came out on March 27, 2019.
 Week of March 6, 2019
-> In order: The Dreaming #7 → Adventures of the Super Sons #8 → Batman #66 → Green Arrow #50 → The Curse of Brimstone #12 → Deathstroke #41 → Female Furies #2 → The Green Lantern #5 → Doomsday Clock #9 → Young Justice #3 → Justice League (2018) #19 → Harley Quinn #59
+> In order: Adventures of the Super Sons #8 → Batman #66 → Green Arrow #50 → The Curse of Brimstone #12 → Deathstroke #41 → Female Furies #2 → The Green Lantern #5 → Doomsday Clock #9 → Young Justice #3 → Justice League (2018) #19 → Harley Quinn #59
 Week of March 13, 2019
-> In order: House of Whispers #7 → Hawkman #10 → The Flash #66 → Wonder Woman #66 → Titans #35 → The Batman Who Laughs: The Grim Knight #1 → Wonder Twins #2 → Red Hood: Outlaw #32 → Catwoman #9 → Justice League Dark #9 → Superman (2018) #9 → Supergirl #28 → Detective Comics: 80th Anniversary Giant #1
+> In order: Hawkman #10 → The Flash #66 → Wonder Woman #66 → Titans #35 → The Batman Who Laughs: The Grim Knight #1 → Wonder Twins #2 → Red Hood: Outlaw #32 → Catwoman #9 → Justice League Dark #9 → Superman (2018) #9 → Supergirl #28 → Detective Comics: 80th Anniversary Giant #1
 > Detective Comics: 80th Anniversary Giant #1: Sold only at Walmart, from mid-March 2019.
 Week of March 20, 2019
-> In order: Lucifer #6 → Batman #67 → Aquaman #46 → Teen Titans (2016) #28 → Electric Warriors #5 → Naomi #3 → Justice League (2018) #20 → Nightwing #58
+> In order: Batman #67 → Aquaman #46 → Teen Titans (2016) #28 → Electric Warriors #5 → Naomi #3 → Justice League (2018) #20 → Nightwing #58
 Week of March 27, 2019
-> In order: Batman Beyond #30 → Books of Magic #6 → The Terrifics #14 → Heroes in Crisis #7 → The Flash #67 → Wonder Woman #67 → The Silencer #15 → Shazam! #4 → Martian Manhunter #4 → Freedom Fighters #4 → Batgirl #33 → Detective Comics #1000 → Dial H for Hero #1 → Justice League Odyssey #7 → Action Comics #1009
+> In order: Batman Beyond #30 → The Terrifics #14 → Heroes in Crisis #7 → The Flash #67 → Wonder Woman #67 → The Silencer #15 → Shazam! #4 → Martian Manhunter #4 → Freedom Fighters #4 → Batgirl #33 → Detective Comics #1000 → Dial H for Hero #1 → Justice League Odyssey #7 → Action Comics #1009
 
 ### April 2019
 Week of April 3, 2019
-> In order: The Dreaming #8 → Adventures of the Super Sons #9 → Deathstroke #42 → Female Furies #3 → The Green Lantern #6 → Young Justice #4 → Justice League (2018) #21 → Harley Quinn #60
+> In order: Adventures of the Super Sons #9 → Deathstroke #42 → Female Furies #3 → The Green Lantern #6 → Young Justice #4 → Justice League (2018) #21 → Harley Quinn #60
 Week of April 10, 2019
-> In order: House of Whispers #8 → Hawkman #11 → Batman #68 → The Flash #68 → Wonder Woman #68 → Titans #36 → The Batman Who Laughs #4 → Detective Comics #1001 → Wonder Twins #3 → Red Hood: Outlaw #33 → Catwoman #10 → Justice League Odyssey #8 → Superman (2018) #10 → Supergirl #29
+> In order: Hawkman #11 → Batman #68 → The Flash #68 → Wonder Woman #68 → Titans #36 → The Batman Who Laughs #4 → Detective Comics #1001 → Wonder Twins #3 → Red Hood: Outlaw #33 → Catwoman #10 → Justice League Odyssey #8 → Superman (2018) #10 → Supergirl #29
 Week of April 17, 2019
-> In order: Lucifer #7 → Batman #69 → Aquaman #47 → Teen Titans (2016) #29 → Electric Warriors #6 → Naomi #4 → Justice League (2018) #22 → Nightwing #59
+> In order: Batman #69 → Aquaman #47 → Teen Titans (2016) #29 → Electric Warriors #6 → Naomi #4 → Justice League (2018) #22 → Nightwing #59
 Week of April 24, 2019
-> In order: Batman Beyond #31 → Books of Magic #7 → Heroes in Crisis #8 → The Flash #69 → Wonder Woman #69 → The Silencer #16 → Freedom Fighters #5 → Batgirl #34 → Detective Comics #1002 → Dial H for Hero #2 → The Terrifics #15 → Justice League Dark #10 → Action Comics #1010
+> In order: Batman Beyond #31 → Heroes in Crisis #8 → The Flash #69 → Wonder Woman #69 → The Silencer #16 → Freedom Fighters #5 → Batgirl #34 → Detective Comics #1002 → Dial H for Hero #2 → The Terrifics #15 → Justice League Dark #10 → Action Comics #1010
 
 ### May 2019
 > Starting: Year of the Villain.
 > Ending: Heroes in Crisis.
 Week of May 1, 2019
-> In order: The Dreaming #9 → Adventures of the Super Sons #10 → Deathstroke #43 → Female Furies #4 → The Green Lantern #7 → Batman #70 → Young Justice #5 → DC's Year of the Villain Special #1 → Justice League (2018) #23 → Harley Quinn #61 → DC's Year of the Villain #1
+> In order: Adventures of the Super Sons #10 → Deathstroke #43 → Female Furies #4 → The Green Lantern #7 → Batman #70 → Young Justice #5 → DC's Year of the Villain Special #1 → Justice League (2018) #23 → Harley Quinn #61 → DC's Year of the Villain #1
 Week of May 8, 2019
-> In order: House of Whispers #9 → Hawkman #12 → The Flash #70 → Wonder Woman #70 → Shazam! #5 → The Batman Who Laughs #5 → Detective Comics #1003 → Wonder Twins #4 → Red Hood: Outlaw #34 → Catwoman #11 → Batman and the Outsiders #1 → Justice League Odyssey #9 → Supergirl #30
+> In order: Hawkman #12 → The Flash #70 → Wonder Woman #70 → Shazam! #5 → The Batman Who Laughs #5 → Detective Comics #1003 → Wonder Twins #4 → Red Hood: Outlaw #34 → Catwoman #11 → Batman and the Outsiders #1 → Justice League Odyssey #9 → Supergirl #30
 Week of May 15, 2019
-> In order: Lucifer #8 → Teen Titans (2016) #30 → Batman #71 → Naomi #5 → Justice League (2018) #24 → Nightwing #60 → Superman (2018) #11 → Aquaman #48
+> In order: Teen Titans (2016) #30 → Batman #71 → Naomi #5 → Justice League (2018) #24 → Nightwing #60 → Superman (2018) #11 → Aquaman #48
 Week of May 22, 2019
-> In order: Batman Beyond #32 → Books of Magic #8 → The Flash #71 → Wonder Woman #71 → The Silencer #17 → Martian Manhunter #5 → Freedom Fighters #6 → Batgirl #35 → Detective Comics #1004 → Dial H for Hero #3 → The Terrifics #16 → Justice League Dark #11 → Action Comics #1011
+> In order: Batman Beyond #32 → The Flash #71 → Wonder Woman #71 → The Silencer #17 → Martian Manhunter #5 → Freedom Fighters #6 → Batgirl #35 → Detective Comics #1004 → Dial H for Hero #3 → The Terrifics #16 → Justice League Dark #11 → Action Comics #1011
 Week of May 29, 2019
 > In order: Heroes in Crisis #9 → Doomsday Clock #10 → Catwoman Annual #1 → Superman: Leviathan Rising Special #1
 
 ### June 2019
 > Starting: Event Leviathan.
 Week of June 5, 2019
-> In order: The Dreaming #10 → Adventures of the Super Sons #11 → Shazam! #6 → Female Furies #5 → The Green Lantern #8 → Batman #72 → Young Justice #6 → Justice League (2018) #25 → Harley Quinn #62 → Deathstroke #44
+> In order: Adventures of the Super Sons #11 → Shazam! #6 → Female Furies #5 → The Green Lantern #8 → Batman #72 → Young Justice #6 → Justice League (2018) #25 → Harley Quinn #62 → Deathstroke #44
 Week of June 12, 2019
-> In order: House of Whispers #10 → The Flash #72 → Wonder Woman #72 → The Batman Who Laughs #6 → Detective Comics #1005 → Wonder Twins #5 → Red Hood: Outlaw #35 → Catwoman #12 → Batman and the Outsiders #2 → Justice League Odyssey #10 → Superman (2018) #12 → Supergirl #31 → Event Leviathan #1 → Hawkman #13
+> In order: The Flash #72 → Wonder Woman #72 → The Batman Who Laughs #6 → Detective Comics #1005 → Wonder Twins #5 → Red Hood: Outlaw #35 → Catwoman #12 → Batman and the Outsiders #2 → Justice League Odyssey #10 → Superman (2018) #12 → Supergirl #31 → Event Leviathan #1 → Hawkman #13
 Week of June 19, 2019
-> In order: Lucifer #9 → Batman #73 → Justice League (2018) #26 → Nightwing #61 → Aquaman #49 → Teen Titans (2016) #31
+> In order: Batman #73 → Justice League (2018) #26 → Nightwing #61 → Aquaman #49 → Teen Titans (2016) #31
 Week of June 26, 2019
-> In order: Batman Beyond #33 → Books of Magic #9 → The Flash #73 → Wonder Woman #73 → The Silencer #18 → Martian Manhunter #6 → Dial H for Hero #4 → The Terrifics #17 → Detective Comics #1006 → Justice League Dark #12 → Action Comics #1012
+> In order: Batman Beyond #33 → The Flash #73 → Wonder Woman #73 → The Silencer #18 → Martian Manhunter #6 → Dial H for Hero #4 → The Terrifics #17 → Detective Comics #1006 → Justice League Dark #12 → Action Comics #1012
 
 ### July 2019
 > Starting: City of Bane (Batman #75–85).
 Week of July 3, 2019
-> In order: Doom Patrol: Weight of the Worlds #1 → The Dreaming #11 → Adventures of the Super Sons #12 → Female Furies #6 → The Green Lantern #9 → Batgirl #36 → Justice League (2018) #27 → Harley Quinn #63 → Lois Lane #1 → Deathstroke #45
+> In order: Doom Patrol: Weight of the Worlds #1 → Adventures of the Super Sons #12 → Female Furies #6 → The Green Lantern #9 → Batgirl #36 → Justice League (2018) #27 → Harley Quinn #63 → Lois Lane #1 → Deathstroke #45
 Week of July 10, 2019
-> In order: House of Whispers #11 → The Flash #74 → Batman #74 → Batman: Universe #1 → Wonder Twins #6 → Naomi #6 → Red Hood: Outlaw #36 → Catwoman #13 → Batman and the Outsiders #3 → Detective Comics #1007 → Justice League Odyssey #11 → Superman (2018) #13 → Supergirl #32 → Event Leviathan #2 → Young Justice #7 → Hawkman #14 → Wonder Woman #74
+> In order: The Flash #74 → Batman #74 → Batman: Universe #1 → Wonder Twins #6 → Naomi #6 → Red Hood: Outlaw #36 → Catwoman #13 → Batman and the Outsiders #3 → Detective Comics #1007 → Justice League Odyssey #11 → Superman (2018) #13 → Supergirl #32 → Event Leviathan #2 → Young Justice #7 → Hawkman #14 → Wonder Woman #74
 Week of July 17, 2019
-> In order: Collapser #1 → Lucifer #10 → Nightwing #62 → Superman's Pal Jimmy Olsen #1 → Batman #75 → Justice League (2018) #28 → Aquaman #50 → Teen Titans (2016) #32
+> In order: Collapser #1 → Nightwing #62 → Superman's Pal Jimmy Olsen #1 → Batman #75 → Justice League (2018) #28 → Aquaman #50 → Teen Titans (2016) #32
 Week of July 24, 2019
-> In order: Batman Beyond #34 → Books of Magic #10 → The Flash #75 → Martian Manhunter #7 → Freedom Fighters #7 → Dial H for Hero #5 → The Terrifics #18 → Detective Comics #1008 → Justice League Dark #13 → Action Comics #1013 → Batgirl #37 → Wonder Woman #75
+> In order: Batman Beyond #34 → The Flash #75 → Martian Manhunter #7 → Freedom Fighters #7 → Dial H for Hero #5 → The Terrifics #18 → Detective Comics #1008 → Justice League Dark #13 → Action Comics #1013 → Batgirl #37 → Wonder Woman #75
 Week of July 31, 2019
 > In order: The Green Lantern Annual #1 → The Batman Who Laughs #7 → Batman Secret Files #2 → Red Hood: Outlaw Annual #3 → Justice League Dark Annual #1
 
 ### August 2019
 Week of August 7, 2019
-> In order: Doom Patrol: Weight of the Worlds #2 → The Dreaming #12 → The Green Lantern #10 → Lois Lane #2 → Batman #76 → Justice League (2018) #29 → Sinestro: Year of the Villain #1 → Deathstroke #46 → Harley Quinn #64
+> In order: Doom Patrol: Weight of the Worlds #2 → The Green Lantern #10 → Lois Lane #2 → Batman #76 → Justice League (2018) #29 → Sinestro: Year of the Villain #1 → Deathstroke #46 → Harley Quinn #64
 Week of August 14, 2019
-> In order: Collapser #2 → House of Whispers #12 → Batman: Universe #2 → Batman and the Outsiders #4 → Detective Comics #1009 → Justice League Odyssey #12 → Superman (2018) #14 → Supergirl #33 → Event Leviathan #3 → Hawkman #15 → The Flash #76 → Wonder Woman #76 → Catwoman #14
+> In order: Collapser #2 → Batman: Universe #2 → Batman and the Outsiders #4 → Detective Comics #1009 → Justice League Odyssey #12 → Superman (2018) #14 → Supergirl #33 → Event Leviathan #3 → Hawkman #15 → The Flash #76 → Wonder Woman #76 → Catwoman #14
 Week of August 21, 2019
-> In order: Lucifer #11 → Superman's Pal Jimmy Olsen #2 → Batman #77 → Black Mask: Year of the Villain #1 → Aquaman #51 → Teen Titans (2016) #33 → Nightwing #63
+> In order: Superman's Pal Jimmy Olsen #2 → Batman #77 → Black Mask: Year of the Villain #1 → Aquaman #51 → Teen Titans (2016) #33 → Nightwing #63
 Week of August 28, 2019
-> In order: Batman Beyond #35 → Books of Magic #11 → Martian Manhunter #8 → Freedom Fighters #8 → Dial H for Hero #6 → Detective Comics #1010 → Justice League Dark #14 → Action Comics #1014 → Batgirl #38 → Justice League (2018) #30 → Batman/Superman #1 → The Flash #77 → Wonder Woman #77 → Red Hood: Outlaw #37 → The Terrifics #19
+> In order: Batman Beyond #35 → Martian Manhunter #8 → Freedom Fighters #8 → Dial H for Hero #6 → Detective Comics #1010 → Justice League Dark #14 → Action Comics #1014 → Batgirl #38 → Justice League (2018) #30 → Batman/Superman #1 → The Flash #77 → Wonder Woman #77 → Red Hood: Outlaw #37 → The Terrifics #19
 
 ### September 2019
 Week of September 4, 2019
-> In order: Doom Patrol: Weight of the Worlds #3 → The Dreaming #13 → The Green Lantern #11 → Doomsday Clock #11 → Lois Lane #3 → Harley Quinn & Poison Ivy #1 → Justice League (2018) #31 → Deathstroke #47 → Harley Quinn #65 → Legion of Super-Heroes: Millennium #1
+> In order: Doom Patrol: Weight of the Worlds #3 → The Green Lantern #11 → Doomsday Clock #11 → Lois Lane #3 → Harley Quinn & Poison Ivy #1 → Justice League (2018) #31 → Deathstroke #47 → Harley Quinn #65 → Legion of Super-Heroes: Millennium #1
 Week of September 11, 2019
-> In order: Collapser #3 → House of Whispers #13 → Batman: Universe #3 → Wonder Twins #7 → Batman and the Outsiders #5 → Detective Comics #1011 → Justice League Odyssey #13 → Event Leviathan #4 → Young Justice #8 → Batman #78 → Gotham City Monsters #1 → Hawkman #16 → The Riddler: Year of the Villain #1 → The Flash #78 → Wonder Woman #78 → Catwoman #15
+> In order: Collapser #3 → Batman: Universe #3 → Wonder Twins #7 → Batman and the Outsiders #5 → Detective Comics #1011 → Justice League Odyssey #13 → Event Leviathan #4 → Young Justice #8 → Batman #78 → Gotham City Monsters #1 → Hawkman #16 → The Riddler: Year of the Villain #1 → The Flash #78 → Wonder Woman #78 → Catwoman #15
 Week of September 18, 2019
-> In order: Lucifer #12 → Superman (2018) #15 → Superman's Pal Jimmy Olsen #3 → Batman #79 → Justice League (2018) #32 → Supergirl #34 → Lex Luthor: Year of the Villain #1 → Aquaman #52 → Teen Titans (2016) #34 → Nightwing #64 → Flash Forward #1
+> In order: Superman (2018) #15 → Superman's Pal Jimmy Olsen #3 → Batman #79 → Justice League (2018) #32 → Supergirl #34 → Lex Luthor: Year of the Villain #1 → Aquaman #52 → Teen Titans (2016) #34 → Nightwing #64 → Flash Forward #1
 Week of September 25, 2019
-> In order: Batman Beyond #36 → Books of Magic #12 → Shazam! #7 → Freedom Fighters #9 → Dial H for Hero #7 → Justice League Dark #15 → Action Comics #1015 → Detective Comics #1012 → Batgirl #39 → Batman/Superman #2 → The Flash #79 → Wonder Woman #79 → Red Hood: Outlaw #38 → The Terrifics #20
+> In order: Batman Beyond #36 → Shazam! #7 → Freedom Fighters #9 → Dial H for Hero #7 → Justice League Dark #15 → Action Comics #1015 → Detective Comics #1012 → Batgirl #39 → Batman/Superman #2 → The Flash #79 → Wonder Woman #79 → Red Hood: Outlaw #38 → The Terrifics #20
 
 ### October 2019
 Week of October 2, 2019
-> In order: Doom Patrol: Weight of the Worlds #4 → The Dreaming #14 → The Green Lantern #12 → Young Justice #9 → Lois Lane #4 → Batman #80 → Justice League (2018) #33 → Deathstroke #48 → Harley Quinn #66 → Legion of Super-Heroes: Millennium #2
+> In order: Doom Patrol: Weight of the Worlds #4 → The Green Lantern #12 → Young Justice #9 → Lois Lane #4 → Batman #80 → Justice League (2018) #33 → Deathstroke #48 → Harley Quinn #66 → Legion of Super-Heroes: Millennium #2
 Week of October 9, 2019
-> In order: Collapser #4 → House of Whispers #14 → Batman: Universe #4 → Wonder Twins #8 → Batman and the Outsiders #6 → Catwoman #16 → Justice League Odyssey #14 → Event Leviathan #5 → Superman (2018) #16 → Detective Comics #1013 → Gotham City Monsters #2 → Harley Quinn & Poison Ivy #2 → The Batman's Grave #1 → Supergirl #35 → Hawkman #17 → The Joker: Year of the Villain #1 → The Flash #80 → Wonder Woman #80
+> In order: Collapser #4 → Batman: Universe #4 → Wonder Twins #8 → Batman and the Outsiders #6 → Catwoman #16 → Justice League Odyssey #14 → Event Leviathan #5 → Superman (2018) #16 → Detective Comics #1013 → Gotham City Monsters #2 → Harley Quinn & Poison Ivy #2 → The Batman's Grave #1 → Supergirl #35 → Hawkman #17 → The Joker: Year of the Villain #1 → The Flash #80 → Wonder Woman #80
 Week of October 16, 2019
-> In order: Lucifer #13 → Superman's Pal Jimmy Olsen #4 → Batman #81 → Justice League (2018) #34 → Aquaman #53 → Teen Titans (2016) #35 → Nightwing #65 → Flash Forward #2 → Metal Men #1
+> In order: Superman's Pal Jimmy Olsen #4 → Batman #81 → Justice League (2018) #34 → Aquaman #53 → Teen Titans (2016) #35 → Nightwing #65 → Flash Forward #2 → Metal Men #1
 Week of October 23, 2019
-> In order: Batman Beyond #37 → Books of Magic #13 → Aquaman Annual #2 → Martian Manhunter #9 → Freedom Fighters #10 → Dial H for Hero #8 → Justice League Dark #16 → Action Comics #1016 → Detective Comics #1014 → Batgirl #40 → Batman/Superman #3 → Black Adam: Year of the Villain #1 → The Flash #81 → Wonder Woman #81 → Red Hood: Outlaw #39 → The Terrifics #21
+> In order: Batman Beyond #37 → Aquaman Annual #2 → Martian Manhunter #9 → Freedom Fighters #10 → Dial H for Hero #8 → Justice League Dark #16 → Action Comics #1016 → Detective Comics #1014 → Batgirl #40 → Batman/Superman #3 → Black Adam: Year of the Villain #1 → The Flash #81 → Wonder Woman #81 → Red Hood: Outlaw #39 → The Terrifics #21
 Week of October 30, 2019
-> In order: The Sandman Universe Presents: Hellblazer #1 → Batman Annual #4 → Nightwing Annual #2 → Aquaman Giant #1
+> In order: Batman Annual #4 → Nightwing Annual #2 → Aquaman Giant #1
 
 ### November 2019
 > Ending: Event Leviathan.
 Week of November 6, 2019
-> In order: Doom Patrol: Weight of the Worlds #5 → The Dreaming #15 → Batman: Universe #5 → Wonder Twins #9 → Young Justice #10 → Lois Lane #5 → Batman #82 → Justice League (2018) #35 → The Infected: King Shazam #1 → Deathstroke #49 → Harley Quinn #67 → Green Lantern: Blackstars #1 → Legion of Super-Heroes #1
+> In order: Doom Patrol: Weight of the Worlds #5 → Batman: Universe #5 → Wonder Twins #9 → Young Justice #10 → Lois Lane #5 → Batman #82 → Justice League (2018) #35 → The Infected: King Shazam #1 → Deathstroke #49 → Harley Quinn #67 → Green Lantern: Blackstars #1 → Legion of Super-Heroes #1
 Week of November 13, 2019
-> In order: Collapser #5 → Far Sector #1 → House of Whispers #15 → Batman and the Outsiders #7 → Catwoman #17 → Justice League Odyssey #15 → Event Leviathan #6 → Superman (2018) #17 → Detective Comics #1015 → Gotham City Monsters #3 → Harley Quinn & Poison Ivy #3 → The Batman's Grave #2 → Hawkman #18 → The Flash #82 → Wonder Woman #82
+> In order: Collapser #5 → Far Sector #1 → Batman and the Outsiders #7 → Catwoman #17 → Justice League Odyssey #15 → Event Leviathan #6 → Superman (2018) #17 → Detective Comics #1015 → Gotham City Monsters #3 → Harley Quinn & Poison Ivy #3 → The Batman's Grave #2 → Hawkman #18 → The Flash #82 → Wonder Woman #82
 Week of November 20, 2019
-> In order: Lucifer #14 → Dial H for Hero #9 → Superman's Pal Jimmy Olsen #5 → Batman #83 → Justice League (2018) #36 → Batman/Superman #4 → Supergirl #36 → The Infected: Scarab #1 → Aquaman #54 → Teen Titans (2016) #36 → Nightwing #66 → Flash Forward #3 → Metal Men #2
+> In order: Dial H for Hero #9 → Superman's Pal Jimmy Olsen #5 → Batman #83 → Justice League (2018) #36 → Batman/Superman #4 → Supergirl #36 → The Infected: Scarab #1 → Aquaman #54 → Teen Titans (2016) #36 → Nightwing #66 → Flash Forward #3 → Metal Men #2
 Week of November 27, 2019
-> In order: Batman Beyond #38 → Books of Magic #14 → John Constantine: Hellblazer #1 → Shazam! #8 → Martian Manhunter #10 → Freedom Fighters #11 → Justice League Dark #17 → Action Comics #1017 → Detective Comics #1016 → Batgirl #41 → Supergirl Annual #2 → The Flash #83 → Red Hood: Outlaw #40 → The Terrifics #22
+> In order: Batman Beyond #38 → Shazam! #8 → Martian Manhunter #10 → Freedom Fighters #11 → Justice League Dark #17 → Action Comics #1017 → Detective Comics #1016 → Batgirl #41 → Supergirl Annual #2 → The Flash #83 → Red Hood: Outlaw #40 → The Terrifics #22
 
 ### December 2019
 > Ending: Doomsday Clock; City of Bane (Batman #75–85).
 Week of December 4, 2019
-> In order: Collapser #6 → The Dreaming #16 → Batman: Universe #6 → Young Justice #11 → Lois Lane #6 → Batman #84 → Justice League (2018) #37 → The Infected: Deathbringer #1 → Deathstroke #50 → Harley Quinn #68 → Green Lantern: Blackstars #2
+> In order: Collapser #6 → Batman: Universe #6 → Young Justice #11 → Lois Lane #6 → Batman #84 → Justice League (2018) #37 → The Infected: Deathbringer #1 → Deathstroke #50 → Harley Quinn #68 → Green Lantern: Blackstars #2
 Week of December 11, 2019
-> In order: Doom Patrol: Weight of the Worlds #6 → Far Sector #2 → House of Whispers #16 → Wonder Twins #10 → Justice League Odyssey #16 → Superman (2018) #18 → Detective Comics #1017 → Batman and the Outsiders #8 → Gotham City Monsters #4 → Harley Quinn & Poison Ivy #4 → The Batman's Grave #3 → Supergirl #37 → Hawkman #19 → Ocean Master: Year of the Villain #1 → The Flash #84 → Harley Quinn: Villain of the Year #1
+> In order: Doom Patrol: Weight of the Worlds #6 → Far Sector #2 → Wonder Twins #10 → Justice League Odyssey #16 → Superman (2018) #18 → Detective Comics #1017 → Batman and the Outsiders #8 → Gotham City Monsters #4 → Harley Quinn & Poison Ivy #4 → The Batman's Grave #3 → Supergirl #37 → Hawkman #19 → Ocean Master: Year of the Villain #1 → The Flash #84 → Harley Quinn: Villain of the Year #1
 Week of December 18, 2019
-> In order: Lucifer #15 → John Constantine: Hellblazer #2 → Shazam! #9 → Doomsday Clock #12 → Catwoman #18 → Superman's Pal Jimmy Olsen #6 → Batman #85 → Justice League (2018) #38 → Batman/Superman #5 → The Infected: The Commissioner #1 → Aquaman #55 → Teen Titans (2016) #37 → Nightwing #67 → Year of the Villain: Hell Arisen #1 → Wonder Woman #83 → Flash Forward #4 → Suicide Squad (2019) #1 → Legion of Super-Heroes #2 → Metal Men #3
+> In order: Shazam! #9 → Doomsday Clock #12 → Catwoman #18 → Superman's Pal Jimmy Olsen #6 → Batman #85 → Justice League (2018) #38 → Batman/Superman #5 → The Infected: The Commissioner #1 → Aquaman #55 → Teen Titans (2016) #37 → Nightwing #67 → Year of the Villain: Hell Arisen #1 → Wonder Woman #83 → Flash Forward #4 → Suicide Squad (2019) #1 → Legion of Super-Heroes #2 → Metal Men #3
 
 ## 2020
 
 ### January 2020
 Week of January 1, 2020
-> In order: Batman Beyond #39 → The Dreaming #17 → Books of Magic #15 → Martian Manhunter #11 → Dial H for Hero #10 → Justice League Dark #18 → Action Comics #1018 → Lois Lane #7 → Detective Comics #1018 → Batgirl #42 → The Flash #85 → Red Hood: Outlaw #41 → Harley Quinn #69 → The Terrifics #23
+> In order: Batman Beyond #39 → Martian Manhunter #11 → Dial H for Hero #10 → Justice League Dark #18 → Action Comics #1018 → Lois Lane #7 → Detective Comics #1018 → Batgirl #42 → The Flash #85 → Red Hood: Outlaw #41 → Harley Quinn #69 → The Terrifics #23
 Week of January 8, 2020
-> In order: House of Whispers #17 → Catwoman #19 → Young Justice #12 → Batman and the Outsiders #9 → Gotham City Monsters #5 → Harley Quinn & Poison Ivy #5 → Supergirl #38 → Hawkman #20 → Aquaman Giant #2 → Batman #86
+> In order: Catwoman #19 → Young Justice #12 → Batman and the Outsiders #9 → Gotham City Monsters #5 → Harley Quinn & Poison Ivy #5 → Supergirl #38 → Hawkman #20 → Aquaman Giant #2 → Batman #86
 Week of January 15, 2020
-> In order: Lucifer #16 → Freedom Fighters #12 → Justice League Odyssey #17 → Superman's Pal Jimmy Olsen #7 → The Batman's Grave #4 → Aquaman #56 → Teen Titans (2016) #38 → The Flash #86 → Nightwing #68 → Flash Forward #5 → Legion of Super-Heroes #3
+> In order: Freedom Fighters #12 → Justice League Odyssey #17 → Superman's Pal Jimmy Olsen #7 → The Batman's Grave #4 → Aquaman #56 → Teen Titans (2016) #38 → The Flash #86 → Nightwing #68 → Flash Forward #5 → Legion of Super-Heroes #3
 Week of January 22, 2020
-> In order: Batman Beyond #40 → Far Sector #3 → Books of Magic #16 → John Constantine: Hellblazer #3 → Shazam! #10 → Wonder Twins #11 → Superman (2018) #19 → Detective Comics #1019 → Batgirl #43 → Batman/Superman #6 → Red Hood: Outlaw #42 → Year of the Villain: Hell Arisen #2 → Wonder Woman #750 → Batman #87 → Metal Men #4
+> In order: Batman Beyond #40 → Far Sector #3 → Shazam! #10 → Wonder Twins #11 → Superman (2018) #19 → Detective Comics #1019 → Batgirl #43 → Batman/Superman #6 → Red Hood: Outlaw #42 → Year of the Villain: Hell Arisen #2 → Wonder Woman #750 → Batman #87 → Metal Men #4
 Week of January 29, 2020
 > In order: Dial H for Hero #11 → Justice League Dark #19 → Action Comics #1019 → Justice League (2018) #39 → The Flash #87 → The Terrifics #24 → Green Lantern: Blackstars #3 → Suicide Squad (2019) #2 → Detective Comics Annual #3
 
 ### February 2020
 Week of February 5, 2020
-> In order: The Dreaming #18 → Martian Manhunter #12 → Justice League Odyssey #18 → Young Justice #13 → Lois Lane #8 → Justice League (2018) #40 → Batman #88 → Harley Quinn #70
+> In order: Martian Manhunter #12 → Justice League Odyssey #18 → Young Justice #13 → Lois Lane #8 → Justice League (2018) #40 → Batman #88 → Harley Quinn #70
 Week of February 12, 2020
-> In order: House of Whispers #18 → Catwoman #20 → Superman: Heroes #1 → Batman and the Outsiders #10 → Gotham City Monsters #6 → Harley Quinn & Poison Ivy #6 → The Batman's Grave #5 → Supergirl #39 → The Terrifics #25 → Hawkman #21 → Wonder Woman #751 → The Green Lantern Season Two #1 → The Flash #88 → Superman (2018) #20 → Batman: Pennyworth R.I.P. #1
+> In order: Catwoman #20 → Superman: Heroes #1 → Batman and the Outsiders #10 → Gotham City Monsters #6 → Harley Quinn & Poison Ivy #6 → The Batman's Grave #5 → Supergirl #39 → The Terrifics #25 → Hawkman #21 → Wonder Woman #751 → The Green Lantern Season Two #1 → The Flash #88 → Superman (2018) #20 → Batman: Pennyworth R.I.P. #1
 Week of February 19, 2020
-> In order: Lucifer #17 → Wonder Twins #12 → Superman's Pal Jimmy Olsen #8 → Aquaman #57 → Nightwing #69 → Justice League (2018) #41 → Flash Forward #6 → Batman #89 → Teen Titans (2016) #39 → Legion of Super-Heroes #4 → Metal Men #5
+> In order: Wonder Twins #12 → Superman's Pal Jimmy Olsen #8 → Aquaman #57 → Nightwing #69 → Justice League (2018) #41 → Flash Forward #6 → Batman #89 → Teen Titans (2016) #39 → Legion of Super-Heroes #4 → Metal Men #5
 Week of February 26, 2020
-> In order: Batman Beyond #41 → Far Sector #4 → Books of Magic #17 → John Constantine: Hellblazer #4 → Shazam! #11 → Dial H for Hero #12 → Action Comics #1020 → Batgirl #44 → Year of the Villain: Hell Arisen #3 → Wonder Woman #752 → Suicide Squad (2019) #3 → Detective Comics #1020 → Red Hood: Outlaw #43 → Batman/Superman #7 → Justice League Dark #20
+> In order: Batman Beyond #41 → Far Sector #4 → Shazam! #11 → Dial H for Hero #12 → Action Comics #1020 → Batgirl #44 → Year of the Villain: Hell Arisen #3 → Wonder Woman #752 → Suicide Squad (2019) #3 → Detective Comics #1020 → Red Hood: Outlaw #43 → Batman/Superman #7 → Justice League Dark #20
 
 ### March 2020
 > Comic shops close for COVID at the end of the month. DC's new comics stop until May.
 > Ending: Year of the Villain.
 Week of March 4, 2020
-> In order: The Dreaming #19 → Superman: Villains #1 → Lois Lane #9 → Justice League (2018) #42 → The Flash #750 → Batman #90 → Harley Quinn #71 → Justice League Odyssey #19
+> In order: Superman: Villains #1 → Lois Lane #9 → Justice League (2018) #42 → The Flash #750 → Batman #90 → Harley Quinn #71 → Justice League Odyssey #19
 Week of March 11, 2020
-> In order: House of Whispers #19 → Catwoman #21 → Young Justice #14 → Batman and the Outsiders #11 → The Batman's Grave #6 → The Terrifics #26 → Hawkman #22 → Wonder Woman #753 → Aquaman Giant #3 → The Green Lantern Season Two #2 → The Flash #751 → Superman (2018) #21
+> In order: Catwoman #21 → Young Justice #14 → Batman and the Outsiders #11 → The Batman's Grave #6 → The Terrifics #26 → Hawkman #22 → Wonder Woman #753 → Aquaman Giant #3 → The Green Lantern Season Two #2 → The Flash #751 → Superman (2018) #21
 Week of March 18, 2020
-> In order: Lucifer #18 → Superman's Pal Jimmy Olsen #9 → Year of the Villain: Hell Arisen #4 → Aquaman #58 → Justice League (2018) #43 → Robin 80th Anniversary 100-Page Super Spectacular #1 → Batman #91 → Teen Titans (2016) #40 → Nightwing #70
+> In order: Superman's Pal Jimmy Olsen #9 → Year of the Villain: Hell Arisen #4 → Aquaman #58 → Justice League (2018) #43 → Robin 80th Anniversary 100-Page Super Spectacular #1 → Batman #91 → Teen Titans (2016) #40 → Nightwing #70
 Week of March 25, 2020
-> In order: Batman Beyond #42 → Far Sector #5 → Books of Magic #18 → John Constantine: Hellblazer #5 → Action Comics #1021 → Supergirl #40 → Wonder Woman #754 → The Flash #752 → Suicide Squad (2019) #4 → Legion of Super-Heroes #5 → Detective Comics #1021 → Red Hood: Outlaw #44 → Batgirl #45 → Batman/Superman #8 → Justice League Dark #21
-
-### April 2020
-Week of April 28, 2020
-> In order: The Dreaming #20
+> In order: Batman Beyond #42 → Far Sector #5 → Action Comics #1021 → Supergirl #40 → Wonder Woman #754 → The Flash #752 → Suicide Squad (2019) #4 → Legion of Super-Heroes #5 → Detective Comics #1021 → Red Hood: Outlaw #44 → Batgirl #45 → Batman/Superman #8 → Justice League Dark #21
 
 ### May 2020
 > New comics come back, now on Tuesdays through new distributors. A few issues from these months came out only digitally.
@@ -565,20 +562,19 @@ Week of May 12, 2020
 Week of May 20, 2020
 > In order: Superman's Pal Jimmy Olsen #10 → Red Hood: Outlaw #45
 Week of May 27, 2020
-> In order: Batman Beyond #43 → House of Whispers #20 → Books of Magic #19 → Batman and the Outsiders #12 → Supergirl #41 → The Terrifics #27 → Hawkman #23 → Wonder Woman #755 → Aquaman #59 → Justice League (2018) #45 → The Flash #753 → The Flash #754 → Suicide Squad (2019) #5 → Teen Titans (2016) #41
+> In order: Batman Beyond #43 → Batman and the Outsiders #12 → Supergirl #41 → The Terrifics #27 → Hawkman #23 → Wonder Woman #755 → Aquaman #59 → Justice League (2018) #45 → The Flash #753 → The Flash #754 → Suicide Squad (2019) #5 → Teen Titans (2016) #41
 > Supergirl #41: Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.
 
 ### June 2020
 > Starting: Dark Nights: Death Metal.
 Week of June 3, 2020
-> In order: Far Sector #6 → House of Whispers #21 → John Constantine: Hellblazer #6 → Shazam! #12 → Action Comics #1022 → Wonder Woman #756 → Catwoman 80th Anniversary 100-Page Super Spectacular #1 → Detective Comics #1022 → Catwoman #22 → Batman/Superman #9 → Justice League Dark #22
-> House of Whispers #21: Released only digitally; first printed in House of Whispers Vol. 3.
+> In order: Far Sector #6 → Shazam! #12 → Action Comics #1022 → Wonder Woman #756 → Catwoman 80th Anniversary 100-Page Super Spectacular #1 → Detective Comics #1022 → Catwoman #22 → Batman/Superman #9 → Justice League Dark #22
 Week of June 10, 2020
 > In order: Lois Lane #11 → The Batman's Grave #7 → Justice League (2018) #46 → The Flash #755 → The Joker 80th Anniversary 100-Page Super Spectacular #1 → Batman #92 → Batman Secret Files #3 → Legion of Super-Heroes #6 → Harley Quinn #73 → Nightwing #71 → Justice League Odyssey #21
 Week of June 17, 2020
 > In order: Young Justice #15 → Hawkman #24 → Wonder Woman #757 → Aquaman Giant #4 → The Green Lantern Season Two #4 → The Flash Annual #3 → Batman and the Outsiders #13 → Superman (2018) #22 → Nightwing Annual #3 → Metal Men #7 → Dark Nights: Death Metal #1
 Week of June 24, 2020
-> In order: Batman Beyond #44 → Books of Magic #20 → John Constantine: Hellblazer #7 → Superman's Pal Jimmy Olsen #11 → Aquaman #60 → Justice League (2018) #47 → Suicide Squad (2019) #6 → Green Lantern 80th Anniversary 100-Page Super Spectacular #1 → Batman #93 → Teen Titans (2016) #42 → Red Hood: Outlaw #46 → Batgirl #46 → The Flash #756 → Justice League Dark #23
+> In order: Batman Beyond #44 → Superman's Pal Jimmy Olsen #11 → Aquaman #60 → Justice League (2018) #47 → Suicide Squad (2019) #6 → Green Lantern 80th Anniversary 100-Page Super Spectacular #1 → Batman #93 → Teen Titans (2016) #42 → Red Hood: Outlaw #46 → Batgirl #46 → The Flash #756 → Justice League Dark #23
 Week of June 30, 2020
 > In order: Supergirl #42
 > Supergirl #42: Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.
@@ -586,66 +582,64 @@ Week of June 30, 2020
 ### July 2020
 > Starting: The Joker War (Batman titles).
 Week of July 8, 2020
-> In order: Doom Patrol: Weight of the Worlds #7 → House of Whispers #22 → Young Justice #16 → Lois Lane #12 → The Batman's Grave #8 → The Terrifics #28 → Hawkman #25 → Wonder Woman #758 → Justice League (2018) #48 → The Green Lantern Season Two #5 → Batman and the Outsiders #14 → Batman #94 → Superman (2018) #23 → Detective Comics #1023 → Harley Quinn #74 → The Flash #757 → Justice League Odyssey #22
-> House of Whispers #22: Released only digitally; first printed in House of Whispers Vol. 3.
+> In order: Doom Patrol: Weight of the Worlds #7 → Young Justice #16 → Lois Lane #12 → The Batman's Grave #8 → The Terrifics #28 → Hawkman #25 → Wonder Woman #758 → Justice League (2018) #48 → The Green Lantern Season Two #5 → Batman and the Outsiders #14 → Batman #94 → Superman (2018) #23 → Detective Comics #1023 → Harley Quinn #74 → The Flash #757 → Justice League Odyssey #22
 > The Terrifics #28: Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.
 Week of July 15, 2020
 > In order: Superman's Pal Jimmy Olsen #12 → Aquaman #61 → Justice League (2018) #49 → Teen Titans (2016) #43 → Catwoman #23 → Nightwing #72 → Metal Men #8 → Dark Nights: Death Metal #2
 Week of July 22, 2020
-> In order: Batman Beyond #45 → Books of Magic #21 → Shazam! #13 → Action Comics #1023 → Detective Comics #1024 → Batgirl #47 → Batman #95 → The Flash #758 → Justice League Dark #24
+> In order: Batman Beyond #45 → Shazam! #13 → Action Comics #1023 → Detective Comics #1024 → Batgirl #47 → Batman #95 → The Flash #758 → Justice League Dark #24
 Week of July 29, 2020
-> In order: Lucifer #19 → John Constantine: Hellblazer #8 → Wonder Woman #759 → Suicide Squad (2019) #7 → Legion of Super-Heroes #7 → Red Hood: Outlaw #47 → Batman/Superman #10
-> Lucifer #19: Never sold as a single issue: first printed in Lucifer Vol. 3: The Wild Hunt.
+> In order: Wonder Woman #759 → Suicide Squad (2019) #7 → Legion of Super-Heroes #7 → Red Hood: Outlaw #47 → Batman/Superman #10
 
 ### August 2020
 Week of August 5, 2020
-> In order: Far Sector #7 → The Dreaming: Waking Hours #1 → Young Justice #17 → The Terrifics #29 → Justice League (2018) #50 → Batman #96 → Dark Nights: Death Metal: Legends of the Dark Knights #1
+> In order: Far Sector #7 → Young Justice #17 → The Terrifics #29 → Justice League (2018) #50 → Batman #96 → Dark Nights: Death Metal: Legends of the Dark Knights #1
 > The Terrifics #29: Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.
 Week of August 12, 2020
 > In order: The Batman's Grave #9 → Hawkman #26 → Wonder Woman #760 → The Green Lantern Season Two #6 → Batman and the Outsiders #15 → Superman (2018) #24 → Detective Comics #1025 → The Flash #759 → Justice League Odyssey #23 → Dark Nights: Death Metal #3
 Week of August 19, 2020
 > In order: Aquaman #62 → Justice League (2018) #51 → Teen Titans (2016) #44 → Catwoman #24 → Nightwing #73 → Harley Quinn #75 → Batman #97 → Metal Men #9 → Dark Nights: Death Metal: Guidebook #1
 Week of August 26, 2020
-> In order: Batman Beyond #46 → Books of Magic #22 → John Constantine: Hellblazer #9 → Wonder Woman #761 → Suicide Squad (2019) #8 → Teen Titans (2016) Annual #2 → Legion of Super-Heroes #8 → Action Comics #1024 → Detective Comics #1026 → Red Hood: Outlaw #48 → Batgirl #48 → The Flash #760 → Batman/Superman #11 → Justice League Dark #25
+> In order: Batman Beyond #46 → Wonder Woman #761 → Suicide Squad (2019) #8 → Teen Titans (2016) Annual #2 → Legion of Super-Heroes #8 → Action Comics #1024 → Detective Comics #1026 → Red Hood: Outlaw #48 → Batgirl #48 → The Flash #760 → Batman/Superman #11 → Justice League Dark #25
 
 ### September 2020
 Week of September 2, 2020
-> In order: The Dreaming: Waking Hours #2 → Shazam! #14 → Young Justice #18 → The Terrifics #30 → Justice League (2018) #52 → Batman #98
+> In order: Shazam! #14 → Young Justice #18 → The Terrifics #30 → Justice League (2018) #52 → Batman #98
 > The Terrifics #30: Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.
 Week of September 9, 2020
 > In order: Hawkman #27 → Wonder Woman #762 → The Green Lantern Season Two #7 → Batman and the Outsiders #16 → Superman (2018) #25 → Nightwing #74 → The Flash #761 → Justice League Odyssey #24 → Dark Nights: Death Metal: Trinity Crisis #1
 Week of September 16, 2020
 > In order: The Batman's Grave #10 → Teen Titans (2016) #45 → Detective Comics #1027 → Batman #99 → Catwoman #25 → Metal Men #10 → Justice League (2018) #53
 Week of September 23, 2020
-> In order: Batman Beyond #47 → Books of Magic #23 → Shazam! #15 → Aquaman #63 → Suicide Squad (2019) #9 → Action Comics #1025 → Batgirl #49 → The Flash #762 → Batman/Superman #12 → Justice League Dark #26 → Dark Nights: Death Metal: Speed Metal #1
+> In order: Batman Beyond #47 → Shazam! #15 → Aquaman #63 → Suicide Squad (2019) #9 → Action Comics #1025 → Batgirl #49 → The Flash #762 → Batman/Superman #12 → Justice League Dark #26 → Dark Nights: Death Metal: Speed Metal #1
 Week of September 29, 2020
-> In order: John Constantine: Hellblazer #10 → Wonder Woman #763 → Legion of Super-Heroes #9 → Batman: The Joker War Zone #1 → Red Hood: Outlaw #49 → Batman/Superman Annual #1 → Dark Nights: Death Metal: Multiverse's End #1
+> In order: Wonder Woman #763 → Legion of Super-Heroes #9 → Batman: The Joker War Zone #1 → Red Hood: Outlaw #49 → Batman/Superman Annual #1 → Dark Nights: Death Metal: Multiverse's End #1
 
 ### October 2020
 > Ending: The Joker War (Batman titles).
 Week of October 6, 2020
-> In order: Far Sector #8 → The Dreaming: Waking Hours #3 → Young Justice #19 → Batman #100 → Justice League (2018) #54
+> In order: Far Sector #8 → Young Justice #19 → Batman #100 → Justice League (2018) #54
 Week of October 14, 2020
 > In order: The Batman's Grave #11 → Hawkman #28 → Wonder Woman #764 → The Green Lantern Season Two #8 → Batman and the Outsiders #17 → Superman (2018) #26 → Detective Comics #1028 → Justice League Odyssey #25 → Dark Nights: Death Metal #4 → The Flash #763
 Week of October 21, 2020
 > In order: Aquaman #64 → Teen Titans (2016) #46 → Catwoman #26 → Nightwing #75 → Batman #101 → Metal Men #11 → Dark Nights: Death Metal: Robin King #1 → Justice League (2018) #55
 Week of October 28, 2020
-> In order: Batman Beyond #48 → John Constantine: Hellblazer #11 → Wonder Woman #765 → Suicide Squad (2019) #10 → Legion of Super-Heroes #10 → Action Comics #1026 → Red Hood: Outlaw #50 → Batgirl #50 → Detective Comics #1029 → Batman/Superman #13 → Justice League Dark #27 → Dark Nights: Death Metal: Rise of the New God #1 → The Flash #764
+> In order: Batman Beyond #48 → Wonder Woman #765 → Suicide Squad (2019) #10 → Legion of Super-Heroes #10 → Action Comics #1026 → Red Hood: Outlaw #50 → Batgirl #50 → Detective Comics #1029 → Batman/Superman #13 → Justice League Dark #27 → Dark Nights: Death Metal: Rise of the New God #1 → The Flash #764
 
 ### November 2020
 Week of November 4, 2020
-> In order: The Dreaming: Waking Hours #4 → Young Justice #20 → Batman #102 → Justice League (2018) #56
+> In order: Young Justice #20 → Batman #102 → Justice League (2018) #56
 Week of November 11, 2020
 > In order: Hawkman #29 → Wonder Woman #766 → The Green Lantern Season Two #9 → Superman (2018) #27 → Detective Comics #1030 → Dark Nights: Death Metal: Infinite Hour Exxxtreme! #1 → The Flash #765
 Week of November 18, 2020
 > In order: Aquaman #65 → Teen Titans (2016) #47 → Catwoman #27 → Nightwing #76 → Batman #103 → Justice League (2018) #57 → Dark Nights: Death Metal #5
 Week of November 25, 2020
-> In order: Batman Beyond #49 → John Constantine: Hellblazer #12 → Wonder Woman #767 → Suicide Squad (2019) #11 → Legion of Super-Heroes #11 → Action Comics #1027 → Detective Comics #1031 → Red Hood #51 → Batman/Superman #14 → Justice League Dark #28 → Dark Nights: Death Metal: The Multiverse Who Laughs #1 → The Flash #766
+> In order: Batman Beyond #49 → Wonder Woman #767 → Suicide Squad (2019) #11 → Legion of Super-Heroes #11 → Action Comics #1027 → Detective Comics #1031 → Red Hood #51 → Batman/Superman #14 → Justice League Dark #28 → Dark Nights: Death Metal: The Multiverse Who Laughs #1 → The Flash #766
 
 ### December 2020
 > Crossover this month: Endless Winter (Justice League titles).
 Week of December 2, 2020
-> In order: Far Sector #9 → The Dreaming: Waking Hours #5 → Batman #104 → Metal Men #12 → Justice League: Endless Winter #1
+> In order: Far Sector #9 → Batman #104 → Metal Men #12 → Justice League: Endless Winter #1
 Week of December 9, 2020
 > In order: Wonder Woman #768 → Detective Comics #1032 → Dark Nights: Death Metal: The Last Stories of the DCU #1 → The Flash #767 → Superman: Endless Winter Special #1
 Week of December 16, 2020
@@ -661,48 +655,41 @@ Week of December 30, 2020
 > Future State (January and February 2021) and Infinite Frontier (from March) are in the Infinite Frontier list. The issues below finish stories from this one.
 > Ending: Dark Nights: Death Metal.
 Week of January 6, 2021
-> In order: The Dreaming: Waking Hours #6 → Dark Nights: Death Metal #7 → Generations Shattered #1
+> In order: Dark Nights: Death Metal #7 → Generations Shattered #1
 Week of January 20, 2021
 > In order: Legion of Super-Heroes #12
 
 ### February 2021
 Week of February 3, 2021
-> In order: Far Sector #10 → Lucifer #20 → Lucifer #21 → Lucifer #22 → Lucifer #23 → Lucifer #24 → The Dreaming: Waking Hours #7
-> Lucifer #20: #20–24 were cancelled as single issues in the 2020 shutdown and first printed in Lucifer Vol. 4: The Devil at Heart.
+> In order: Far Sector #10
 Week of February 10, 2021
 > In order: The Green Lantern Season Two #11
 Week of February 24, 2021
 > In order: Generations Forged #1
 
 ### March 2021
-Week of March 3, 2021
-> In order: The Dreaming: Waking Hours #8
 Week of March 10, 2021
 > In order: The Green Lantern Season Two #12
 
 ### April 2021
 Week of April 7, 2021
-> In order: Far Sector #11 → The Dreaming: Waking Hours #9
+> In order: Far Sector #11
 Week of April 14, 2021
 > In order: Challenge of the Super Sons #1
 
 ### May 2021
 Week of May 12, 2021
-> In order: The Dreaming: Waking Hours #10 → Challenge of the Super Sons #2
+> In order: Challenge of the Super Sons #2
 
 ### June 2021
 Week of June 9, 2021
 > In order: Far Sector #12 → Challenge of the Super Sons #3
-Week of June 23, 2021
-> In order: The Dreaming: Waking Hours #11
 
 ### July 2021
 Week of July 14, 2021
 > In order: Challenge of the Super Sons #4
 
 ### August 2021
-Week of August 4, 2021
-> In order: The Dreaming: Waking Hours #12
 Week of August 11, 2021
 > In order: Challenge of the Super Sons #5
 
@@ -744,19 +731,11 @@ Week of July 31, 2024
 > In order: Red Hood: The Hill #6
 
 ## Outside Continuity
-> Stand-alone stories from the same years: every DC Black Label book (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.
+> Stand-alone stories from the same years: every DC Black Label book about DC characters (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.
 The Dark Knight Returns: The Last Crusade
 > The Dark Knight Returns: The Last Crusade #1
 > Outside continuity: a prequel to The Dark Knight Returns (1986), with Jason Todd as Robin, by Frank Miller, Brian Azzarello and John Romita Jr.
 > Critic score: 8.4/10 from 18 reviews on Comic Book Roundup.
-The Flintstones Vol. 1
-> The Flintstones #1–6
-> Outside continuity: Mark Russell's satire of modern life set in Bedrock, with no DC heroes. Nominated for the 2018 Eisner Awards for Best Limited Series and Best Humor Publication.
-> Critic score: 8.0/10 from 58 reviews on Comic Book Roundup.
-The Flintstones Vol. 2
-> The Flintstones #7–12
-> Outside continuity.
-> Critic score: 8.8/10 from 35 reviews on Comic Book Roundup.
 DC Meets Looney Tunes
 > Batman/Elmer Fudd Special #1; Wonder Woman/Tasmanian Devil Special #1; Jonah Hex/Yosemite Sam Special #1; Legion of Super-Heroes/Bugs Bunny Special #1; Martian Manhunter/Marvin the Martian Special #1; Lobo/Road Runner Special #1; Lex Luthor/Porky Pig Special #1
 > Outside continuity: one-shots pairing DC characters with Looney Tunes. Tom King and Lee Weeks's Batman/Elmer Fudd, played straight as noir, was nominated for the 2018 Eisner Award for Best Humor Publication. Lex Luthor/Porky Pig came out a year later.
@@ -769,10 +748,6 @@ Batman: Creature of the Night
 > Batman: Creature of the Night #1–4
 > Outside continuity: Kurt Busiek and John Paul Leon's story of a boy named Bruce Wainwright in a world where Batman is only a comic, a companion to Superman: Secret Identity.
 > Critic score: 9.2/10 from 56 reviews on Comic Book Roundup.
-Exit, Stage Left!: The Snagglepuss Chronicles
-> Exit, Stage Left!: The Snagglepuss Chronicles #1–6
-> Outside continuity: Snagglepuss as a 1950s playwright facing the anti-communist hearings, with no DC heroes. Nominated for the 2019 Eisner Award for Best Limited Series; won the 2019 GLAAD Media Award.
-> Critic score: 8.1/10 from 58 reviews on Comic Book Roundup.
 Batman: Damned
 > Batman: Damned #1–3
 > Outside continuity: the first DC Black Label book, Brian Azzarello and Lee Bermejo's supernatural mystery with John Constantine.
@@ -809,10 +784,11 @@ Tales from the Dark Multiverse
 > In order: Tales from the Dark Multiverse: Batman: Knightfall #1 → Tales from the Dark Multiverse: The Death of Superman #1 → Tales from the Dark Multiverse: Blackest Night #1 → Tales from the Dark Multiverse: Infinite Crisis #1 → Tales from the Dark Multiverse: The Judas Contract #1 → Tales from the Dark Multiverse: Batman: Hush #1 → Tales from the Dark Multiverse: Wonder Woman: War of the Gods #1 → Tales from the Dark Multiverse: Flashpoint #1 → Tales from the Dark Multiverse: Crisis on Infinite Earths #1 → Tales from the Dark Multiverse: Dark Nights: Metal #1
 > Outside continuity: one-shots that each retell a famous DC story with a darker ending.
 > Critic score: 7.5/10 from 134 reviews on Comic Book Roundup.
-The Last God
-> The Last God #1–12; The Last God: Tales from the Book of Ages #1; The Last God: Songs of Lost Children #1
-> Outside continuity: a DC Black Label fantasy epic with no DC heroes, by Phillip Kennedy Johnson and Riccardo Federici. The two one-shots add to its world.
-> Critic score: 8.2/10 from 53 reviews on Comic Book Roundup.
+John Constantine: Hellblazer Vol. 1: Marks of Woe
+> The Sandman Universe Presents: Hellblazer #1; John Constantine: Hellblazer #1–6
+> Simon Spurrier and Aaron Campbell's run, carried on later in John Constantine, Hellblazer: Dead in America, in the Dawn of DC list.
+> Added: not on Comic Book Treasury's list.
+> Critic score: 8.9/10 from 73 reviews on Comic Book Roundup.
 Joker: Killer Smile
 > Joker: Killer Smile #1–3; Batman: The Smile Killer #1
 > Outside continuity: Jeff Lemire and Andrea Sorrentino's DC Black Label horror story. The Batman one-shot ends it.
@@ -845,6 +821,10 @@ DCeased: Hope at World's End
 > DCeased: Hope at World's End #1–15
 > Outside continuity. First published digitally, then as one book.
 > Critic score: 8.3/10 from 63 reviews on Comic Book Roundup.
+John Constantine: Hellblazer Vol. 2: The Best Version of You
+> John Constantine: Hellblazer #7–12
+> Added: not on Comic Book Treasury's list.
+> Critic score: 9.4/10 from 56 reviews on Comic Book Roundup.
 DCeased: Dead Planet
 > DCeased: Dead Planet #1–7
 > Outside continuity. The story ends in DCeased: War of the Undead Gods, in the Infinite Frontier list.

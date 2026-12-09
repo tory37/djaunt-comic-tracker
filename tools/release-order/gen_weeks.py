@@ -2,10 +2,14 @@
 usage: gen_weeks.py cfg_new52   (writes OUT and RULES named in the settings)"""
 import sys,re,json,collections,datetime as D,importlib
 sys.path.insert(0,'.')
-from listlib import items,key_for,ongoing,outside_books,parse_line
+from listlib import items,key_for,ongoing,outside_books,parse_line,unrelated
 C=importlib.import_module(sys.argv[1])
 text=open(C.SRC,encoding='utf-8').read()
 its=items(text)
+# books with nothing to do with the DC Universe (unrelated.tsv) are left out
+CUT=unrelated(getattr(C,'ID',''))
+its=[it for it in its if it['title'] not in CUT]
+assert not CUT-{it['title'] for it in items(text)}-{t for d,t,n in outside_books(getattr(C,'ID',''))}, 'unrelated.tsv names a book the list lacks'
 dates={}
 for l in open(C.DATES,encoding='utf-8'):
     i,d,*_=l.rstrip('\n').split('\t'); dates[i]=d
@@ -17,6 +21,7 @@ rest=[it for it in its if C.outside(it)]
 # sorted tail section, by the date in outside.tsv.
 added=[]
 for d,t,notes in outside_books(getattr(C,'ID','')):
+    if t in CUT: continue
     iss=[x for n in notes for x in (parse_line(n) or [])]
     added.append({'title':t,'notes':notes,'section':['(added)'],'issues':iss,'date':d})
 order=[];holder=collections.defaultdict(list)

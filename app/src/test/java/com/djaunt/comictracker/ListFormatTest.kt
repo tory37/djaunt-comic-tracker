@@ -98,7 +98,7 @@ class ListFormatTest {
         val n52 = ListFormat.parse(File(dir, "new-52.txt").readText())
         assertEquals("The New 52", n52.title)
         // 280 release weeks, then 10 stories outside continuity and 10 Injustice books.
-        assertEquals(300, n52.items.size)
+        assertEquals(299, n52.items.size)
         assertEquals(n52.items.size, n52.keys.size)
         assertEquals(flashpoint.items.size, flashpoint.keys.size)
         assertEquals(0, n52.entries.filterIsInstance<Group>().size)
@@ -119,9 +119,9 @@ class ListFormatTest {
         val dir = File("src/main/assets/lists")
         for (id in BuiltInLists.ids) assertTrue("$id.txt is missing", File(dir, "$id.txt").exists())
         val expected = listOf(
-            Triple("dc-rebirth", "DC Rebirth", 296),
-            Triple("infinite-frontier", "Infinite Frontier", 176),
-            Triple("dawn-of-dc", "Dawn of DC", 131),
+            Triple("dc-rebirth", "DC Rebirth", 290),
+            Triple("infinite-frontier", "Infinite Frontier", 174),
+            Triple("dawn-of-dc", "Dawn of DC", 130),
             // DC All In and the Absolute Universe grow as new weeks come out: at least this many lines.
             Triple("all-in", "DC All In", 136),
             Triple("absolute", "Absolute Universe", 94),
@@ -140,11 +140,11 @@ class ListFormatTest {
             }
             assertEquals(id, emptyList<String>(), noIssues.map { it.title })
         }
-        // DC Rebirth is in release weeks, 2016 to 2021 (and Red Hood: The Hill in 2024), then 24 books.
+        // DC Rebirth is in release weeks, 2016 to 2021 (and Red Hood: The Hill in 2024), then 35 books.
         val rebirthList = ListFormat.parse(File(dir, "dc-rebirth.txt").readText())
         val rebirth = rebirthList.items
-        assertEquals(259, rebirth.count { it.title.startsWith("Week of ") })
-        assertEquals(73, rebirthList.entries.filterIsInstance<Heading>().count { it.level == 3 })
+        assertEquals(255, rebirth.count { it.title.startsWith("Week of ") })
+        assertEquals(72, rebirthList.entries.filterIsInstance<Heading>().count { it.level == 3 })
         val rebirthWeek = rebirth.single { it.title == "Week of May 25, 2016" }
         assertEquals("In order: DC Universe: Rebirth #1", rebirthWeek.notes.single())
         // The Flashpoint epilogue, in reading order across four weeks.

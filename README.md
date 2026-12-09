@@ -18,7 +18,7 @@ after the one before:
 |---|---|
 | **Flashpoint** | Road to Flashpoint lead-ins and the 61-issue Flashpoint checklist in four parts. |
 | **The New 52** | The whole New 52 era (2011–2016) in release order: 280 weeks from Justice League #1 to the last issues in 2016, then stand-alone stories and Injustice: Gods Among Us as books. |
-| **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal, in release order: 259 weeks with crossovers like The Button, Dark Nights: Metal and The Joker War, plus The Sandman Universe, then stand-alone stories and Injustice 2 as books. |
+| **DC Rebirth** | 2016–2021, from DC Universe: Rebirth #1 to Dark Nights: Death Metal, in release order: 255 weeks with crossovers like The Button, Dark Nights: Metal and The Joker War, then stand-alone stories and Injustice 2 as books. |
 | **Infinite Frontier** | 2021–2023 in release order: 135 weeks of Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet, then stand-alone stories as books. |
 | **Dawn of DC** | 2023–2024 in release order: 108 weeks of Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power, then stand-alone stories as books. |
 | **DC All In** | 2024 on, in release order: every week of Act I, the DC K.O. crossover and Act II (the Next Level) so far, then stand-alone stories as books. |
@@ -56,12 +56,19 @@ II. Each list's notes at the top name its sources.
 
 From the New 52 on, each list also has the era's stories outside the main
 continuity, at the end of the list as books: every DC Black Label and DC
-Elseworlds book (the Vertigo-style lines and Vertigo continuations published
-under the Black Label banner are left out), plus other out-of-continuity books
+Elseworlds book about DC characters (the Vertigo-style lines, Vertigo
+continuations published under the Black Label banner and Black Label books with
+no DC characters, like The Nice House on the Lake, are left out), plus other out-of-continuity books
 picked for an award or nomination, a best-of-the-year list or very strong
 reviews. Each book has a critic score badge: the average of its issues' critic
 scores on [Comic Book Roundup](https://comicbookroundup.com), out of 10, green
 from 8, yellow from 6, red below. They can be read at any time or skipped.
+
+Books with nothing to do with the DC Universe are left out altogether: the
+Sandman Universe line (all but John Constantine: Hellblazer, which is with the
+outside-continuity books), The Sandman: Overture, the Hanna-Barbera books (The
+Flintstones, The Snagglepuss Chronicles), The Last God and the Nice House books.
+`tools/release-order/unrelated.tsv` lists them.
 
 ## Features
 

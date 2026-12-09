@@ -369,7 +369,7 @@ with crossovers already slotted in and the best stand-alone books scored by crit
 landing when they're supposed to, and no guessing which issue of which book comes next. These lists put every issue
 of each era in the week it came out, using the weekly shipping lists shops received, with issues out the same week
 in a recommended reading order.</p>
-<p>Stand-alone stories outside continuity, every DC Black Label and Elseworlds book among them, sit at the end of
+<p>Stand-alone stories outside continuity, every DC Black Label and Elseworlds book about DC characters among them, sit at the end of
 each era as books, each with a critic score out of 10 so you can pick the best.</p>
 </section>
 <section class="panel" id="install">

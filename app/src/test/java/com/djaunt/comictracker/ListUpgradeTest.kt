@@ -50,6 +50,14 @@ class ListUpgradeTest {
         return ListFormat.parse(now).items.map { it.title }.filter { !it.startsWith("Week of ") && it !in had }
     }
 
+    /** Issues of [old]'s books that were left out of [id] for having nothing to do with the DC Universe. */
+    private fun leftOut(id: String, old: String): List<String> {
+        val titles = File("../tools/release-order/unrelated.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+            .filter { it[0] == id }.map { it[1] }.toSet()
+        return ListFormat.parse(old).items.filter { it.title in titles }.flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
+    }
+
     private fun issuesIn(list: com.djaunt.comictracker.model.ReadingList, title: String) =
         com.djaunt.comictracker.model.IssueNotes.issues(list.items.single { it.title == title })
 
@@ -323,8 +331,9 @@ class ListUpgradeTest {
         val before = issues(n520128())
         val after = issues(bundled("new-52"))
         // Justice League Vol. 8's "Justice League: Darkseid War #1" is the Darkseid War Special, already listed.
-        assertEquals(before.filterNot { it == "Justice League: Darkseid War #1" }.sorted(), after.sorted())
-        assertEquals(3317, after.size)
+        val gone = leftOut("new-52", n520128()) + "Justice League: Darkseid War #1"
+        assertEquals(before.filterNot { it in gone }.sorted(), after.sorted())
+        assertEquals(3311, after.size)
         assertEquals(after.size, after.distinct().size)
         // In release order: Batman #0 came out in September 2012, between #12 and #13.
         val weeks = weeks(bundled("new-52")).flatMap { com.djaunt.comictracker.model.IssueNotes.issues(it) }
@@ -375,7 +384,10 @@ class ListUpgradeTest {
         val after = issuesExceptAdded(bundled("dc-rebirth"), rb0130())
         // There is no Shade #13 (its book ends with the Milk Wars special, already listed). The old list
         // used "Teen Titans (2016) Annual #1" for the Lazarus Contract Special; now both are there.
-        val expected = before.filterNot { it == "Shade, The Changing Girl #13" } + "Titans: The Lazarus Contract Special #1"
+        // The Sandman Universe line (but for John Constantine: Hellblazer, now a book) and the Hanna-Barbera books are left out.
+        val gone = leftOut("dc-rebirth", rb0130()).toSet()
+        assertEquals(120, gone.size)
+        val expected = before.filterNot { it == "Shade, The Changing Girl #13" || it in gone } + "Titans: The Lazarus Contract Special #1"
         assertEquals(expected.sorted(), after.sorted())
         assertEquals(after.size, after.distinct().size)
         val weeks = weeks(bundled("dc-rebirth"))
@@ -383,9 +395,9 @@ class ListUpgradeTest {
         assertEquals("Week of May 31, 2017", lazarus.title)
         val annual = weeks.single { "Teen Titans (2016) Annual #1" in it.notes.first() }
         assertEquals("Week of January 30, 2019", annual.title)
-        // Lucifer is the 2018 Sandman Universe series, not the 2016 one.
-        val lucifer = weeks.single { Regex("""Lucifer #1( |$)""").containsMatchIn(it.notes.first()) }
-        assertEquals("Week of October 17, 2018", lucifer.title)
+        assertTrue(weeks.none { w -> w.notes.any { "The Dreaming #" in it || "Lucifer #" in it || "John Constantine: Hellblazer #" in it } })
+        // Jack Kirby's Sandman, of the DC Universe, stays.
+        assertTrue(weeks.any { w -> "The Sandman Special #1" in w.notes.first() })
     }
 
     @Test
@@ -400,7 +412,7 @@ class ListUpgradeTest {
         val before = issues(if0132())
         val after = issuesExceptAdded(bundled("infinite-frontier"), if0132())
         // Peacekeeper-01 was listed twice, the second time as "Peacekeeper", and Justice League Incarnate has five issues.
-        val gone = listOf("Batman Secret Files: Peacekeeper #1", "Justice League Incarnate #6")
+        val gone = listOf("Batman Secret Files: Peacekeeper #1", "Justice League Incarnate #6") + leftOut("infinite-frontier", if0132())
         assertEquals(before.filterNot { it in gone }.sorted(), after.sorted())
         assertEquals(after.size, after.distinct().size)
     }

@@ -53,7 +53,9 @@ Once a series is in `ongoing.tsv`, its later issues come as `NEXT` automatically
 - **Skip**: reprints, facsimile editions, second printings and Giant/Treasury reprints; other
   stories outside continuity that aren't Black Label or Elseworlds (list notable ones for the user
   instead of adding them); kids', all-ages and licensed books (Batman & Scooby-Doo, DC x Sonic and
-  the like); Vertigo, even when it's horror under the Black Label banner.
+  the like); Vertigo, even when it's horror under the Black Label banner; and anything with nothing
+  to do with the DC Universe (no DC characters, its own world, no crossover), such as Black Label
+  books like The Nice House on the Lake or Hanna-Barbera books like The Flintstones.
 - **Unsure?** Search the web for the issue's solicitation, and check whether Comic Book Herald's DC
   Next Level guide (https://www.comicbookherald.com/reading-dc-comics/dc-next-level-reading-order/)
   or Comic Book Treasury's Absolute guide (https://www.comicbooktreasury.com/dc-absolute-universe-reading-order/)

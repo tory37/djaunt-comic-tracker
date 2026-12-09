@@ -14,6 +14,7 @@ HEADER=['# Infinite Frontier',
  "> The issues are Comic Book Treasury's complete Infinite Frontier guide (https://www.comicbooktreasury.com/infinite-frontier-reading-order/) and its Future State guide, with gaps filled. Crossovers follow Comic Book Herald's issue order where it gives one.",
  "> Batman, Detective Comics, Action Comics, Nightwing, Wonder Woman, The Flash, Catwoman, Justice League and Superman carry on from DC Rebirth, e.g. Batman (2016) and Superman (2018). Other series are the runs that started in 2021–2022, e.g. Harley Quinn (2021).",
  "> Stand-alone stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
+ "> Left out, as it has nothing to do with the DC Universe: The Nice House on the Lake, a DC Black Label horror story with no DC characters.",
  "> Previously: DC Rebirth. Next: Dawn of DC.",
 ]
 MONTH_NOTES={
@@ -37,6 +38,6 @@ def events(x):
  ('Lazarus Planet: Revenge of the Gods',)+item_span('Lazarus Planet: Revenge of the Gods'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book about DC characters, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

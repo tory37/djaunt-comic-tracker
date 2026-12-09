@@ -13,6 +13,7 @@ HEADER=['# Dawn of DC',
  "> The issues are Comic Book Treasury's Dawn of DC guide (https://www.comicbooktreasury.com/dawn-of-dc-reading-order/), with gaps filled. Crossovers follow its issue-by-issue guides for each event.",
  "> Batman, Detective Comics, Action Comics, Nightwing, Catwoman, Harley Quinn, Poison Ivy and Batman/Superman: World's Finest carry on from Infinite Frontier. Superman, Wonder Woman, The Flash, Green Lantern, Green Arrow, Shazam!, Titans, Blue Beetle, Birds of Prey and Batman and Robin are new runs that started in 2023.",
  "> Stand-alone stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
+ "> Left out, as it has nothing to do with the DC Universe: The Nice House by the Sea, a DC Black Label horror story with no DC characters.",
  "> Previously: Infinite Frontier. Next: DC All In.",
 ]
 MONTH_NOTES={
@@ -32,6 +33,6 @@ def events(x):
  ('Absolute Power',)+span(lambda i:ser(i).startswith('Absolute Power') and 'FCBD' not in i),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book and, from 2024, every DC Elseworlds book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book about DC characters and, from 2024, every DC Elseworlds book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

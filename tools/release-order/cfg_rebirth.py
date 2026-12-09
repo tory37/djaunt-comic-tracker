@@ -1,7 +1,9 @@
 SRC='../../app/src/test/resources/lists-0.1.30/dc-rebirth.txt'   # the last version in Comic Book Treasury's order
 ID='dc-rebirth'
 DATES='rb_dates.tsv'; OUT='dc-rebirth.txt'; RULES='rb_rules.json'
-def outside(it): return any('utside continuity' in n for n in it['notes']) or it['section'][0]=='Injustice 2'
+# John Constantine: Hellblazer is from the Sandman Universe line, outside continuity; the rest of
+# that line is left out (unrelated.tsv).
+def outside(it): return any('utside continuity' in n for n in it['notes']) or it['section'][0]=='Injustice 2' or it['title'].startswith('John Constantine: Hellblazer')
 # The source list calls the Lazarus Contract Special 'Teen Titans (2016) Annual #1'; the real
 # Teen Titans Annual #1 came out in January 2019 and is added where it belongs.
 LAZ='Titans: The Lazarus Contract Special #1'; TTA='Teen Titans (2016) Annual #1'
@@ -18,19 +20,16 @@ ISSUE_NOTES={
  'Detective Comics: 80th Anniversary Giant #1':'Sold only at Walmart, from mid-March 2019.',
  'Justice League 100-Page Giant #1':'Sold only at Walmart.',
  'Justice League 100-Page Giant #2':'Sold only at Walmart; out in the first week of August 2018.',
- 'House of Whispers #21':'Released only digitally; first printed in House of Whispers Vol. 3.',
- 'House of Whispers #22':'Released only digitally; first printed in House of Whispers Vol. 3.',
 }
 SOUTHLAND='#4–6 were never sold as single issues: DC cancelled them, and they were first printed in Vigilante: Southland (January 31, 2018).'
 ISSUE_NOTES['Vigilante: Southland #4']=SOUTHLAND
-ISSUE_NOTES['Lucifer #19']='Never sold as a single issue: first printed in Lucifer Vol. 3: The Wild Hunt.'
-ISSUE_NOTES['Lucifer #20']='#20–24 were cancelled as single issues in the 2020 shutdown and first printed in Lucifer Vol. 4: The Devil at Heart.'
 HEADER=['# DC Rebirth',
  "> DC Rebirth in the order DC released it, week by week, from DC Universe: Rebirth #1 on May 25, 2016 to the end of Dark Nights: Death Metal in January 2021. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
  "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and DC Comics News's weekly lists for July 2019 to July 2020), with DC's own listings for the few weeks missing from both. Issues out the same week are in Comic Book Treasury's reading order.",
  "> The issues are Comic Book Treasury's complete DC Rebirth guide (https://www.comicbooktreasury.com/dc-rebirth-complete-reading-order/), with the series it skipped added. Crossovers were checked against Comic Book Herald's issue order.",
  "> Series are the 2016–2021 runs unless a year is given. Where two runs share a name, the year is given, e.g. Justice League (2018). Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2016-).",
  "> Stand-alone stories outside continuity, such as DC Black Label books, and Injustice 2 are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
+ "> Left out, as they have nothing to do with the DC Universe: the Sandman Universe line (The Dreaming, House of Whispers, Lucifer and Books of Magic; its John Constantine: Hellblazer is at the end as a book), the Hanna-Barbera books (The Flintstones and Exit, Stage Left!: The Snagglepuss Chronicles) and The Last God.",
  "> Previously: The New 52. Next: Infinite Frontier.",
 ]
 MONTH_NOTES={
@@ -70,7 +69,7 @@ def events(x):
  ('Endless Winter (Justice League titles)',)+item_span('Justice League: Endless Winter'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book about DC characters (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: it['section'][0]!='Injustice 2', True),
  ('Injustice 2',"The alternate timeline of Injustice: Gods Among Us, in the New 52 list, carried on after the video game Injustice 2. Read it after that. The badges are critic scores, as above.",
   lambda it: it['section'][0]=='Injustice 2', False),
