@@ -184,7 +184,8 @@ fun buildRows(
     }
 
     fun visible(item: Item) =
-        (!hideRead || item.key !in read) && (q.isEmpty() || item.title.contains(q, ignoreCase = true))
+        (!hideRead || item.key !in read) &&
+            (q.isEmpty() || item.title.contains(q, ignoreCase = true) || item.notes.any { it.contains(q, ignoreCase = true) })
 
     val filtering = hideRead || q.isNotEmpty()
     val respectCollapse = q.isEmpty()
@@ -226,6 +227,23 @@ fun buildRows(
     return rows to upNext
 }
 
+/** Where the line [itemKey] is, and which sections/groups must be open to see it. */
+fun locate(list: ReadingList, itemKey: String): UpNext? {
+    val entries = list.entries
+    val open = ArrayDeque<Int>()
+    entries.forEachIndexed { i, e ->
+        when (e) {
+            is Heading -> {
+                while (open.isNotEmpty() && (entries[open.last()] as Heading).level >= e.level) open.removeLast()
+                open.addLast(i)
+            }
+            is Item -> if (e.key == itemKey) return UpNext("i$i", open.toSet())
+            is Group -> e.items.forEachIndexed { m, item -> if (item.key == itemKey) return UpNext("i$i.$m", open.toSet() + i) }
+        }
+    }
+    return null
+}
+
 // ---- Screen ----
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -236,6 +254,10 @@ fun ListScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onSources: () -> Unit = {},
+    /** Pick a series to follow through the list. */
+    onFollow: () -> Unit = {},
+    /** A line to open the list at (e.g. one found by search), instead of the first unread one. */
+    focusKey: String? = null,
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val stored = state.lists.firstOrNull { it.id == listId }
@@ -259,6 +281,8 @@ fun ListScreen(
     var confirmReset by remember { mutableStateOf(false) }
     var initialScrollDone by rememberSaveable { mutableStateOf(false) }
     var scrollTarget by remember { mutableStateOf<String?>(null) }
+    // The line opened from search, marked until the list is left.
+    val focus = remember(list, focusKey) { focusKey?.let { locate(list, it) } }
 
     val (rows, upNext) = remember(list, read, collapsed, hideRead, query) {
         buildRows(list, read, collapsed, hideRead, query)
@@ -277,7 +301,12 @@ fun ListScreen(
     LaunchedEffect(Unit) {
         if (!initialScrollDone) {
             initialScrollDone = true
-            if (progress.read > 0) jumpToUpNext()
+            if (focus != null) {
+                collapsed = collapsed - focus.containers
+                scrollTarget = focus.rowKey
+            } else if (progress.read > 0) {
+                jumpToUpNext()
+            }
         }
     }
     LaunchedEffect(scrollTarget, rows) {
@@ -307,28 +336,7 @@ fun ListScreen(
                     },
                     title = {
                         if (searching) {
-                            val focus = remember { FocusRequester() }
-                            TextField(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = { Text("Search this list") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                textStyle = MaterialTheme.typography.bodyLarge,
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    cursorColor = c.accentBright,
-                                    focusedIndicatorColor = c.accentBright,
-                                    unfocusedIndicatorColor = Color.White.copy(alpha = 0.6f),
-                                    focusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
-                                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
-                                ),
-                                modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                            )
-                            LaunchedEffect(Unit) { focus.requestFocus() }
+                            MastheadSearchField(query, { query = it }, "Search this list")
                         } else {
                             Column {
                                 ComicTitle(list.title, style = MaterialTheme.typography.headlineSmall)
@@ -354,6 +362,7 @@ fun ListScreen(
                             Box {
                                 IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                                 ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(text = { Text("Follow a series") }, onClick = { menuOpen = false; onFollow() })
                                     DropdownMenuItem(text = { Text("Edit list") }, onClick = { menuOpen = false; onEdit() })
                                     DropdownMenuItem(text = { Text("Collapse all sections") }, onClick = {
                                         menuOpen = false
@@ -441,6 +450,7 @@ fun ListScreen(
                     is Row.ItemRow -> item(key = row.key, contentType = "item") {
                         ItemRowView(
                             row,
+                            focused = row.key == focus?.rowKey,
                             onToggle = { repo.toggle(listId, row.item.key) },
                             onLongClick = { detail = row },
                             onOpen = {
@@ -694,7 +704,7 @@ private fun GroupHeader(row: Row.GroupRow, onToggleCollapse: () -> Unit, onToggl
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () -> Unit, onOpen: () -> Unit) {
+private fun ItemRowView(row: Row.ItemRow, focused: Boolean = false, onToggle: () -> Unit, onLongClick: () -> Unit, onOpen: () -> Unit) {
     val c = Comic.colors
     val inGroup = row.member >= 0
     val ink = MaterialTheme.colorScheme.onSurface
@@ -713,6 +723,7 @@ private fun ItemRowView(row: Row.ItemRow, onToggle: () -> Unit, onLongClick: () 
                     Modifier
                 }
             )
+            .then(if (focused) Modifier.leftStripe(c.gold, 6.dp) else Modifier)
             .combinedClickable(onClick = onToggle, onLongClick = onLongClick)
             .padding(start = if (inGroup) 10.dp else 4.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,

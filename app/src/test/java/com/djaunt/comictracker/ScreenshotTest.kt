@@ -19,6 +19,7 @@ import com.djaunt.comictracker.ui.OverwriteDialog
 import com.djaunt.comictracker.ui.SyncContent
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.djaunt.comictracker.ui.FormatHelpDialog
 import org.junit.Before
@@ -38,6 +39,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w400dp-h860dp-xxhdpi")
 class ScreenshotTest {
+    private val DAY = 86_400_000L
 
     @get:Rule
     val compose = createComposeRule()
@@ -129,6 +131,88 @@ class ScreenshotTest {
 
     @Test
     fun sources() = shot("13-sources") { com.djaunt.comictracker.ui.SourcesScreen {} }
+
+    /** Someone who finished Flashpoint and has been reading the New 52 a few weeks a day for a month. */
+    private fun simulateReading() {
+        val now = System.currentTimeMillis()
+        val fp = repo.parsed(repo.find("flashpoint")!!).items
+        val n52 = repo.parsed(repo.find("new-52")!!).items
+        repo.replaceState { s ->
+            s.copy(
+                progress = s.progress +
+                    ("flashpoint" to fp.withIndex().associate { (i, it) -> it.key to now - 60 * DAY + i * 3_600_000L }) +
+                    ("new-52" to n52.take(130).withIndex().associate { (i, it) -> it.key to now - 33 * DAY + i * (DAY / 4) }),
+            )
+        }
+    }
+
+    @Test
+    fun progress() {
+        simulateReading()
+        shot("14-progress") { com.djaunt.comictracker.ui.ProgressScreen(repo, {}, {}) }
+    }
+
+    @Test
+    fun progressBadges() {
+        simulateReading()
+        compose.setContent { ComicTrackerTheme(dark = true) { com.djaunt.comictracker.ui.ProgressScreen(repo, {}, {}) } }
+        compose.waitForIdle()
+        compose.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("MILESTONES"))
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/screenshots/15-badges-dark.png")
+    }
+
+    @Test
+    fun homeWithPace() {
+        simulateReading()
+        shot("16-home-pace") { HomeScreen(repo, {}, {}, {}) }
+    }
+
+    @Test
+    fun search() = shot("17-search") {
+        com.djaunt.comictracker.ui.SearchScreen(repo, {}, { _, _ -> }, initialQuery = "nightwing 8")
+    }
+
+    @Test
+    fun searchOpensListThere() {
+        val item = repo.parsed(repo.find("dc-rebirth")!!).items.first { it.title == "Week of July 27, 2016" }
+        shot("18-list-focus") { ListScreen(repo, "dc-rebirth", {}, {}, focusKey = item.key) }
+    }
+
+    @Test
+    fun follow() {
+        val list = repo.parsed(repo.find("dc-rebirth")!!)
+        val weeks = list.items.filter { it.title.startsWith("Week of ") }
+        repo.setRead("dc-rebirth", weeks.take(12).map { it.key }, true)
+        shot("19-follow") { com.djaunt.comictracker.ui.FollowScreen(repo, "dc-rebirth", listOf("Nightwing"), "Nightwing", {}) }
+    }
+
+    @Test
+    fun seriesPicker() = shot("20-series-picker") {
+        com.djaunt.comictracker.ui.SeriesPickerScreen(repo, "dc-rebirth", {}, { _, _ -> }, initialText = "batman")
+    }
+
+    @Test
+    fun widget() {
+        simulateReading()
+        val app = ApplicationProvider.getApplicationContext<ComicTrackerApp>()
+        val content = com.djaunt.comictracker.widget.UpNextWidget.content(repo, repo.state.value)!!
+        org.junit.Assert.assertEquals("new-52", content.listId)
+        org.junit.Assert.assertNotNull(content.eta)
+        val views = com.djaunt.comictracker.widget.UpNextWidget.render(app, repo)
+        val parent = android.widget.FrameLayout(app)
+        val view = views.apply(app, parent)
+        val w = (360 * app.resources.displayMetrics.density).toInt()
+        val h = (150 * app.resources.displayMetrics.density).toInt()
+        view.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, w, h)
+        val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(0xFF5A6B80.toInt()) // a wallpaper-ish grey behind the rounded card
+        view.draw(canvas)
+        File("build/screenshots").mkdirs()
+        File("build/screenshots/21-widget.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     @Test
     fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }

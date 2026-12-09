@@ -77,6 +77,19 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
   app's search. Without the DC app, the website's search opens in the browser
   instead. Android shows its own "copied" popup; it can be ignored. The line
   remembers the issue you opened last.
+- **Search every list** (🔍 on the home screen) for any comic, down to the single issues in each
+  week's notes: "Batman 50" or "Doomsday Clock". Tap one to open its list at that week.
+- **Follow a series** (list ⋮ → *Follow a series*): just one series' issues through a list, in
+  release order, ticked off one by one. Type a name to follow every series with it in, e.g.
+  "Batman" for Batman, Batman/Superman, All-Star Batman… A month with a crossover running says so,
+  with the whole week a tap away. Ticking every issue of a week ticks the week.
+- **Your progress** (the chart button on the home screen): your pace (issues a week over the last
+  four weeks, leaving out marks made all at once to catch up), all the eras on one timeline with
+  where you are, and when you'll finish each at that pace (also on each list's card). Plus badges:
+  finishing eras and crossovers, issues read, weeks in a row, big weeks and stories outside
+  continuity. All worked out from the dates comics were marked read, so nothing new is stored.
+- **Home-screen widget**: what's up next in the list you're reading, how far along it you are, and
+  a ✓ READ button that marks it without opening the app.
 - Create, edit, duplicate, reorder, share and delete lists. Import a list from a `.txt` file.
 - **Sync with GitHub** (optional, free): lists and progress are kept in a secret
   gist, so they're backed up, shared between phones, and editable in a browser.

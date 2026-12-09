@@ -1,7 +1,10 @@
 package com.djaunt.comictracker.data
 
 import android.content.Context
+import com.djaunt.comictracker.model.Issues
+import com.djaunt.comictracker.model.Item
 import com.djaunt.comictracker.model.ListFormat
+import com.djaunt.comictracker.model.ListProgress
 import com.djaunt.comictracker.model.ReadingList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -99,6 +102,10 @@ class Repository(
 
     fun find(id: String): StoredList? = _state.value.lists.firstOrNull { it.id == id }
 
+    /** Every list with its read marks, for search and the insights. */
+    fun progressOf(state: AppState): List<ListProgress> =
+        state.lists.map { ListProgress(it.id, it.builtIn, parsed(it), state.progress[it.id].orEmpty()) }
+
     // ---- Progress ----
 
     fun toggle(listId: String, key: String) = _state.update { s ->
@@ -107,6 +114,25 @@ class Repository(
 
     fun setRead(listId: String, keys: Collection<String>, read: Boolean) = _state.update { s ->
         mark(s, listId, keys, read)
+    }
+
+    /**
+     * Marks single issues of lines read or unread, e.g. while following a series, keeping each
+     * line's own mark in step (see [Issues.mark]). All at the same moment, like [setRead].
+     */
+    fun markIssues(listId: String, issues: List<Pair<Item, String>>, read: Boolean) = _state.update { s ->
+        val now = System.currentTimeMillis()
+        val readNow = s.progress[listId].orEmpty()
+        val unreadNow = s.unread[listId].orEmpty()
+        val nextRead = readNow.toMutableMap()
+        val nextUnread = unreadNow.toMutableMap()
+        for ((item, issue) in issues) {
+            val change = Issues.mark(item, issue, read, nextRead, now)
+            for (k in change.unread) if (nextRead.remove(k) != null) nextUnread[k] = now
+            for ((k, t) in change.read) if (k !in nextRead) { nextRead[k] = t; nextUnread.remove(k) }
+        }
+        if (nextRead == readNow && nextUnread == unreadNow) return@update s
+        s.copy(progress = s.progress + (listId to nextRead), unread = s.unread + (listId to nextUnread), changedAt = now)
     }
 
     private fun mark(s: AppState, listId: String, keys: Collection<String>, read: Boolean): AppState {
@@ -238,7 +264,10 @@ class Repository(
         ListUpgrade.addNewBuiltIns(upgraded, BuiltInLists.ids, bundled)
     }.getOrDefault(this)
 
-    private fun save(state: AppState) {
+    /** Writes the state to disk now, e.g. before a widget's broadcast receiver returns. */
+    fun saveNow() = synchronized(this) { save(_state.value) }
+
+    private fun save(state: AppState) = synchronized(this) {
         val tmp = File(file.parentFile, "state.json.tmp")
         tmp.writeText(json.encodeToString(AppState.serializer(), state))
         if (!tmp.renameTo(file)) {

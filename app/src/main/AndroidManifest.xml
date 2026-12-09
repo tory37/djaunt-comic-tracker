@@ -27,6 +27,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,6 +37,18 @@
         <receiver
             android:name=".update.InstallResultReceiver"
             android:exported="false" />
+        <!-- The "Up next" home-screen widget. -->
+        <receiver
+            android:name=".widget.UpNextWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/up_next_widget" />
+        </receiver>
     </application>
 
 </manifest>

@@ -21,7 +21,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -53,7 +55,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.djaunt.comictracker.data.BuiltInLists
 import com.djaunt.comictracker.data.Repository
+import com.djaunt.comictracker.model.Insights
 import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.model.ListFormat
 import com.djaunt.comictracker.sync.SyncStatus
@@ -90,8 +94,12 @@ fun HomeScreen(
     updateLabel: String = "Check for updates",
     onUpdates: () -> Unit = {},
     onSources: () -> Unit = {},
+    onSearch: () -> Unit = {},
+    onProgress: () -> Unit = {},
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
+    // When each era should be finished at the current pace, for its card.
+    val timeline = remember(state) { Insights.timeline(repo.progressOf(state), BuiltInLists.ids, System.currentTimeMillis()) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -146,6 +154,8 @@ fun HomeScreen(
             ComicTopBar(
                 title = { DjauntTitle("Comic Tracker") },
                 actions = {
+                    IconButton(onClick = onSearch) { Icon(Icons.Default.Search, "Search every list") }
+                    IconButton(onClick = onProgress) { Icon(Icons.Default.Insights, "Your progress") }
                     if (syncStatus != null) {
                         IconButton(onClick = onSync) {
                             Icon(
@@ -231,6 +241,7 @@ fun HomeScreen(
                         onEdit = { onEdit(stored.id) },
                         onShare = { shareText(context, repo.parsed(stored).title, stored.text) },
                         onDelete = { confirmDelete = stored },
+                        eta = timeline.eras.firstOrNull { it.listId == stored.id }?.takeIf { it.eta != null }?.let(::eraStatus),
                     )
                 }
             }
@@ -263,6 +274,8 @@ private fun ListCard(
     onEdit: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    /** When it should be finished at the current pace, for built-in eras. */
+    eta: String? = null,
 ) {
     val list = repo.parsed(stored)
     val progress = list.progress(read)
@@ -303,6 +316,13 @@ private fun ListCard(
                         modifier = Modifier.weight(1f),
                     )
                     Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                if (eta != null && next != null) {
+                    Text(
+                        "$eta at your pace",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 when {

@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Djaunt Comic Tracker</string>
+    <string name="widget_name">Up next</string>
+    <string name="widget_description">What to read next, how far along you are, and a button to mark it read.</string>
 </resources>

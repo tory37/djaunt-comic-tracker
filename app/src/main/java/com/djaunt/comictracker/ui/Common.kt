@@ -2,11 +2,20 @@ package com.djaunt.comictracker.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
+import com.djaunt.comictracker.ui.theme.Comic
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -64,4 +73,32 @@ fun LinkifiedText(
         }
     }
     Text(annotated, modifier = modifier, style = style, color = color)
+}
+
+/** A search box for the masthead: white text on the night sky. Takes the focus when it appears. */
+@Composable
+fun MastheadSearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, autoFocus: Boolean = true) {
+    val c = Comic.colors
+    val focus = remember { FocusRequester() }
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(placeholder) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            cursorColor = c.accentBright,
+            focusedIndicatorColor = c.accentBright,
+            unfocusedIndicatorColor = Color.White.copy(alpha = 0.6f),
+            focusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
+            unfocusedPlaceholderColor = Color.White.copy(alpha = 0.75f),
+        ),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+    )
+    if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
 }
