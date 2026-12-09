@@ -24,12 +24,11 @@ ISSUE_NOTES={
 SOUTHLAND='#4–6 were never sold as single issues: DC cancelled them, and they were first printed in Vigilante: Southland (January 31, 2018).'
 ISSUE_NOTES['Vigilante: Southland #4']=SOUTHLAND
 HEADER=['# DC Rebirth',
- "> DC Rebirth in the order DC released it, week by week, from DC Universe: Rebirth #1 on May 25, 2016 to the end of Dark Nights: Death Metal in January 2021. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
+ "> The DC Rebirth era of the DC Universe in the order DC released it, week by week, from DC Universe: Rebirth #1 on May 25, 2016 to the end of Dark Nights: Death Metal in January 2021. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
  "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and DC Comics News's weekly lists for July 2019 to July 2020), with DC's own listings for the few weeks missing from both. Issues out the same week are in Comic Book Treasury's reading order.",
  "> The issues are Comic Book Treasury's complete DC Rebirth guide (https://www.comicbooktreasury.com/dc-rebirth-complete-reading-order/), with the series it skipped added. Crossovers were checked against Comic Book Herald's issue order.",
  "> Series are the 2016–2021 runs unless a year is given. Where two runs share a name, the year is given, e.g. Justice League (2018). Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2016-).",
- "> Stand-alone stories outside continuity, such as DC Black Label books, and Injustice 2 are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
- "> Left out, as they have nothing to do with the DC Universe: the Sandman Universe line (The Dreaming, House of Whispers, Lucifer and Books of Magic; its John Constantine: Hellblazer is at the end as a book), the Hanna-Barbera books (The Flintstones and Exit, Stage Left!: The Snagglepuss Chronicles) and The Last God.",
+ "> Stand-alone DC Universe stories outside continuity, such as DC Black Label books, and Injustice 2 are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: The New 52. Next: Infinite Frontier.",
 ]
 MONTH_NOTES={
@@ -69,7 +68,7 @@ def events(x):
  ('Endless Winter (Justice League titles)',)+item_span('Justice League: Endless Winter'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book about DC characters (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: it['section'][0]!='Injustice 2', True),
  ('Injustice 2',"The alternate timeline of Injustice: Gods Among Us, in the New 52 list, carried on after the video game Injustice 2. Read it after that. The badges are critic scores, as above.",
   lambda it: it['section'][0]=='Injustice 2', False),

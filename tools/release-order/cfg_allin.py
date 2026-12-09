@@ -18,12 +18,12 @@ ISSUE_NOTES={
  'Aquaman #15':'From #15 the series is called Emperor Aquaman.',
 }
 HEADER=['# DC All In',
- "> DC All In in the order DC released it, week by week, from DC All In Special #1 on October 2, 2024 through the DC K.O. crossover and Act II, the Next Level. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
+ "> The DC All In era of the DC Universe in the order DC released it, week by week, from DC All In Special #1 on October 2, 2024 through the DC K.O. crossover and Act II, the Next Level. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
  f"> DC All In is still coming out. This list has every week up to {THROUGH}; later weeks will come in app updates.",
  "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect, to February 2026, then Comic Book Roundup's weekly release pages), with DC's own dates for a few specials. Issues out the same week are in the guides' reading order.",
  "> The issues are Comic Book Treasury's DC All In guide (https://www.comicbooktreasury.com/dc-all-in-reading-order/) and its DC K.O. guide for Act I, and Comic Book Herald's DC Next Level guide (https://www.comicbookherald.com/reading-dc-comics/dc-next-level-reading-order/) for Act II.",
  "> Superman, Action Comics, Wonder Woman, Detective Comics, Catwoman, Nightwing, Harley Quinn, Poison Ivy, Batman and Robin, Birds of Prey, Power Girl, Green Lantern, Green Arrow, The Flash, Titans, Shazam! and Batman/Superman: World's Finest carry on from Dawn of DC. Batman is the 2016 run until Batman (2025) #1 in September 2025.",
- "> Stand-alone stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
+ "> Stand-alone DC Universe stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: Dawn of DC. The Absolute Universe has its own list, read alongside this one.",
 ]
 MONTH_NOTES={
@@ -46,6 +46,6 @@ def events(x):
  ('First Light (Green Lantern, Green Lantern Corps)',item_span('Green Lantern/Green Lantern Corps: First Light')[0],'later'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone stories from the same years: every DC Black Label book about DC characters and every DC Elseworlds book, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label and DC Elseworlds books, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
   lambda it: True, True),
 ]

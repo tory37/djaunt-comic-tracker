@@ -313,7 +313,8 @@ def build(out):
         span = years.replace('now', 'today')
         title = f'{name} Reading Order: Every Issue in Release Order, Week by Week'
         if len(title) > 70: title = f'{name} Reading Order, Week by Week'
-        desc = (f'Read {name} ({span}) in the order DC released it: {st["weeks"]} weeks and {st["issues"]:,} issues.'
+        era = name if lid == 'absolute' else f'the DC Universe of {name}'
+        desc = (f'Read {era} ({span}) in the order DC released it: {st["weeks"]} weeks and {st["issues"]:,} issues.'
                 + (f' Plus {st["books"]} stand-alone books with critic scores.' if st['books'] else '')
                 + ' Free Android app to track your reading.')
         prev = ERAS[i - 1] if i else None; nxt = ERAS[i + 1] if i + 1 < len(ERAS) else None
@@ -326,7 +327,7 @@ def build(out):
         body = f'''<nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}">DC reading orders</a> › <span>{esc(name)}</span></nav>
 <div class="hero panel">
 <h1>{esc(name)} Reading Order</h1>
-<p class="lede">Every {esc(name)} comic ({esc(span)}) in the order DC released it. Each card is one week of new comics, its issues in the order to read them. Tap an issue to find it on DC Universe Infinite.</p>
+<p class="lede">Every {esc(name) + ' comic' if lid == 'absolute' else 'DC Universe comic of ' + esc(name)} ({esc(span)}) in the order DC released it. Each card is one week of new comics, its issues in the order to read them. Tap an issue to find it on DC Universe Infinite.</p>
 <ul class="facts">{''.join(facts)}</ul>
 {cta()}
 </div>
@@ -352,11 +353,11 @@ def build(out):
 <p class="era-facts">{st["weeks"]} weeks · {st["issues"]:,} issues{f" · {st['books']} books" if st['books'] else ""}</p></a></li>'''
                     for n, (lid, path, name, years, blurb, st) in enumerate(eras))
     total = sum(e[5]['issues'] for e in eras)
-    desc = (f'Every DC Comics reading order from Flashpoint to DC All In and the Absolute Universe, in the order DC '
+    desc = (f'Every DC Universe reading order from Flashpoint to DC All In and the Absolute Universe, in the order DC '
             f'released it, week by week: {total:,} issues. Free Android app to track your reading.')
     body = f'''<div class="hero panel home">
 <h1>DC Comics reading order, week by week</h1>
-<p class="lede">Read DC the way it came out. Every era from Flashpoint to today, one week of new comics at a time,
+<p class="lede">Read the DC Universe the way it came out. Every era from Flashpoint to today, one week of new comics at a time,
 with crossovers already slotted in and the best stand-alone books scored by critics.</p>
 <ul class="facts"><li><b>{len(eras)}</b> eras</li><li><b>{total:,}</b> issues</li><li><b>2011</b> to now</li></ul>
 {cta()}
@@ -369,7 +370,7 @@ with crossovers already slotted in and the best stand-alone books scored by crit
 landing when they're supposed to, and no guessing which issue of which book comes next. These lists put every issue
 of each era in the week it came out, using the weekly shipping lists shops received, with issues out the same week
 in a recommended reading order.</p>
-<p>Stand-alone stories outside continuity, every DC Black Label and Elseworlds book about DC characters among them, sit at the end of
+<p>Stand-alone DC Universe stories outside continuity, DC Black Label and Elseworlds books among them, sit at the end of
 each era as books, each with a critic score out of 10 so you can pick the best.</p>
 </section>
 <section class="panel" id="install">

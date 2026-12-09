@@ -11,7 +11,7 @@ Pages serves from the main branch (Settings → Pages: Deploy from a branch,
 release; after changing only the site, run `python3 site/build.py` and commit
 `docs/`.
 
-It ships with a list for each era of DC Comics from Flashpoint on, each read
+It ships with a list for each era of the DC Universe from Flashpoint on, each read
 after the one before:
 
 | List | What's in it |
@@ -54,21 +54,13 @@ Rebirth on, with issue-by-issue orders for crossovers from Comic Book Herald or
 Comic Book Treasury's event guides, and Comic Book Herald for DC All In's Act
 II. Each list's notes at the top name its sources.
 
-From the New 52 on, each list also has the era's stories outside the main
-continuity, at the end of the list as books: every DC Black Label and DC
-Elseworlds book about DC characters (the Vertigo-style lines, Vertigo
-continuations published under the Black Label banner and Black Label books with
-no DC characters, like The Nice House on the Lake, are left out), plus other out-of-continuity books
+From the New 52 on, each list also has the era's DC Universe stories outside
+the main continuity, at the end of the list as books: DC Black Label and DC
+Elseworlds books, plus other out-of-continuity books
 picked for an award or nomination, a best-of-the-year list or very strong
 reviews. Each book has a critic score badge: the average of its issues' critic
 scores on [Comic Book Roundup](https://comicbookroundup.com), out of 10, green
 from 8, yellow from 6, red below. They can be read at any time or skipped.
-
-Books with nothing to do with the DC Universe are left out altogether: the
-Sandman Universe line (all but John Constantine: Hellblazer, which is with the
-outside-continuity books), The Sandman: Overture, the Hanna-Barbera books (The
-Flintstones, The Snagglepuss Chronicles), The Last God and the Nice House books.
-`tools/release-order/unrelated.tsv` lists them.
 
 ## Features
 
