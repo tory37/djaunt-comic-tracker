@@ -8,6 +8,10 @@ name: Build & release APK
 
 on:
   push:
+    # The website alone changing doesn't need a new app.
+    paths-ignore:
+      - "site/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
