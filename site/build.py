@@ -274,6 +274,15 @@ Issue links search <a href="https://www.dcuniverseinfinite.com" rel="noopener">D
 '''
 
 
+def verification():
+    """Meta tags proving the site is ours to Google Search Console and Bing Webmaster Tools, from
+    site/verification.json: {"google": "<content of its meta tag>", "bing": "<content>"}."""
+    f = os.path.join(SITE, 'verification.json')
+    if not os.path.exists(f): return ''
+    names = {'google': 'google-site-verification', 'bing': 'msvalidate.01'}
+    return ''.join(f'<meta name="{names[k]}" content="{esc(v)}">' for k, v in json.load(open(f)).items() if k in names and v)
+
+
 def updated(file):
     try:
         d = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', file], cwd=ROOT,
@@ -377,7 +386,8 @@ year and event, jump to what's up next, and open any issue on DC Universe Infini
                                      'url': f'{BASE}{e[1]}/'} for n, e in enumerate(eras)]}
     home_mod = max(u[1] for u in urls)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
-        page('', 'DC Comics Reading Order, Week by Week: Flashpoint to DC All In', desc, body, [site, app, itemlist]))
+        page('', 'DC Comics Reading Order, Week by Week: Flashpoint to DC All In', desc, body, [site, app, itemlist],
+             verification()))
     urls.insert(0, (BASE, home_mod))
     sm = ''.join(f'<url><loc>{u}</loc><lastmod>{m}</lastmod></url>' for u, m in urls)
     open(os.path.join(out, 'sitemap.xml'), 'w').write(
