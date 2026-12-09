@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
 import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.SourcesScreen
 import com.djaunt.comictracker.ui.SyncScreen
 import com.djaunt.comictracker.ui.UpdateDialogs
 import com.djaunt.comictracker.ui.theme.ComicTrackerTheme
@@ -43,7 +44,11 @@ class MainActivity : ComponentActivity() {
                             onSync = { nav.navigate("sync") },
                             updateLabel = update.available?.let { "Install version ${it.versionName}" } ?: "Check for updates",
                             onUpdates = { if (update.available != null) updater.showPrompt() else updater.checkNow() },
+                            onSources = { nav.navigate("sources") },
                         )
+                    }
+                    composable("sources") {
+                        SourcesScreen(onBack = { nav.popBackStack() })
                     }
                     composable("sync") {
                         SyncScreen(sync = sync, onBack = { nav.popBackStack() })
@@ -55,6 +60,7 @@ class MainActivity : ComponentActivity() {
                             listId = id,
                             onBack = { nav.popBackStack() },
                             onEdit = { nav.navigate("edit/$id") },
+                            onSources = { nav.navigate("sources") },
                         )
                     }
                     composable("edit/{id}") { entry ->

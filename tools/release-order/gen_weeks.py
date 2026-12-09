@@ -2,7 +2,7 @@
 usage: gen_weeks.py cfg_new52   (writes OUT and RULES named in the settings)"""
 import sys,re,json,collections,datetime as D,importlib
 sys.path.insert(0,'.')
-from listlib import items,key_for,ongoing,outside_books,parse_line,unrelated
+from listlib import items,key_for,ongoing,outside_books,parse_line,unrelated,uncredit_text
 C=importlib.import_module(sys.argv[1])
 text=open(C.SRC,encoding='utf-8').read()
 its=items(text)
@@ -109,6 +109,6 @@ for name,note,sel,sort in C.TAIL:
     out+=['',f'## {name}']+(['> '+note] if note else [])
     for it in group: out+=[it['title']]+['> '+n for n in it['notes']] if 'date' in it else block(it['title'])
 assert sum(1 for it in rest for name,note,sel,sort in C.TAIL if sel(it))==len(rest), 'a kept book is in no tail section'
-open(C.OUT,'w',encoding='utf-8').write('\n'.join(out)+'\n')
+open(C.OUT,'w',encoding='utf-8').write(uncredit_text('\n'.join(out))+'\n')
 json.dump(rules,open(C.RULES,'w'))
 print(len(wk),'weeks',len(months),'months',len(order),'issues in weeks',sum(len(i['issues']) for i in rest),'kept as books')

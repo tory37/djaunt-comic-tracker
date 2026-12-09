@@ -4,7 +4,7 @@ usage: scores.py [--refresh] LIST.txt...
 
 For each book in a list's outside-continuity sections, finds each of its series on Comic Book
 Roundup, reads the critic score of every issue, and writes the book's score as a note:
-"Critic score: 8.7/10 from 41 reviews on Comic Book Roundup." The score is the average of its
+"Critic score: 8.7/10 from 41 reviews." The score is the average of its
 issues' critic scores (as Comic Book Roundup scores a series), the count the reviews behind them.
 The app shows it as a badge. The list file is rewritten in place.
 
@@ -117,8 +117,8 @@ def main(args):
         def close():
             if cur is None: return
             sc=book_score(books[cur])
-            out.append('> '+(f'Critic score: {sc[0]:.1f}/10 from {sc[1]} review{"s" if sc[1]!=1 else ""} on Comic Book Roundup.'
-                              if sc else 'Critic score: none yet on Comic Book Roundup.'))
+            out.append('> '+(f'Critic score: {sc[0]:.1f}/10 from {sc[1]} review{"s" if sc[1]!=1 else ""}.'
+                              if sc else 'Critic score: none yet.'))
         for l in lines:
             if l.startswith('## '): close(); cur=None; sec=l[3:].strip()
             elif l and not l.startswith('>') and not l.startswith('#'):

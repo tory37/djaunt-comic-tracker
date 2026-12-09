@@ -34,6 +34,9 @@ Run them from this folder with Python 3.
 - `unrelated.tsv` names books left out of a list because they have nothing to do with
   the DC Universe (the Sandman Universe line, Hanna-Barbera books, Black Label books with no DC
   characters). `gen_weeks.py` drops them from the source list and `outside.tsv`.
+- `listlib.uncredit()` strips the credits the source lists carry in their notes ("Added: not on
+  Comic Book Herald's list." and the like): `gen_weeks.py` runs every note through it, because the
+  sources are named once, in `app/src/main/assets/sources.txt`. Never write a source into a note.
 - `scores.py [--refresh] LIST.txt...` gives every book in a built list's
   outside-continuity sections a critic score note, which the app shows as a
   badge: the average of its issues' critic scores on Comic Book Roundup, read

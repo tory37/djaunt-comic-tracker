@@ -14,7 +14,6 @@ EXTRA_DATES={LAZ:'2017-05-31',TTA:'2019-01-30'}
 EXTRA=[(TTA,'Mysteries of Love in Space #1')]
 DIGITAL='Released only digitally, when comic shops were closed or the print run was cancelled; first printed in the collected edition.'
 ISSUE_NOTES={
- TTA:"Added: Comic Book Treasury's list gives this name to the Lazarus Contract Special.",
  'Supergirl #41':DIGITAL, 'Supergirl #42':DIGITAL,
  'The Terrifics #28':DIGITAL, 'The Terrifics #29':DIGITAL, 'The Terrifics #30':DIGITAL,
  'Detective Comics: 80th Anniversary Giant #1':'Sold only at Walmart, from mid-March 2019.',
@@ -25,8 +24,6 @@ SOUTHLAND='#4–6 were never sold as single issues: DC cancelled them, and they 
 ISSUE_NOTES['Vigilante: Southland #4']=SOUTHLAND
 HEADER=['# DC Rebirth',
  "> The DC Rebirth era of the DC Universe in the order DC released it, week by week, from DC Universe: Rebirth #1 on May 25, 2016 to the end of Dark Nights: Death Metal in January 2021. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
- "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and DC Comics News's weekly lists for July 2019 to July 2020), with DC's own listings for the few weeks missing from both. Issues out the same week are in Comic Book Treasury's reading order.",
- "> The issues are Comic Book Treasury's complete DC Rebirth guide (https://www.comicbooktreasury.com/dc-rebirth-complete-reading-order/), with the series it skipped added. Crossovers were checked against Comic Book Herald's issue order.",
  "> Series are the 2016–2021 runs unless a year is given. Where two runs share a name, the year is given, e.g. Justice League (2018). Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2016-).",
  "> Stand-alone DC Universe stories outside continuity, such as DC Black Label books, and Injustice 2 are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: The New 52. Next: Infinite Frontier.",
@@ -68,7 +65,7 @@ def events(x):
  ('Endless Winter (Justice League titles)',)+item_span('Justice League: Endless Winter'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books (the label began in 2018), and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10, from critics' reviews of its issues.",
   lambda it: it['section'][0]!='Injustice 2', True),
  ('Injustice 2',"The alternate timeline of Injustice: Gods Among Us, in the New 52 list, carried on after the video game Injustice 2. Read it after that. The badges are critic scores, as above.",
   lambda it: it['section'][0]=='Injustice 2', False),

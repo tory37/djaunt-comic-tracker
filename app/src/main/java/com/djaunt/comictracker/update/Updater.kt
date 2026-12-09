@@ -150,7 +150,7 @@ class Updater(
         val info = context.packageManager.getPackageArchiveInfo(apk.path, 0)
             ?: throw IllegalStateException("The download isn't an app Android can read. Try again.")
         if (info.packageName != context.packageName || PackageInfoCompat.getLongVersionCode(info) <= installedCode) {
-            throw IllegalStateException("The download isn't a newer Comic Tracker. Try again later.")
+            throw IllegalStateException("The download isn't a newer Djaunt Comic Tracker. Try again later.")
         }
     }
 

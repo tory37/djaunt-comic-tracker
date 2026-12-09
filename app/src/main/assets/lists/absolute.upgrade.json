@@ -1,5 +1,5 @@
 {
- "previous": ["dd55ba678d76716eb89e56694a53c2e77bb775f5d7dfd57e79d42f5272d481fd", "d11439b70c36823edf7687b1e5fbb846ab9df374ee50c30e72a0ba41853ed55d"],
+ "previous": ["dd55ba678d76716eb89e56694a53c2e77bb775f5d7dfd57e79d42f5272d481fd", "d11439b70c36823edf7687b1e5fbb846ab9df374ee50c30e72a0ba41853ed55d", "26134c5feb3b55e1c04319d4b9e7322ff035e68f7a685ebdeb8d0252a6645c4f"],
  "rules": [
   {"key": "week of october 9 2024", "any": [["absolute batman vol 1 zoo"]]},
   {"key": "week of october 23 2024", "any": [["absolute wonder woman vol 1 last amazon"]]},

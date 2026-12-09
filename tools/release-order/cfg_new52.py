@@ -12,8 +12,6 @@ ISSUE_NOTES={
 }
 HEADER=[ '# The New 52',
  "> The New 52 era of the DC Universe in the order DC released it, week by week, from Justice League #1 on August 31, 2011 to the last delayed issues in 2017. Each line is one week of new comics (they came out on Wednesdays), with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
- "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect), with DC's own listings for the few weeks missing from the archive. Issues out the same week are in Comic Book Herald's reading order.",
- "> The issues are Comic Book Herald's New 52 list (https://www.comicbookherald.com/reading-dc-comics/new-52-reading-order/), with the series it skipped added, checked against Comic Book Treasury, Storytelling DB, Crushing Krisis and Wikipedia.",
  "> Series are the 2011–2016 runs unless a year is given. Search DC Universe Infinite for the series name and pick that run, e.g. Batman (2011-2016). Where two runs in this era share a name, the year is given, e.g. Teen Titans (2014).",
  "> Stand-alone stories outside continuity, and the Injustice: Gods Among Us series, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: Flashpoint. Next: DC Rebirth.",
@@ -63,7 +61,7 @@ def events(x):
  ('The Final Days of Superman (Superman titles)',)+item_span('Superman: The Final Days of Superman'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone DC Universe stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. (DC Black Label began in 2018 and the Elseworlds label was dormant.) The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years, picked because they won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. (DC Black Label began in 2018 and the Elseworlds label was dormant.) The badge on each book is its critic score out of 10, from critics' reviews of its issues.",
   lambda it: not it['section'][0].startswith('37.1'), True),
  ('Injustice: Gods Among Us',"Set in the world of the Injustice video game, where Superman becomes a tyrant. Not part of the main story, but a big part of DC's output during the New 52. The badges are critic scores, as above.",
   lambda it: it['section'][0].startswith('37.1'), False),

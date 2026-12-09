@@ -235,6 +235,7 @@ fun ListScreen(
     listId: String,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onSources: () -> Unit = {},
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val stored = state.lists.firstOrNull { it.id == listId }
@@ -364,6 +365,11 @@ fun ListScreen(
                                     DropdownMenuItem(text = { Text("Share as text") }, onClick = {
                                         menuOpen = false; shareText(context, list.title, stored.text)
                                     })
+                                    if (stored.builtIn != null) {
+                                        DropdownMenuItem(text = { Text("Sources") }, onClick = {
+                                            menuOpen = false; onSources()
+                                        })
+                                    }
                                     if (stored.builtIn != null) {
                                         HorizontalDivider()
                                         DropdownMenuItem(text = { Text("Reset to original list") }, onClick = {

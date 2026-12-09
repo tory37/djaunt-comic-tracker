@@ -65,7 +65,7 @@ import com.djaunt.comictracker.ui.theme.ComicFab
 import com.djaunt.comictracker.ui.theme.ComicMenu
 import com.djaunt.comictracker.ui.theme.ComicPanel
 import com.djaunt.comictracker.ui.theme.ComicProgressBar
-import com.djaunt.comictracker.ui.theme.ComicTitle
+import com.djaunt.comictracker.ui.theme.DjauntTitle
 import com.djaunt.comictracker.ui.theme.ComicTopBar
 import com.djaunt.comictracker.ui.theme.comicPage
 import androidx.compose.foundation.layout.size
@@ -89,6 +89,7 @@ fun HomeScreen(
     onSync: () -> Unit = {},
     updateLabel: String = "Check for updates",
     onUpdates: () -> Unit = {},
+    onSources: () -> Unit = {},
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -134,7 +135,7 @@ fun HomeScreen(
                     repo.importBackup(text)
                 }
             }
-            toast(if (result.isSuccess) "Backup restored" else "That file isn't a Comic Tracker backup")
+            toast(if (result.isSuccess) "Backup restored" else "That file isn't a Djaunt Comic Tracker backup")
         }
     }
 
@@ -143,7 +144,7 @@ fun HomeScreen(
         containerColor = Color.Transparent,
         topBar = {
             ComicTopBar(
-                title = { ComicTitle("Comic Tracker", style = MaterialTheme.typography.headlineMedium) },
+                title = { DjauntTitle("Comic Tracker") },
                 actions = {
                     if (syncStatus != null) {
                         IconButton(onClick = onSync) {
@@ -165,6 +166,9 @@ fun HomeScreen(
                             })
                             DropdownMenuItem(text = { Text("List format help") }, onClick = {
                                 menuOpen = false; showHelp = true
+                            })
+                            DropdownMenuItem(text = { Text("Sources") }, onClick = {
+                                menuOpen = false; onSources()
                             })
                             HorizontalDivider()
                             DropdownMenuItem(text = { Text(updateLabel) }, onClick = {

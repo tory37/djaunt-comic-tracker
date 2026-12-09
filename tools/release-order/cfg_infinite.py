@@ -10,8 +10,6 @@ ISSUE_NOTES={
 }
 HEADER=['# Infinite Frontier',
  "> The Infinite Frontier era of the DC Universe in the order DC released it, week by week, from Future State in January 2021 to Lazarus Planet in 2023. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
- "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect), with DC's own forecasts for the one week missing. Issues out the same week are in Comic Book Treasury's reading order.",
- "> The issues are Comic Book Treasury's complete Infinite Frontier guide (https://www.comicbooktreasury.com/infinite-frontier-reading-order/) and its Future State guide, with gaps filled. Crossovers follow Comic Book Herald's issue order where it gives one.",
  "> Batman, Detective Comics, Action Comics, Nightwing, Wonder Woman, The Flash, Catwoman, Justice League and Superman carry on from DC Rebirth, e.g. Batman (2016) and Superman (2018). Other series are the runs that started in 2021–2022, e.g. Harley Quinn (2021).",
  "> Stand-alone DC Universe stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: DC Rebirth. Next: Dawn of DC.",
@@ -37,6 +35,6 @@ def events(x):
  ('Lazarus Planet: Revenge of the Gods',)+item_span('Lazarus Planet: Revenge of the Gods'),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10, from critics' reviews of its issues.",
   lambda it: True, True),
 ]

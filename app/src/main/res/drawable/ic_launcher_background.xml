@@ -1,14 +1,10 @@
+<!-- The night blue behind the dragon, as in the app's mastheads. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Night sky -->
     <path
         android:fillColor="#FF0A1020"
         android:pathData="M0,0 L108,0 L108,108 L0,108 Z" />
-    <!-- Blue streak -->
-    <path
-        android:fillColor="#FF0476F2"
-        android:pathData="M0,92 L108,36 L108,58 L0,114 Z" />
 </vector>

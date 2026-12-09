@@ -33,7 +33,9 @@ h1, h2, h3, .brand span, .btn, .era-n, .when, .toc a, .crumbs, .facts b, .score,
 .top { position: sticky; top: 0; z-index: 10; background: var(--night); border-bottom: 3px solid var(--accent); }
 .top-in { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--on-night); text-decoration: none; font-size: 28px; }
-.brand img { border-radius: 6px; }
+.brand .dragon { width: 40px; height: 36px; color: var(--accent-hi); flex: none; }
+.brand .names { display: flex; flex-direction: column; gap: 4px; line-height: 1; }
+.brand .wordmark { width: 88px; height: 10px; color: var(--on-night); }
 
 /* panels and buttons */
 .panel { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--era);
@@ -159,3 +161,10 @@ h1, h2, h3, .brand span, .btn, .era-n, .when, .toc a, .crumbs, .facts b, .score,
   .hero { background: #fff; color: #000; clip-path: none; }
   .hero h1, .hero .lede { color: #000; }
 }
+
+/* sources page */
+.sources h2 { font-size: 30px; margin: 22px 0 4px; border-left: 4px solid var(--accent); padding-left: 10px; line-height: 1.1; }
+.sources h2:first-of-type { margin-top: 18px; }
+.sources p, .sources li { max-width: 72ch; overflow-wrap: anywhere; }
+.sources ul { padding-left: 24px; margin: 6px 0; }
+.sources li { margin: 4px 0; }

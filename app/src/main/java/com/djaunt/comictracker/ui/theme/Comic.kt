@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djaunt.comictracker.R
 import kotlin.math.ceil
 
 // ---------------------------------------------------------------------------
@@ -212,6 +214,33 @@ fun ComicTitle(
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )
+}
+
+/**
+ * The app's name in the masthead: the Djaunt dragon in the theme's blue, the Djaunt wordmark above
+ * [name]. The logo comes from the Djaunt branding repo as it is (its one-colour version), never redrawn.
+ */
+@Composable
+fun DjauntTitle(name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painterResource(R.drawable.djaunt_dragon),
+            contentDescription = null,
+            tint = Comic.colors.accentBright,
+            modifier = Modifier.size(width = 38.dp, height = 34.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Icon(
+                painterResource(R.drawable.djaunt_wordmark),
+                contentDescription = "Djaunt",
+                tint = Comic.colors.onMasthead,
+                modifier = Modifier.size(width = 84.dp, height = 9.dp),
+            )
+            Spacer(Modifier.height(3.dp))
+            ComicTitle(name, style = MaterialTheme.typography.headlineSmall)
+        }
+    }
 }
 
 /** The night-sky masthead: a blue glow in the corner, faint streaks, and a coloured rule under it. */

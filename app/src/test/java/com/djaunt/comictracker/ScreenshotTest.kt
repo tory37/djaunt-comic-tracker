@@ -128,6 +128,9 @@ class ScreenshotTest {
     }
 
     @Test
+    fun sources() = shot("13-sources") { com.djaunt.comictracker.ui.SourcesScreen {} }
+
+    @Test
     fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }
 
     @Test

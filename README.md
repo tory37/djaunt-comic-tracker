@@ -1,4 +1,4 @@
-# Comic Tracker
+# Djaunt Comic Tracker
 
 An Android app for working through comic reading orders, with lists that are
 easy to customise: every list is just plain text, one comic per line.
@@ -52,7 +52,9 @@ Wikipedia's list of collected editions), and
 [Comic Book Treasury](https://www.comicbooktreasury.com)'s era guides from DC
 Rebirth on, with issue-by-issue orders for crossovers from Comic Book Herald or
 Comic Book Treasury's event guides, and Comic Book Herald for DC All In's Act
-II. Each list's notes at the top name its sources.
+II. The lists themselves don't credit their sources line by line: they're named once, in
+`app/src/main/assets/sources.txt`, which the app shows as its Sources screen (in the menu) and
+the website as its Sources page. Update that file when a source changes.
 
 From the New 52 on, each list also has the era's DC Universe stories outside
 the main continuity, at the end of the list as books: DC Black Label and DC
@@ -216,6 +218,12 @@ website) built from small Compose pieces in
 [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) for headings and
 [Barlow](https://github.com/jpt/barlow) for text, both under the
 SIL Open Font License (copies in `app/src/main/assets/licenses/`).
+
+Brand: it's a Djaunt app. The dragon and the wordmark come unchanged from the
+[Djaunt branding repo](https://github.com/tory37/djaunt-branding) (`brand/logo/`, the one-colour
+versions), coloured to match the app's blue: as Android vector drawables in
+`app/src/main/res/drawable/` (`djaunt_dragon`, `djaunt_wordmark`, the launcher icon) and as SVGs
+in `site/logo/`, which the website inlines so CSS colours them.
 
 Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose,
 kotlinx.serialization, OkHttp (for the GitHub API). Lists and progress are

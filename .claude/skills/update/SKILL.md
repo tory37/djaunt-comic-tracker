@@ -36,7 +36,8 @@ python3 -I find_new.py --write
 ## 3. Decide the new books
 
 For each `NEW` line, decide where it belongs, add it to `ongoing.tsv` as
-`list<TAB>Series Name #N<TAB>note` (the note is optional and shows under the week), or skip it.
+`list<TAB>Series Name #N<TAB>note` (the note is optional and shows under the week; it never names a source site, since
+those are credited once, in `app/src/main/assets/sources.txt`), or skip it.
 Once a series is in `ongoing.tsv`, its later issues come as `NEXT` automatically.
 
 - **DC All In**: new ongoing series and minis set in the main DC Universe, crossover tie-ins,

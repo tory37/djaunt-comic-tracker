@@ -93,3 +93,34 @@ def unrelated(list_id, path='unrelated.tsv'):
     if not os.path.exists(path): return set()
     return {l.split('\t')[1] for l in open(path,encoding='utf-8')
             if l.strip() and not l.startswith('#') and l.split('\t')[0]==list_id}
+
+
+# The lists name their sources in one place, the app's and website's Sources page
+# (app/src/main/assets/sources.txt), not in each line's notes. These patterns strip the credits the
+# source lists carry into their notes.
+CREDITS = [
+    (re.compile(r"Added: not on [^.]*?'s list\.\s*"), ''),
+    (re.compile(r",? placed here by Comic Book Herald\."), '.'),
+    (re.compile(r"#\d+ on CBR's top 100 comics of (\d{4})\."), r'One of the best comics of \1.'),
+    (re.compile(r"On (?:Comic Book Herald|CBR)'s (?:list of the )?(?:\d+ )?best DC comics of (\d{4})\."), r'One of the best DC comics of \1.'),
+    (re.compile(r"(Critic score: [^\n]*?) on Comic Book Roundup\."), r'\1.'),
+]
+
+
+def uncredit(note):
+    """A note without the source credits in CREDITS, or '' if nothing else is left."""
+    for pat, rep in CREDITS:
+        note = pat.sub(rep, note)
+    return note.strip()
+
+
+def uncredit_text(text):
+    """A list's text with every note run through uncredit(), and notes left empty dropped."""
+    out = []
+    for l in text.split('\n'):
+        if l.startswith('> '):
+            n = uncredit(l[2:])
+            if not n: continue
+            l = '> ' + n
+        out.append(l)
+    return '\n'.join(out)

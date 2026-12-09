@@ -45,7 +45,7 @@ NOTES="Built from $(git log -1 --format='%h: %s')
 Install: open comic-tracker.apk on your Android phone (allow \"Install unknown apps\" if asked). It installs over earlier versions and keeps your progress."
 
 RELEASE_ID="$(gh api "repos/$REPO/releases" \
-  -f tag_name="$TAG" -f target_commitish="$SHA" -f name="Comic Tracker $VERSION" \
+  -f tag_name="$TAG" -f target_commitish="$SHA" -f name="Djaunt Comic Tracker $VERSION" \
   -f body="$NOTES" -f make_latest=true --jq .id)"
 
 gh api --method POST \

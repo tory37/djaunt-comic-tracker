@@ -1,0 +1,28 @@
+Every list here is our own. No single source has every DC comic in the week it came out and in a good order to read, so each list puts several together. This is the one place that says where each part comes from, and which source wins when they disagree.
+
+## When each comic came out
+Every list is in DC's release order, one line per week of new comics. The weeks come from what comic shops actually got each week:
+- ComicList's weekly DC shipping lists, archived on GoCollect (https://www.gocollect.com), up to February 2026.
+- DC Comics News's weekly lists (https://dccomicsnews.com), for July 2019 to July 2020, which the archive is missing.
+- Comic Book Roundup's weekly DC release pages (https://comicbookroundup.com), for other weeks the archive is missing and everything since February 2026.
+- DC's own listings and forecasts, for the few weeks none of those have, and for free comics and store exclusives that shops' lists leave out.
+When they disagree, the shops' lists win: they show when a comic was really on sale, not when it was planned. Issues that were never sold on their own, because they were cancelled or released only digitally, are in the week they first came out, with a note.
+
+## Which issues, and in what order
+The issues in each era, and the order to read the ones that came out in the same week, come from reading guides:
+- Flashpoint and The New 52: Comic Book Herald (https://www.comicbookherald.com). For the New 52, the series it skips were added after checking it against Comic Book Treasury, Storytelling DB, Crushing Krisis, Comic Book Reading Orders and Wikipedia's lists of collected editions.
+- DC Rebirth, Infinite Frontier, Dawn of DC, the first act of DC All In and the Absolute Universe: Comic Book Treasury's era guides (https://www.comicbooktreasury.com), with the series they skip added.
+- Crossovers: the issue-by-issue orders from Comic Book Herald or Comic Book Treasury's event guides.
+- DC All In's second act, the Next Level: Comic Book Herald.
+How they're put together: the release week always comes from the shipping lists above, and a guide's order is kept only within a week. So a tie-in never comes before the issues that came out ahead of it, even where a guide puts it earlier. Series that belong in an era but are missing from its guide are added in the weeks they came out. DC All In and the Absolute Universe are still coming out, so each update adds the new weeks, with new issues of their series and new series that belong in them. Books with nothing to do with the DC Universe, such as the Sandman Universe line and the Hanna-Barbera books, are left out.
+
+## Stories outside continuity
+From the New 52 on, each list ends with the era's stand-alone DC stories as books: DC Black Label and DC Elseworlds books, and other books outside continuity that won or were nominated for awards such as the Eisners, made best-of-the-year lists (CBR, Comic Book Herald and others), or were very well reviewed.
+
+## Critic scores
+The badge on each of those books is its critic score out of 10, from Comic Book Roundup (https://comicbookroundup.com): the average of its issues' critic scores. Green is 8 or more, gold 6 or more, red below 6. The number of reviews behind a score is in the book's details.
+
+## Reading the issues
+The links on each issue search DC Universe Infinite (https://www.dcuniverseinfinite.com), DC's reading app. The lists work just as well with print issues or any other store.
+
+This app and website aren't affiliated with DC or any of these sites. DC characters and titles are trademarks of DC Comics.

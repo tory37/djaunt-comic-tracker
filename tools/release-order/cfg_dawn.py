@@ -9,8 +9,6 @@ ISSUE_NOTES={
 }
 HEADER=['# Dawn of DC',
  "> The Dawn of DC era of the DC Universe in the order DC released it, week by week, from the stories leading into it in late 2022 to Absolute Power in 2024. Each line is one week of new comics, with its issues in a note to read in order on DC Universe Infinite or anywhere else.",
- "> Release weeks are from comic shops' weekly shipping lists (ComicList, archived on GoCollect, and Comic Book Roundup), with DC's own dates for free comics. Issues out the same week are in Comic Book Treasury's reading order.",
- "> The issues are Comic Book Treasury's Dawn of DC guide (https://www.comicbooktreasury.com/dawn-of-dc-reading-order/), with gaps filled. Crossovers follow its issue-by-issue guides for each event.",
  "> Batman, Detective Comics, Action Comics, Nightwing, Catwoman, Harley Quinn, Poison Ivy and Batman/Superman: World's Finest carry on from Infinite Frontier. Superman, Wonder Woman, The Flash, Green Lantern, Green Arrow, Shazam!, Titans, Blue Beetle, Birds of Prey and Batman and Robin are new runs that started in 2023.",
  "> Stand-alone DC Universe stories outside continuity, such as DC Black Label books, are at the end as books. They don't affect the main story, so they can be read at any time or skipped.",
  "> Previously: Infinite Frontier. Next: DC All In.",
@@ -32,6 +30,6 @@ def events(x):
  ('Absolute Power',)+span(lambda i:ser(i).startswith('Absolute Power') and 'FCBD' not in i),
 ]
 TAIL=[
- ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books and, from 2024, DC Elseworlds books, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10: the average of its issues' critic scores on Comic Book Roundup.",
+ ('Outside Continuity',"Stand-alone DC Universe stories from the same years: DC Black Label books and, from 2024, DC Elseworlds books, and other books outside continuity that won or were nominated for awards, made best-of-the-year lists or were very well reviewed. Each is one book, listed in the order it started coming out. The badge on each book is its critic score out of 10, from critics' reviews of its issues.",
   lambda it: True, True),
 ]

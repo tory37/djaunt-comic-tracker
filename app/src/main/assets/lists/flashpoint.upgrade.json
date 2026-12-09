@@ -1,5 +1,5 @@
 {
- "previous": ["67c87ba4bc421459d7080b4246f126ed48e7bc1b6c30156b20c08563ec07060c", "01db9e1105cddcf5d2dc486b797ad2fa6dec6b731b8a5660ad674a2d67098501", "2b66e9abea64951137a55985847af18d79e056f9486f7a754f786d4fb366ae1c", "d6a84bb95e4be8d723a1d456d7f8b5211dae982adbee5ef5c7dffdfb54937fc2", "ecdea8bc5d9ebeffcca091d2693bd6780f0957d97f9140fe9da63a7154e63a90", "8410b05d1c78e7dbb263ced50fb5bc2588dd9e17df2fb2e858862be2ddb8a3bf"],
+ "previous": ["67c87ba4bc421459d7080b4246f126ed48e7bc1b6c30156b20c08563ec07060c", "01db9e1105cddcf5d2dc486b797ad2fa6dec6b731b8a5660ad674a2d67098501", "2b66e9abea64951137a55985847af18d79e056f9486f7a754f786d4fb366ae1c", "d6a84bb95e4be8d723a1d456d7f8b5211dae982adbee5ef5c7dffdfb54937fc2", "ecdea8bc5d9ebeffcca091d2693bd6780f0957d97f9140fe9da63a7154e63a90", "8410b05d1c78e7dbb263ced50fb5bc2588dd9e17df2fb2e858862be2ddb8a3bf", "5be73076c1e8c10f27e2167444c86b407b6426ca92bf6f81c93e40645e44e1f2"],
  "rules": [
   {"key": "week of may 11 2011", "any": [["flashpoint #1"], ["flashpoint part 2 flashpoint event begins"]]},
   {"key": "week of may 18 2011", "any": [["booster gold vol 2 #44"], ["flashpoint part 3 world of flashpoint"]]},

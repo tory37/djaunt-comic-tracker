@@ -117,7 +117,7 @@ private fun InstallDialog(
         InstallStatus.Installing -> ComicAlertDialog(
             onDismissRequest = onClose,
             title = { Text("Installing ${info.versionName}") },
-            text = { Text("If Android asks whether to update Comic Tracker, tap Update. The app closes and reopens as the new version.") },
+            text = { Text("If Android asks whether to update Djaunt Comic Tracker, tap Update. The app closes and reopens as the new version.") },
             confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
         )
         InstallStatus.NeedsPermission -> ComicAlertDialog(
@@ -125,7 +125,7 @@ private fun InstallDialog(
             title = { Text("One-time setup") },
             text = {
                 Text(
-                    "Android needs your OK before Comic Tracker can install its own updates. " +
+                    "Android needs your OK before Djaunt Comic Tracker can install its own updates. " +
                         "Tap Open settings, turn on “Allow from this source”, then come back here and the update carries on."
                 )
             },

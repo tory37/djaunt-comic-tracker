@@ -18,7 +18,7 @@ SITE = os.path.dirname(os.path.abspath(__file__))
 REPO = 'tory37/djaunt-comic-tracker'
 BASE = os.environ.get('SITE_BASE') or f'https://{REPO.split("/")[0]}.github.io/{REPO.split("/")[1]}/'
 APK = f'https://github.com/{REPO}/releases/latest/download/comic-tracker.apk'
-APP = 'Comic Tracker'
+APP = 'Djaunt Comic Tracker'
 
 # The lists in reading order, each with its page name (the words people search for) and a short blurb.
 ERAS = [
@@ -112,9 +112,24 @@ def score_html(notes):
         if m:
             v = float(m.group(1)); cls = 'great' if v >= 8 else 'fine' if v >= 6 else 'poor'
             rev = f' from {m.group(2)} reviews' if m.group(2) else ''
-            return (f'<span class="score {cls}" title="Critic score {v:.1f} out of 10{rev} on Comic Book Roundup">'
+            return (f'<span class="score {cls}" title="Critic score {v:.1f} out of 10{rev}">'
                     f'{v:.1f}<span class="sr"> out of 10{rev}</span></span>')
     return ''
+
+
+def sources_html(text):
+    """The app's sources.txt as HTML: "## " headings, "- " bullet lists and paragraphs."""
+    out, bullets = [], []
+    def flush():
+        if bullets: out.append('<ul>' + ''.join(f'<li>{linkify(b)}</li>' for b in bullets) + '</ul>'); bullets.clear()
+    for l in text.splitlines():
+        l = l.strip()
+        if l.startswith('- '): bullets.append(l[2:]); continue
+        flush()
+        if l.startswith('## '): out.append(f'<h2>{esc(l[3:])}</h2>')
+        elif l: out.append(f'<p>{linkify(l)}</p>')
+    flush()
+    return '\n'.join(out)
 
 
 def issues_html(issues):
@@ -233,6 +248,14 @@ def cta(small=False):
             f'<a href="{BASE}#install">How to install</a></p></div>')
 
 
+def logo(name, cls):
+    """A Djaunt logo file from site/logo (copied as-is from the djaunt-branding repo), inline so CSS can colour it."""
+    svg = open(os.path.join(SITE, 'logo', name + '.svg'), encoding='utf-8').read()
+    svg = re.sub(r'<title>.*?</title>\s*', '', svg, flags=re.S)
+    svg = re.sub(r' role="img" aria-label="[^"]*"', '', svg)
+    return re.sub(r'\s+', ' ', svg.replace('<svg ', f'<svg class="{cls}" aria-hidden="true" focusable="false" ', 1)).strip()
+
+
 def page(path, title, desc, body, jsonld, extra_head='', era=None):
     canon = BASE + path
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in jsonld)
@@ -259,7 +282,7 @@ def page(path, title, desc, body, jsonld, extra_head='', era=None):
 </head>
 <body{f' style="--era:{era}"' if era else ''}>
 <header class="top"><div class="wrap top-in">
-<a class="brand" href="{BASE}"><img src="{BASE}icon.svg" alt="" width="36" height="36"><span>DC Reading Orders</span></a>
+<a class="brand" href="{BASE}">{logo('djaunt-icon', 'dragon')}<span class="names">{logo('djaunt-wordmark', 'wordmark')}<span><span class="sr">Djaunt </span>DC Reading Orders</span></span></a>
 <a class="btn btn-top" href="{APK}" rel="nofollow">Get the app</a>
 </div></header>
 <main class="wrap">
@@ -267,9 +290,7 @@ def page(path, title, desc, body, jsonld, extra_head='', era=None):
 </main>
 <footer class="foot"><div class="wrap">
 <p>The same lists as the free <a href="{BASE}#install">{APP}</a> Android app, built from
-<a href="https://github.com/{REPO}">its open source</a>. Release weeks come from comic shops' weekly
-shipping lists; critic scores from <a href="https://comicbookroundup.com" rel="noopener">Comic Book Roundup</a>.
-Issue links search <a href="https://www.dcuniverseinfinite.com" rel="noopener">DC Universe Infinite</a>.</p>
+<a href="https://github.com/{REPO}">its open source</a>. Where the lists come from: <a href="{BASE}sources/">Sources</a>.</p>
 <p>Not affiliated with DC. DC characters and titles are trademarks of DC Comics.</p>
 </div></footer>
 <script src="{BASE}site.js" defer></script>
@@ -334,7 +355,7 @@ def build(out):
 <ul class="facts">{''.join(facts)}</ul>
 {cta()}
 </div>
-<details class="about panel"><summary>About this list</summary>{intro}<p class="updated">Updated <time datetime="{mod}">{mod}</time>.</p></details>
+<details class="about panel"><summary>About this list</summary>{intro}<p>Where it comes from: <a href="{BASE}sources/">Sources</a>.</p><p class="updated">Updated <time datetime="{mod}">{mod}</time>.</p></details>
 {toc_html(lst)}
 <div class="filter"><label for="q">Find a comic</label><input id="q" type="search" placeholder="e.g. Batman #50" autocomplete="off"><span id="qn" aria-live="polite"></span></div>
 {body_html(lst)}
@@ -372,7 +393,7 @@ with crossovers already slotted in and the best stand-alone books scored by crit
 <p>A comic shop's week is the closest thing to the order DC meant: every series moving forward together, crossovers
 landing when they're supposed to, and no guessing which issue of which book comes next. These lists put every issue
 of each era in the week it came out, using the weekly shipping lists shops received, with issues out the same week
-in a recommended reading order.</p>
+in a recommended reading order. The <a href="{BASE}sources/">Sources</a> page says where each part comes from.</p>
 <p>Stand-alone DC Universe stories outside continuity, DC Black Label and Elseworlds books among them, sit at the end of
 each era as books, each with a critic score out of 10 so you can pick the best.</p>
 </section>
@@ -385,7 +406,7 @@ year and event, jump to what's up next, and open any issue on DC Universe Infini
 <li>Later updates install over it and keep your progress.</li></ol>
 {cta(True)}
 </section>'''
-    site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'DC Comics Reading Orders', 'url': BASE}
+    site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Djaunt DC Reading Orders', 'url': BASE}
     app = {'@context': 'https://schema.org', '@type': 'MobileApplication', 'name': APP, 'operatingSystem': 'Android',
            'applicationCategory': 'LifestyleApplication', 'downloadUrl': APK, 'url': BASE + '#install',
            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
@@ -393,6 +414,16 @@ year and event, jump to what's up next, and open any issue on DC Universe Infini
     itemlist = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'DC Comics reading orders',
                 'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'name': f'{e[2]} reading order',
                                      'url': f'{BASE}{e[1]}/'} for n, e in enumerate(eras)]}
+    src = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'sources.txt')
+    os.makedirs(os.path.join(out, 'sources'))
+    open(os.path.join(out, 'sources', 'index.html'), 'w', encoding='utf-8').write(
+        page('sources/', 'Sources: How the DC Reading Orders Are Made',
+             'Where the DC reading orders come from: release weeks from comic shops\' shipping lists, reading '
+             'guides for which issues and their order, and critic scores.',
+             f'''<nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}">DC reading orders</a> › <span>Sources</span></nav>
+<div class="hero panel"><h1>Sources</h1></div>
+<div class="panel sources">{sources_html(open(src, encoding='utf-8').read())}</div>''', []))
+    urls.append((f'{BASE}sources/', updated(src)))
     home_mod = max(u[1] for u in urls)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
         page('', 'DC Comics Reading Order, Week by Week: Flashpoint to DC All In', desc, body, [site, app, itemlist],
