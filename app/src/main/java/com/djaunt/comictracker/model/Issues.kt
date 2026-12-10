@@ -1,5 +1,7 @@
 package com.djaunt.comictracker.model
 
+import java.util.concurrent.ConcurrentHashMap
+
 /**
  * Single issues, as opposed to lines. A line of a release-order list is a whole week, so its
  * read mark covers all of that week's issues. Following one series marks issues one at a time:
@@ -11,10 +13,23 @@ object Issues {
     /** Starts the progress key of an issue read on its own. Line keys never start with it. */
     const val PREFIX = "~"
 
-    fun key(issue: String): String = PREFIX + ListFormat.keyFor(issue)
+    fun key(issue: String): String = cached(keys, issue) { PREFIX + ListFormat.keyFor(it) }
 
     /** The issues a line stands for: the ones its notes list, or the line itself (a book listing none). */
-    fun of(item: Item): List<String> = IssueNotes.issues(item).ifEmpty { listOf(item.title) }
+    fun of(item: Item): List<String> = cached(issues, item) { IssueNotes.issues(it).ifEmpty { listOf(it.title) } }
+
+    // Pace, the timeline and badges look at every issue of every list each time something is
+    // marked read: these are worked out once per issue and line, not every time.
+    private val keys = ConcurrentHashMap<String, String>()
+    private val issues = ConcurrentHashMap<Item, List<String>>()
+
+    private fun <K : Any, V : Any> cached(map: ConcurrentHashMap<K, V>, key: K, make: (K) -> V): V {
+        map[key]?.let { return it }
+        if (map.size > MAX_CACHED) map.clear() // lists edited many times over: start afresh
+        return make(key).also { map[key] = it }
+    }
+
+    private const val MAX_CACHED = 100_000
 
     /**
      * "Batman (2016) #12" → "Batman (2016)". A DC Rebirth one-shot that starts a run belongs to it:

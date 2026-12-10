@@ -7,10 +7,11 @@ object Search {
     data class Hit(val listId: String, val item: Item, val issue: String?, val exact: Boolean)
 
     private val yearRegex = Regex("""\s*\(\d{4}[^)]*\)""")
+    private val brackets = Regex("[().]")
 
     /** "Batman (2016) #50" → "batman 2016 50", so the query needn't have the "#" or brackets. */
     fun normalize(text: String): String =
-        ListFormat.keyFor(text).replace("#", " ").replace(Regex("[().]"), " ").split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+        ListFormat.keyFor(text).replace("#", " ").replace(brackets, " ").split(' ').filter { it.isNotEmpty() }.joinToString(" ")
 
     /**
      * Whether [text] (normalized) contains [query] (normalized) starting at a word. A query that ends

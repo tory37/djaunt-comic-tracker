@@ -37,7 +37,7 @@ object Insights {
             for (item in l.list.items.distinctBy { it.key }) {
                 for (issue in Issues.of(item)) {
                     val t = Issues.readAt(item, issue, l.read) ?: continue
-                    first.merge(ListFormat.keyFor(issue), t, ::minOf)
+                    first.merge(Issues.key(issue), t, ::minOf)
                 }
             }
         }

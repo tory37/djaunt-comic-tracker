@@ -3,6 +3,14 @@ package com.djaunt.comictracker.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -123,9 +131,12 @@ fun HomeScreen(
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     // When each era should be finished at the current pace, for its card.
-    val lists = remember(state) { repo.progressOf(state) }
-    val timeline = remember(lists) { Insights.timeline(lists, BuiltInLists.ids, System.currentTimeMillis()) }
-    val badges = remember(lists) { Insights.badges(lists, BuiltInLists.ids) }
+    // Pace, the timeline and badges look at every issue of every list: they're worked out off the
+    // main thread, so ticking an issue shows at once (the first time, before anything's drawn, here).
+    val stats by produceState(remember { stats(repo, state) }, state) {
+        value = withContext(Dispatchers.Default) { stats(repo, state) }
+    }
+    val (timeline, badges) = stats
     // The list on the "now reading" card: the one read last, unless another was picked from its chips.
     val reading = remember(state) { readingOrder(repo, state) }
     var pinned by rememberSaveable { mutableStateOf<String?>(null) }
@@ -276,6 +287,14 @@ fun HomeScreen(
     }
 }
 
+private fun stats(repo: Repository, state: AppState): Pair<Insights.Timeline, List<Insights.Badge>> {
+    val lists = repo.progressOf(state)
+    return Insights.timeline(lists, BuiltInLists.ids, System.currentTimeMillis()) to Insights.badges(lists, BuiltInLists.ids)
+}
+
+/** How long a week just finished stays on the "now reading" card, all ticked. */
+private const val HOLD_MILLIS = 900L
+
 /** How many issues of a big week the "now reading" card shows before "Show all". */
 private const val SHOWN_ISSUES = 5
 
@@ -316,23 +335,30 @@ private fun NowReadingPanel(
 ) {
     val c = Comic.colors
     val list = repo.parsed(stored)
-    val next = list.upNext(read) ?: return
+    // A week just finished stays a moment, all ticked, before the next one takes its place.
+    var hold by remember(stored.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(hold) {
+        if (hold != null) {
+            delay(HOLD_MILLIS)
+            hold = null
+        }
+    }
+    val current = hold?.let { k -> list.items.firstOrNull { it.key == k } } ?: list.upNext(read) ?: return
     val progress = list.progress(read)
     val running = remember(list) { Crossovers.running(list) }
-    val then = remember(list, read) {
-        list.items.dropWhile { it.key != next.key }.drop(1).firstOrNull { it.key !in read }
-    }
     val color = Comic.eraColor(stored.builtIn) ?: c.accent
-    val issues = Issues.of(next)
-    // A book with no issues listed is just its own line: no list of one to tick.
-    val showIssues = !(issues.size == 1 && issues[0] == next.title)
-    val issuesRead = issues.count { Issues.isRead(next, it, read) }
 
-    fun toggle(issue: String) {
-        val was = Issues.isRead(next, issue, read)
-        repo.markIssues(stored.id, listOf(next to issue), !was)
-        if (!was && issues.all { it == issue || Issues.isRead(next, it, read) }) {
-            onDone(next) { repo.markIssues(stored.id, listOf(next to issue), false) }
+    fun finished(item: Item, undo: () -> Unit) {
+        hold = item.key
+        onDone(item) { hold = null; undo() }
+    }
+
+    fun toggle(item: Item, issue: String) {
+        val issues = Issues.of(item)
+        val was = Issues.isRead(item, issue, read)
+        repo.markIssues(stored.id, listOf(item to issue), !was)
+        if (!was && issues.all { it == issue || Issues.isRead(item, it, read) }) {
+            finished(item) { repo.markIssues(stored.id, listOf(item to issue), false) }
         }
     }
 
@@ -373,103 +399,118 @@ private fun NowReadingPanel(
             )
         }
 
-        // Up next.
-        Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
-            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(next.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val crossovers = running[next.key].orEmpty()
-            if (crossovers.isNotEmpty()) {
-                FlowRow(
-                    Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    crossovers.forEach { ComicTag("★ ${it.uppercase()}", color = c.gold, contentColor = c.masthead) }
-                }
-            }
-            if (showIssues) {
-                if (issues.size > 1) {
-                    Text(
-                        "$issuesRead of ${issues.size} issues read",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-                // A big week shows the next few to read; the rest on request.
-                var expanded by remember(next.key) { mutableStateOf(false) }
-                val long = issues.size > SHOWN_ISSUES
-                val shown = if (long && !expanded) {
-                    issues.filter { !Issues.isRead(next, it, read) }.take(SHOWN_ISSUES)
-                } else {
-                    issues
-                }
-                Spacer(Modifier.height(4.dp))
-                shown.forEach { issue ->
-                    val done = Issues.isRead(next, issue, read)
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .toggleable(value = done, role = Role.Checkbox, onValueChange = { toggle(issue) }),
-                        verticalAlignment = Alignment.CenterVertically,
+        // Up next: slides over to the next week once this one's read.
+        AnimatedContent(
+            targetState = current,
+            contentKey = { it.key },
+            transitionSpec = { (slideInHorizontally { it / 4 } + fadeIn()) togetherWith fadeOut() },
+            label = "up next",
+        ) { next ->
+            val issues = Issues.of(next)
+            // A book with no issues listed is just its own line: no list of one to tick.
+            val showIssues = !(issues.size == 1 && issues[0] == next.title)
+            val issuesRead = issues.count { Issues.isRead(next, it, read) }
+            val then = list.items.dropWhile { it.key != next.key }.drop(1).firstOrNull { it.key !in read }
+            Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+                Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(next.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val crossovers = running[next.key].orEmpty()
+                if (crossovers.isNotEmpty()) {
+                    FlowRow(
+                        Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        ComicCheckbox(done, onClick = null, modifier = Modifier.size(34.dp))
-                        Spacer(Modifier.width(4.dp))
+                        crossovers.forEach { ComicTag("★ ${it.uppercase()}", color = c.gold, contentColor = c.masthead) }
+                    }
+                }
+                if (showIssues) {
+                    if (issues.size > 1) {
                         Text(
-                            issue,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (done) FontWeight.Normal else FontWeight.SemiBold,
-                            color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                            textDecoration = if (done) TextDecoration.LineThrough else null,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            "$issuesRead of ${issues.size} issues read",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                    // A big week shows the next few to read; the rest on request.
+                    var expanded by remember(next.key) { mutableStateOf(false) }
+                    val long = issues.size > SHOWN_ISSUES
+                    // Once shown, an issue stays (crossed out when ticked) rather than jumping away.
+                    val seen = remember(next.key) { mutableSetOf<String>() }
+                    val shown = if (long && !expanded) {
+                        val unread = issues.filter { !Issues.isRead(next, it, read) }.take(SHOWN_ISSUES).toSet()
+                        issues.filter { it in seen || it in unread }.also { seen += it }
+                    } else {
+                        issues
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    shown.forEach { issue ->
+                        val done = Issues.isRead(next, issue, read)
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .toggleable(value = done, role = Role.Checkbox, onValueChange = { toggle(next, issue) }),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ComicCheckbox(done, onClick = null, modifier = Modifier.size(34.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                issue,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (done) FontWeight.Normal else FontWeight.SemiBold,
+                                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                textDecoration = if (done) TextDecoration.LineThrough else null,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (long) {
+                        Text(
+                            if (expanded) "Show only what's left" else "Show all ${issues.size} issues",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .clickable { expanded = !expanded }
+                                .padding(start = 8.dp, top = 6.dp, bottom = 2.dp, end = 8.dp),
                         )
                     }
                 }
-                if (long) {
+                Row(Modifier.padding(top = 12.dp)) {
+                    ComicButton(
+                        onClick = {
+                            repo.setRead(stored.id, listOf(next.key), true)
+                            finished(next) { repo.setRead(stored.id, listOf(next.key), false) }
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Check, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (showIssues && issues.size > 1) "ALL READ" else "MARK READ", modifier = Modifier.padding(top = 2.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    ComicButton(
+                        onClick = { onContinue(next.key) },
+                        modifier = Modifier.weight(1f),
+                        color = c.panel,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ) {
+                        Text("OPEN LIST", modifier = Modifier.padding(top = 2.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp))
+                    }
+                }
+                if (then != null) {
                     Text(
-                        if (expanded) "Show only what's left" else "Show all ${issues.size} issues",
+                        "Then: ${then.title}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clickable { expanded = !expanded }
-                            .padding(start = 8.dp, top = 6.dp, bottom = 2.dp, end = 8.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 10.dp),
                     )
                 }
-            }
-            Row(Modifier.padding(top = 12.dp)) {
-                ComicButton(
-                    onClick = {
-                        repo.setRead(stored.id, listOf(next.key), true)
-                        onDone(next) { repo.setRead(stored.id, listOf(next.key), false) }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Default.Check, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (showIssues && issues.size > 1) "ALL READ" else "MARK READ", modifier = Modifier.padding(top = 2.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                ComicButton(
-                    onClick = { onContinue(next.key) },
-                    modifier = Modifier.weight(1f),
-                    color = c.panel,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ) {
-                    Text("OPEN LIST", modifier = Modifier.padding(top = 2.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp))
-                }
-            }
-            if (then != null) {
-                Text(
-                    "Then: ${then.title}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 10.dp),
-                )
             }
         }
 

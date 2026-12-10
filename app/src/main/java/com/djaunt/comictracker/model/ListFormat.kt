@@ -163,6 +163,11 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
         return (start..end).map { "$prefix$it" }
     }
 
+    private val apostrophes = Regex("[’'`]")
+    private val punctuation = Regex("[^a-z0-9#.]+")
+    private val strayDots = Regex("""(?<![0-9])\.|\.(?![0-9])""")
+    private val hashSpace = Regex("""#\s+""")
+
     /**
      * Normalises a title into the key used to store read status, so small
      * edits (punctuation, "&" vs "and", "Vol." vs "Volume", "The") keep progress.
@@ -170,10 +175,10 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
     fun keyFor(title: String): String {
         var s = title.lowercase()
             .replace("&", " and ")
-            .replace(Regex("[’'`]"), "")
-            .replace(Regex("[^a-z0-9#.]+"), " ")
-            .replace(Regex("""(?<![0-9])\.|\.(?![0-9])"""), " ")
-            .replace(Regex("""#\s+"""), "#")
+            .replace(apostrophes, "")
+            .replace(punctuation, " ")
+            .replace(strayDots, " ")
+            .replace(hashSpace, "#")
         // Join runs of single letters: "s h a d e" → "shade", "g i combat" → "gi combat".
         val tokens = s.split(' ').filter { it.isNotEmpty() && it != "the" }
         val out = mutableListOf<String>()

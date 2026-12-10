@@ -195,13 +195,19 @@ class ScreenshotTest {
         val next = list.items.first { it.key !in repo.state.value.progress["new-52"].orEmpty() }
         val issues = com.djaunt.comictracker.model.Issues.of(next)
         org.junit.Assert.assertTrue(issues.size > 1)
-        // Tick each issue on the home screen: once they all are, the week is read.
+        // Tick each issue on the home screen: once they all are, the week is read. A ticked
+        // issue stays on the card, crossed out, rather than vanishing.
         for (issue in issues) {
             compose.onNode(androidx.compose.ui.test.hasText(issue))
                 .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             compose.waitForIdle()
+            if (issue != issues.last()) compose.onNode(androidx.compose.ui.test.hasText(issue)).assertExists()
         }
         org.junit.Assert.assertTrue(next.key in repo.state.value.progress["new-52"].orEmpty())
+        // The finished week stays a moment, then the next one takes its place.
+        compose.onNodeWithText(next.title).assertExists()
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.waitForIdle()
         compose.onNodeWithText(list.items[list.items.indexOf(next) + 1].title).assertExists()
     }
 
