@@ -250,6 +250,15 @@ object Insights {
         return out
     }
 
+    /** The badges you're closest to earning: started, not earned, nearest done first. */
+    fun closest(badges: List<Badge>, n: Int): List<Badge> =
+        badges.filter { !it.earned && it.have > 0 && it.need > 0 }
+            .sortedWith(compareByDescending<Badge> { it.have.toDouble() / it.need }.thenBy { it.need - it.have })
+            .take(n)
+
+    /** The badge earned most recently, if any. */
+    fun latest(badges: List<Badge>): Badge? = badges.filter { it.earned }.maxByOrNull { it.earnedAt!! }
+
     /** A badge for reading every one of [items]. */
     private fun lineBadge(id: String, kind: Kind, title: String, detail: String, items: List<Item>, read: Map<String, Long>): Badge {
         val times = items.map { Issues.lineReadAt(it, read) }

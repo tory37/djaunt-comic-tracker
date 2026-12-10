@@ -130,6 +130,31 @@ class InsightsTest {
     }
 
     @Test
+    fun crossoversEndingTogether() {
+        // One note can start or end several crossovers.
+        val l = ListFormat.parse(
+            """
+            # Era
+            ### May 2012
+            > Starting: The Night of the Owls (Batman titles).
+            Week of May 2, 2012
+            ### June 2012
+            > Starting: The Culling (Teen Titans, Superboy).
+            Week of June 6, 2012
+            ### July 2012
+            > Ending: The Night of the Owls (Batman titles); The Culling (Teen Titans, Superboy).
+            Week of July 4, 2012
+            ### August 2012
+            Week of August 1, 2012
+            """.trimIndent()
+        )
+        assertEquals(listOf("The Night of the Owls", "The Culling"), Crossovers.spans(l).map { it.name })
+        val running = Crossovers.running(l)
+        assertEquals(listOf("The Night of the Owls", "The Culling"), running[l.items[2].key])
+        assertNull(running[l.items[3].key])
+    }
+
+    @Test
     fun followingASeries() {
         val read = mapOf(weeks[0].key to 1L, Issues.key("Nightwing #2") to 2L)
         val f = followRows(list, setOf("Nightwing"), read, hideRead = false)

@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
                             onSources = { nav.navigate("sources") },
                             onSearch = { nav.navigate("search") },
                             onProgress = { nav.navigate("progress") },
+                            onOpenAt = { id, key -> nav.navigate("list/$id?focus=${Uri.encode(key)}") },
                         )
                     }
                     composable("search") {

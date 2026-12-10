@@ -3,6 +3,25 @@ package com.djaunt.comictracker.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
+import com.djaunt.comictracker.model.Crossovers
+import com.djaunt.comictracker.model.Issues
+import com.djaunt.comictracker.model.Item
+import com.djaunt.comictracker.ui.theme.ComicButton
+import com.djaunt.comictracker.ui.theme.ComicCheckbox
+import com.djaunt.comictracker.ui.theme.ComicTag
+import com.djaunt.comictracker.ui.theme.InkRule
+import com.djaunt.comictracker.ui.theme.leftStripe
+import com.djaunt.comictracker.ui.theme.streaks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,10 +115,18 @@ fun HomeScreen(
     onSources: () -> Unit = {},
     onSearch: () -> Unit = {},
     onProgress: () -> Unit = {},
+    /** Opens a list at one of its lines. */
+    onOpenAt: (listId: String, itemKey: String) -> Unit = { id, _ -> onOpen(id) },
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     // When each era should be finished at the current pace, for its card.
-    val timeline = remember(state) { Insights.timeline(repo.progressOf(state), BuiltInLists.ids, System.currentTimeMillis()) }
+    val lists = remember(state) { repo.progressOf(state) }
+    val timeline = remember(lists) { Insights.timeline(lists, BuiltInLists.ids, System.currentTimeMillis()) }
+    val badges = remember(lists) { Insights.badges(lists, BuiltInLists.ids) }
+    // The list on the "now reading" card: the one read last, unless another was picked from its chips.
+    val reading = remember(state) { readingOrder(repo, state) }
+    var pinned by rememberSaveable { mutableStateOf<String?>(null) }
+    val nowReading = reading.firstOrNull { it.id == pinned } ?: reading.firstOrNull()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -154,8 +181,6 @@ fun HomeScreen(
             ComicTopBar(
                 title = { DjauntTitle("Comic Tracker") },
                 actions = {
-                    IconButton(onClick = onSearch) { Icon(Icons.Default.Search, "Search every list") }
-                    IconButton(onClick = onProgress) { Icon(Icons.Default.Insights, "Your progress") }
                     if (syncStatus != null) {
                         IconButton(onClick = onSync) {
                             Icon(
@@ -168,9 +193,13 @@ fun HomeScreen(
                             )
                         }
                     }
+                    IconButton(onClick = onProgress) { Icon(Icons.Default.Insights, "Your progress") }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                         ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(text = { Text("New list") }, onClick = {
+                                menuOpen = false; onNew()
+                            })
                             DropdownMenuItem(text = { Text("Import list from file") }, onClick = {
                                 menuOpen = false; importList.launch(arrayOf("text/*"))
                             })
@@ -203,7 +232,6 @@ fun HomeScreen(
                 },
             )
         },
-        floatingActionButton = { ComicFab("New list", Icons.Default.Add, onNew) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (state.lists.isEmpty()) {
@@ -218,18 +246,64 @@ fun HomeScreen(
                 Spacer(Modifier.height(20.dp))
                 Callout {
                     Text(
-                        "No reading lists yet. Tap “New list” and paste in a reading order, or restore the built-in lists from the menu.",
+                        "No reading lists yet. Start a new one and paste in a reading order, or restore the built-in lists from the ⋮ menu.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
+                Spacer(Modifier.height(20.dp))
+                ComicFab("New list", Icons.Default.Add, onNew)
             }
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 14.dp, end = 12.dp, top = 16.dp, bottom = 110.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 12.dp, top = 14.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.lists, key = { it.id }) { stored ->
+                item(key = "search", contentType = "search") { SearchBox(onSearch) }
+                val hero = nowReading
+                if (hero == null) {
+                    item(key = "all-read", contentType = "all-read") { AllReadPanel() }
+                } else {
+                    item(key = "now", contentType = "now") {
+                        NowReadingPanel(
+                            repo = repo,
+                            stored = hero,
+                            read = state.progress[hero.id].orEmpty(),
+                            era = timeline.eras.firstOrNull { it.listId == hero.id },
+                            others = reading.filter { it.id != hero.id && !state.progress[it.id].isNullOrEmpty() },
+                            onSwitch = { pinned = it },
+                            onContinue = { key -> onOpenAt(hero.id, key) },
+                            onDone = { item, undo ->
+                                scope.launch {
+                                    snackbar.currentSnackbarData?.dismiss()
+                                    val result = snackbar.showSnackbar(
+                                        "${item.title} read ✓",
+                                        actionLabel = "Undo",
+                                        duration = SnackbarDuration.Short,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) undo()
+                                }
+                            },
+                        )
+                    }
+                }
+                if (timeline.eras.isNotEmpty()) {
+                    item(key = "pace", contentType = "pace") { PaceCard(timeline, onProgress) }
+                }
+                if (badges.isNotEmpty()) {
+                    item(key = "badges", contentType = "badges") { BadgesCard(badges, onProgress) }
+                }
+                item(key = "lists-title", contentType = "title") {
+                    Row(Modifier.padding(top = 12.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("YOUR LISTS", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                        ComicButton(onClick = onNew) {
+                            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("NEW LIST", modifier = Modifier.padding(top = 2.dp))
+                        }
+                    }
+                }
+                items(state.lists, key = { it.id }, contentType = { "list" }) { stored ->
                     val index = state.lists.indexOf(stored)
                     ListCard(
                         repo = repo,
@@ -241,7 +315,6 @@ fun HomeScreen(
                         onEdit = { onEdit(stored.id) },
                         onShare = { shareText(context, repo.parsed(stored).title, stored.text) },
                         onDelete = { confirmDelete = stored },
-                        eta = timeline.eras.firstOrNull { it.listId == stored.id }?.takeIf { it.eta != null }?.let(::eraStatus),
                     )
                 }
             }
@@ -263,6 +336,305 @@ fun HomeScreen(
     if (showHelp) FormatHelpDialog(onDismiss = { showHelp = false })
 }
 
+/** How many issues of a big week the "now reading" card shows before "Show all". */
+private const val SHOWN_ISSUES = 5
+
+/** Looks like a search box; opens the search of every list. */
+@Composable
+private fun SearchBox(onClick: () -> Unit) {
+    ComicPanel(Modifier.fillMaxWidth(), shadow = 2.dp, onClick = onClick) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "Search every list for a comic",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * What you're reading, outright: the list, how far along it you are, and the next line with its
+ * issues to tick off one by one as you read them. When the last is ticked the next line takes
+ * its place.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NowReadingPanel(
+    repo: Repository,
+    stored: StoredList,
+    read: Map<String, Long>,
+    era: Insights.Era?,
+    /** Other lists you've started, to switch to. */
+    others: List<StoredList>,
+    onSwitch: (String) -> Unit,
+    onContinue: (itemKey: String) -> Unit,
+    /** A line was finished; [undo] takes that back. */
+    onDone: (item: Item, undo: () -> Unit) -> Unit,
+) {
+    val c = Comic.colors
+    val list = repo.parsed(stored)
+    val next = list.upNext(read) ?: return
+    val progress = list.progress(read)
+    val running = remember(list) { Crossovers.running(list) }
+    val then = remember(list, read) {
+        list.items.dropWhile { it.key != next.key }.drop(1).firstOrNull { it.key !in read }
+    }
+    val color = Comic.eraColor(stored.builtIn) ?: c.accent
+    val issues = Issues.of(next)
+    // A book with no issues listed is just its own line: no list of one to tick.
+    val showIssues = !(issues.size == 1 && issues[0] == next.title)
+    val issuesRead = issues.count { Issues.isRead(next, it, read) }
+
+    fun toggle(issue: String) {
+        val was = Issues.isRead(next, issue, read)
+        repo.markIssues(stored.id, listOf(next to issue), !was)
+        if (!was && issues.all { it == issue || Issues.isRead(next, it, read) }) {
+            onDone(next) { repo.markIssues(stored.id, listOf(next to issue), false) }
+        }
+    }
+
+    ComicPanel(Modifier.fillMaxWidth(), shadow = 4.dp) {
+        // The list, in the masthead's night blue.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(c.group)
+                .streaks(Color.White.copy(alpha = 0.05f))
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ComicTag(
+                    if (read.isEmpty()) "START HERE" else "NOW READING",
+                    color = color,
+                    contentColor = if (color == c.gold) c.masthead else Color.White,
+                )
+                Spacer(Modifier.weight(1f))
+                Text("${progress.percent}%", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+            }
+            Text(
+                list.title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            ComicProgressBar(progress.fraction, Modifier.padding(top = 4.dp, bottom = 6.dp), height = 6.dp, fill = color)
+            Text(
+                buildString {
+                    append("${count(progress.read)} of ${count(progress.total)} read")
+                    if (era?.eta != null) append(" · ${eraStatus(era)}")
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.White.copy(alpha = 0.8f),
+            )
+        }
+
+        // Up next.
+        Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(next.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val crossovers = running[next.key].orEmpty()
+            if (crossovers.isNotEmpty()) {
+                FlowRow(
+                    Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    crossovers.forEach { ComicTag("★ ${it.uppercase()}", color = c.gold, contentColor = c.masthead) }
+                }
+            }
+            if (showIssues) {
+                if (issues.size > 1) {
+                    Text(
+                        "$issuesRead of ${issues.size} issues read",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                // A big week shows the next few to read; the rest on request.
+                var expanded by remember(next.key) { mutableStateOf(false) }
+                val long = issues.size > SHOWN_ISSUES
+                val shown = if (long && !expanded) {
+                    issues.filter { !Issues.isRead(next, it, read) }.take(SHOWN_ISSUES)
+                } else {
+                    issues
+                }
+                Spacer(Modifier.height(4.dp))
+                shown.forEach { issue ->
+                    val done = Issues.isRead(next, issue, read)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(value = done, role = Role.Checkbox, onValueChange = { toggle(issue) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ComicCheckbox(done, onClick = null, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            issue,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (done) FontWeight.Normal else FontWeight.SemiBold,
+                            color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                            textDecoration = if (done) TextDecoration.LineThrough else null,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (long) {
+                    Text(
+                        if (expanded) "Show only what's left" else "Show all ${issues.size} issues",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clickable { expanded = !expanded }
+                            .padding(start = 8.dp, top = 6.dp, bottom = 2.dp, end = 8.dp),
+                    )
+                }
+            }
+            Row(Modifier.padding(top = 12.dp)) {
+                ComicButton(
+                    onClick = {
+                        repo.setRead(stored.id, listOf(next.key), true)
+                        onDone(next) { repo.setRead(stored.id, listOf(next.key), false) }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(Icons.Default.Check, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (showIssues && issues.size > 1) "ALL READ" else "MARK READ", modifier = Modifier.padding(top = 2.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                ComicButton(
+                    onClick = { onContinue(next.key) },
+                    modifier = Modifier.weight(1f),
+                    color = c.panel,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ) {
+                    Text("OPEN LIST", modifier = Modifier.padding(top = 2.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp))
+                }
+            }
+            if (then != null) {
+                Text(
+                    "Then: ${then.title}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+        }
+
+        if (others.isNotEmpty()) {
+            InkRule()
+            Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)) {
+                Text("ALSO READING", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(
+                    Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    others.forEach { other ->
+                        val l = repo.parsed(other)
+                        val p = l.progress(repo.state.value.progress[other.id].orEmpty())
+                        ComicTag(
+                            "${l.title} · ${p.percent}%",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clickable { onSwitch(other.id) }
+                                .leftStripe(Comic.eraColor(other.builtIn) ?: c.accent, 3.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllReadPanel() {
+    val c = Comic.colors
+    ComicPanel(Modifier.fillMaxWidth(), shadow = 4.dp) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            ComicBadge(Modifier.size(56.dp), color = c.green) {
+                Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text("ALL CAUGHT UP", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                Text("Every list is read. Nothing left but what DC puts out next.", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** A heading on a home-screen card, with "See all" when the card opens somewhere. */
+@Composable
+private fun CardTitle(text: String, detail: String? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+        if (detail != null) {
+            Text(detail, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+        }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Pace, streak and the timeline of eras, at a glance. Opens the progress screen. */
+@Composable
+private fun PaceCard(t: Insights.Timeline, onClick: () -> Unit) {
+    val c = Comic.colors
+    ComicPanel(Modifier.fillMaxWidth(), onClick = onClick) {
+        Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+            CardTitle("YOUR PACE")
+            Row(Modifier.padding(top = 8.dp)) {
+                Stat(t.pace?.let { if (it >= 10) "%.0f".format(it) else "%.1f".format(it) } ?: "–", "issues a week", Modifier.weight(1f), c.accent)
+                Stat("${t.streak}", if (t.streak == 1) "week in a row" else "weeks in a row", Modifier.weight(1f), c.red)
+                Stat(count(t.issuesRead), "issues read", Modifier.weight(1f))
+            }
+            TimelineBar(t, Modifier.padding(top = 10.dp))
+            paceSentence(t).takeIf { it.isNotEmpty() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+    }
+}
+
+/** The badge you got last and the ones you're closest to. Opens the progress screen. */
+@Composable
+private fun BadgesCard(badges: List<Insights.Badge>, onClick: () -> Unit) {
+    val latest = Insights.latest(badges)
+    val closest = Insights.closest(badges, if (latest == null) 3 else 2)
+        .ifEmpty { badges.filter { !it.earned && it.kind == Insights.Kind.Milestone }.take(if (latest == null) 3 else 2) }
+    ComicPanel(Modifier.fillMaxWidth(), onClick = onClick) {
+        Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) {
+            CardTitle("BADGES", "${badges.count { it.earned }} of ${badges.size}")
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                latest?.let { BadgeSlot("LATEST", it) }
+                closest.forEach { BadgeSlot("ALMOST THERE", it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BadgeSlot(label: String, badge: Insights.Badge) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        BadgeTile(badge)
+    }
+}
+
+/** One list: how far along it is and what's next. */
 @Composable
 private fun ListCard(
     repo: Repository,
@@ -274,8 +646,6 @@ private fun ListCard(
     onEdit: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
-    /** When it should be finished at the current pace, for built-in eras. */
-    eta: String? = null,
 ) {
     val list = repo.parsed(stored)
     val progress = list.progress(read)
@@ -284,15 +654,21 @@ private fun ListCard(
 
     val c = Comic.colors
     val era = Comic.eraColor(stored.builtIn)
-    ComicPanel(Modifier.fillMaxWidth(), stripe = era, onClick = onOpen) {
-        Column(Modifier.padding(start = if (era != null) 19.dp else 16.dp, top = 8.dp, bottom = 16.dp)) {
+    ComicPanel(Modifier.fillMaxWidth(), stripe = era, onClick = onOpen, shadow = 2.dp) {
+        Column(Modifier.padding(start = if (era != null) 19.dp else 16.dp, top = 4.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     list.title,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).padding(top = 6.dp),
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "${progress.percent}%",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (next == null && progress.total > 0) c.green else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 6.dp),
                 )
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "List options") }
@@ -307,49 +683,18 @@ private fun ListCard(
                 }
             }
             Column(Modifier.padding(end = 16.dp)) {
-                ComicProgressBar(progress.fraction, Modifier.padding(top = 2.dp, bottom = 6.dp), fill = era ?: c.accent)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${progress.read} of ${progress.total} read",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                }
-                if (eta != null && next != null) {
-                    Text(
-                        "$eta at your pace",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                when {
-                    progress.total == 0 -> Text(
-                        "Empty list — tap ⋮ → Edit to add comics",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    next == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        ComicBadge(Modifier.size(56.dp), color = c.green) {
-                            Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text("All read!", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                    else -> Callout(Modifier.fillMaxWidth()) {
-                        Column {
-                            Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                            Text(
-                                next.title,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
+                ComicProgressBar(progress.fraction, Modifier.padding(bottom = 6.dp), height = 6.dp, fill = era ?: c.accent)
+                Text(
+                    when {
+                        progress.total == 0 -> "Empty list — tap ⋮ → Edit to add comics"
+                        next == null -> "All ${count(progress.total)} read ✓"
+                        else -> "${count(progress.read)} of ${count(progress.total)} · Next: ${next.title}"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (next == null && progress.total > 0) c.green else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

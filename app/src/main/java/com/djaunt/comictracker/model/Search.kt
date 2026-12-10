@@ -114,23 +114,31 @@ object Crossovers {
     fun shortName(note: String): String =
         note.trim().removeSuffix(".").substringBefore(" (").substringBefore(", ").trim()
 
+    /**
+     * The crossovers a heading's notes say start (or end) there, by [shortName]. One note can
+     * name several: "Ending: The Night of the Owls (Batman titles); The Culling (Teen Titans)."
+     */
+    private fun named(notes: List<String>, prefix: String): List<String> =
+        notes.filter { it.startsWith(prefix) }
+            .flatMap { it.removePrefix(prefix).split(';') }
+            .map(::shortName)
+            .filter { it.isNotEmpty() }
+
     /** Every crossover in [list] that has ended. */
     fun spans(list: ReadingList): List<Span> {
         val open = LinkedHashMap<String, MutableList<Item>>()
         val done = mutableListOf<Span>()
         var endingHere = emptyList<String>()
         fun closeEnded() {
-            for (name in endingHere) open.remove(name)?.let { done += Span(shortName(name), it.distinctBy { i -> i.key }) }
+            for (name in endingHere) open.remove(name)?.let { done += Span(name, it.distinctBy { i -> i.key }) }
             endingHere = emptyList()
         }
         for (e in list.entries) {
             when (e) {
                 is Heading -> {
                     closeEnded()
-                    for (n in e.notes) {
-                        if (n.startsWith(STARTING)) open.getOrPut(n.removePrefix(STARTING).trim()) { mutableListOf() }
-                    }
-                    endingHere = e.notes.filter { it.startsWith(ENDING) }.map { it.removePrefix(ENDING).trim() }.filter { it in open }
+                    for (name in named(e.notes, STARTING)) open.getOrPut(name) { mutableListOf() }
+                    endingHere = named(e.notes, ENDING).filter { it in open }
                 }
                 is Item -> open.values.forEach { it += e }
                 is Group -> open.values.forEach { it += e.items }
@@ -149,12 +157,12 @@ object Crossovers {
             when (e) {
                 is Heading -> {
                     open.removeAll(endingHere.toSet())
-                    for (n in e.notes) if (n.startsWith(STARTING)) open += n.removePrefix(STARTING).trim()
-                    endingHere = e.notes.filter { it.startsWith(ENDING) }.map { it.removePrefix(ENDING).trim() }
+                    open += named(e.notes, STARTING)
+                    endingHere = named(e.notes, ENDING)
                     if (Optional.isOptionalSection(e)) open.clear()
                 }
-                is Item -> if (open.isNotEmpty()) out[e.key] = open.map(::shortName)
-                is Group -> if (open.isNotEmpty()) e.items.forEach { out[it.key] = open.map(::shortName) }
+                is Item -> if (open.isNotEmpty()) out[e.key] = open.toList()
+                is Group -> if (open.isNotEmpty()) e.items.forEach { out[it.key] = open.toList() }
             }
         }
         return out

@@ -68,7 +68,7 @@ fun monthYear(time: Long): String =
 
 private fun day(time: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(time))
 
-private fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+internal fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
 
 /** One line saying where an era stands: finished, or when it should be at the current pace. */
 fun eraStatus(era: Insights.Era): String = when {
@@ -76,6 +76,27 @@ fun eraStatus(era: Insights.Era): String = when {
     era.eta != null -> (if (era.ongoing) "Caught up around " else "Done around ") + monthYear(era.eta)
     era.read == 0 -> "Not started"
     else -> "${(era.fraction * 100).toInt()}% read"
+}
+
+/** Where your pace gets you: when you'll finish the era you're in, and the last one. */
+fun paceSentence(t: Insights.Timeline): String {
+    val last = t.eras.lastOrNull { !it.ongoing && !it.done }
+    val currentEra = t.eras.getOrNull(t.current)
+    return when {
+        t.current < 0 -> "Every era is read. Nothing left but what DC puts out next."
+        t.pace == null -> "Mark some comics read and your pace shows here, with when you'll finish each era."
+        currentEra != null && currentEra.eta != null -> buildString {
+            append(if (currentEra.ongoing) "At this pace you'll catch up with " else "At this pace you'll finish ")
+            append(currentEra.title)
+            append(" around ")
+            append(monthYear(currentEra.eta))
+            if (last != null && last != currentEra && last.eta != null) {
+                append(", and ${last.title} around ${monthYear(last.eta)}")
+            }
+            append(".")
+        }
+        else -> ""
+    }
 }
 
 /** Your reading pace, the eras on a timeline with when you'll finish each, and badges. */
@@ -144,26 +165,7 @@ private fun PacePanel(t: Insights.Timeline) {
                 Stat("${t.streak}", if (t.streak == 1) "week in a row" else "weeks in a row", Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
-            val last = t.eras.lastOrNull { !it.ongoing && !it.done }
-            val currentEra = t.eras.getOrNull(t.current)
-            Text(
-                when {
-                    t.current < 0 -> "Every era is read. Nothing left but what DC puts out next."
-                    t.pace == null -> "Mark some comics read and your pace shows here, with when you'll finish each era."
-                    currentEra != null && currentEra.eta != null -> buildString {
-                        append(if (currentEra.ongoing) "At this pace you'll catch up with " else "At this pace you'll finish ")
-                        append(currentEra.title)
-                        append(" around ")
-                        append(monthYear(currentEra.eta))
-                        if (last != null && last != currentEra && last.eta != null) {
-                            append(", and ${last.title} around ${monthYear(last.eta)}")
-                        }
-                        append(".")
-                    }
-                    else -> ""
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text(paceSentence(t), style = MaterialTheme.typography.bodyMedium)
             Text(
                 "Pace is the issues you marked read over the last four weeks. Marking lots at once to catch up doesn't count.",
                 style = MaterialTheme.typography.bodySmall,
@@ -175,7 +177,7 @@ private fun PacePanel(t: Insights.Timeline) {
 }
 
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
+internal fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -185,55 +187,61 @@ private fun Stat(value: String, label: String, modifier: Modifier = Modifier, co
 /** Every era on one strip, each as wide as it has issues, filled as far as it's read, with a marker where you are. */
 @Composable
 private fun TimelineStrip(t: Insights.Timeline) {
+    ComicPanel(Modifier.fillMaxWidth(), shadow = 2.dp) {
+        TimelineBar(t, Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 12.dp))
+    }
+}
+
+/** The strip of eras itself, with "YOU ARE HERE" over it and the eras' short names under it. */
+@Composable
+internal fun TimelineBar(t: Insights.Timeline, modifier: Modifier = Modifier) {
     val c = Comic.colors
     val ink = MaterialTheme.colorScheme.onSurface
     val total = t.eras.sumOf { it.issues }.coerceAtLeast(1)
     // Small eras (Flashpoint) still get enough room to see.
     val widths = t.eras.map { maxOf(it.issues.toFloat() / total, 0.05f) }
     val sum = widths.sum()
-    ComicPanel(Modifier.fillMaxWidth(), shadow = 2.dp) {
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 12.dp)) {
-            Text(
-                "YOU ARE HERE",
-                style = MaterialTheme.typography.labelMedium,
-                color = c.accent,
-                modifier = Modifier.padding(bottom = 2.dp),
-            )
-            Canvas(Modifier.fillMaxWidth().height(34.dp)) {
-                val gap = 3.dp.toPx()
-                val barTop = 12.dp.toPx()
-                val barH = size.height - barTop
-                var x = 0f
-                var marker: Float? = null
-                t.eras.forEachIndexed { i, era ->
-                    val w = size.width * widths[i] / sum
-                    val color = Comic.eraColor(era.builtIn) ?: c.accent
-                    drawRect(color.copy(alpha = 0.22f), Offset(x, barTop), Size(w - gap, barH))
-                    drawRect(color, Offset(x, barTop), Size((w - gap) * era.fraction, barH))
-                    if (i == t.current) marker = x + (w - gap) * era.fraction
-                    x += w
-                }
-                marker?.let { m ->
-                    val s = 7.dp.toPx()
-                    val path = Path().apply {
-                        moveTo(m - s, 0f); lineTo(m + s, 0f); lineTo(m, barTop - 1.dp.toPx()); close()
-                    }
-                    drawPath(path, ink)
-                    drawRect(ink, Offset(m - 1.dp.toPx(), barTop), Size(2.dp.toPx(), barH))
-                }
+    Column(modifier) {
+        Text(
+            "YOU ARE HERE",
+            style = MaterialTheme.typography.labelMedium,
+            color = c.accent,
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
+        Canvas(Modifier.fillMaxWidth().height(34.dp)) {
+            val gap = 3.dp.toPx()
+            val barTop = 12.dp.toPx()
+            val barH = size.height - barTop
+            var x = 0f
+            var marker: Float? = null
+            t.eras.forEachIndexed { i, era ->
+                val w = size.width * widths[i] / sum
+                val color = Comic.eraColor(era.builtIn) ?: c.accent
+                drawRect(color.copy(alpha = 0.22f), Offset(x, barTop), Size(w - gap, barH))
+                drawRect(color, Offset(x, barTop), Size((w - gap) * era.fraction, barH))
+                if (i == t.current) marker = x + (w - gap) * era.fraction
+                x += w
             }
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth()) {
-                t.eras.forEachIndexed { i, era ->
-                    Text(
-                        shortName(era.builtIn),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.weight(widths[i] / sum),
-                    )
+            marker?.let { m ->
+                val s = 7.dp.toPx()
+                val path = Path().apply {
+                    moveTo(m - s, 0f); lineTo(m + s, 0f); lineTo(m, barTop - 1.dp.toPx()); close()
                 }
+                drawPath(path, ink)
+                drawRect(ink, Offset(m - 1.dp.toPx(), barTop), Size(2.dp.toPx(), barH))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            t.eras.forEachIndexed { i, era ->
+                Text(
+                    shortName(era.builtIn),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.weight(widths[i] / sum),
+                )
             }
         }
     }
@@ -341,7 +349,7 @@ private fun BadgeGroup(kind: Insights.Kind, badges: List<Insights.Badge>) {
 }
 
 @Composable
-private fun BadgeTile(b: Insights.Badge) {
+internal fun BadgeTile(b: Insights.Badge) {
     val c = Comic.colors
     val color = if (b.kind == Insights.Kind.Era) Comic.eraColor(b.id.removePrefix("era:")) ?: c.accent else kindColor(b.kind, c)
     Column(

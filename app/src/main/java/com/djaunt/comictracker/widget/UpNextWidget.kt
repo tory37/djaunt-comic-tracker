@@ -22,6 +22,7 @@ import com.djaunt.comictracker.model.Issues
 import com.djaunt.comictracker.model.Item
 import com.djaunt.comictracker.ui.eraStatus
 import com.djaunt.comictracker.ui.progress
+import com.djaunt.comictracker.ui.readingOrder
 import com.djaunt.comictracker.ui.theme.Comic
 import com.djaunt.comictracker.ui.upNext
 
@@ -79,11 +80,7 @@ class UpNextWidget : AppWidgetProvider() {
          * or else the first with something unread. Null if there's nothing left to read.
          */
         fun content(repo: Repository, state: AppState, now: Long = System.currentTimeMillis()): Content? {
-            val unfinished = state.lists.filter { repo.parsed(it).upNext(state.progress[it.id].orEmpty()) != null }
-            val stored = unfinished.maxByOrNull { state.progress[it.id]?.values?.maxOrNull() ?: Long.MIN_VALUE }
-                ?.takeIf { !state.progress[it.id].isNullOrEmpty() }
-                ?: unfinished.firstOrNull()
-                ?: return null
+            val stored = readingOrder(repo, state).firstOrNull() ?: return null
             val list = repo.parsed(stored)
             val read = state.progress[stored.id].orEmpty()
             val progress = list.progress(read)

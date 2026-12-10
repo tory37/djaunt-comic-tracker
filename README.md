@@ -66,6 +66,12 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
 
 ## Features
 
+- **A home screen with what you'd want to see outright:** a *Now reading* card with the list
+  you read last and its next week, with each of that week's issues to tick off as you read them
+  (the next week takes its place once they're all ticked, with an undo), *All read* for the
+  whole week, and *Open list* to carry on right where you left off. Other lists you've started
+  are a tap away under it. Below: your pace, weeks in a row and the timeline of eras, the badge
+  you earned last and the ones you're closest to, then all your lists.
 - Tap a comic to mark it read; progress bars per list, section and event.
 - **Up next** jumps straight to the first unread comic (and the list opens there).
 - Collapsible sections and event groups; tick an event's box to mark all its issues.
@@ -77,15 +83,15 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
   app's search. Without the DC app, the website's search opens in the browser
   instead. Android shows its own "copied" popup; it can be ignored. The line
   remembers the issue you opened last.
-- **Search every list** (🔍 on the home screen) for any comic, down to the single issues in each
+- **Search every list** (the search box at the top of the home screen) for any comic, down to the single issues in each
   week's notes: "Batman 50" or "Doomsday Clock". Tap one to open its list at that week.
 - **Follow a series** (list ⋮ → *Follow a series*): just one series' issues through a list, in
   release order, ticked off one by one. Type a name to follow every series with it in, e.g.
   "Batman" for Batman, Batman/Superman, All-Star Batman… A month with a crossover running says so,
   with the whole week a tap away. Ticking every issue of a week ticks the week.
-- **Your progress** (the chart button on the home screen): your pace (issues a week over the last
+- **Your progress** (the chart button, or the pace and badge cards on the home screen): your pace (issues a week over the last
   four weeks, leaving out marks made all at once to catch up), all the eras on one timeline with
-  where you are, and when you'll finish each at that pace (also on each list's card). Plus badges:
+  where you are, and when you'll finish each at that pace. Plus badges:
   finishing eras and crossovers, issues read, weeks in a row, big weeks and stories outside
   continuity. All worked out from the dates comics were marked read, so nothing new is stored.
 - **Home-screen widget**: what's up next in the list you're reading, how far along it you are, and

@@ -2,6 +2,8 @@ package com.djaunt.comictracker
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.ui.EditScreen
@@ -165,7 +167,36 @@ class ScreenshotTest {
     @Test
     fun homeWithPace() {
         simulateReading()
+        // Two issues of this week ticked off on the home screen.
+        val list = repo.parsed(repo.find("new-52")!!)
+        val next = list.items.first { it.key !in repo.state.value.progress["new-52"].orEmpty() }
+        val issues = com.djaunt.comictracker.model.Issues.of(next)
+        repo.setRead("absolute", repo.parsed(repo.find("absolute")!!).items.take(3).map { it.key }, true)
+        Thread.sleep(5)
+        repo.markIssues("new-52", issues.take(2).map { next to it }, true)
         shot("16-home-pace") { HomeScreen(repo, {}, {}, {}) }
+        compose.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("YOUR LISTS"))
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/screenshots/22-home-below.png")
+    }
+
+    @Test
+    fun homeTicksIssues() {
+        simulateReading()
+        compose.setContent { ComicTrackerTheme { HomeScreen(repo, {}, {}, {}) } }
+        compose.waitForIdle()
+        val list = repo.parsed(repo.find("new-52")!!)
+        val next = list.items.first { it.key !in repo.state.value.progress["new-52"].orEmpty() }
+        val issues = com.djaunt.comictracker.model.Issues.of(next)
+        org.junit.Assert.assertTrue(issues.size > 1)
+        // Tick each issue on the home screen: once they all are, the week is read.
+        for (issue in issues) {
+            compose.onNode(androidx.compose.ui.test.hasText(issue))
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            compose.waitForIdle()
+        }
+        org.junit.Assert.assertTrue(next.key in repo.state.value.progress["new-52"].orEmpty())
+        compose.onNodeWithText(list.items[list.items.indexOf(next) + 1].title).assertExists()
     }
 
     @Test
