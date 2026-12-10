@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.data.BuiltInLists
+import com.djaunt.comictracker.data.AppState
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.Insights
 import com.djaunt.comictracker.data.StoredList
@@ -115,6 +116,8 @@ fun HomeScreen(
     onSources: () -> Unit = {},
     onSearch: () -> Unit = {},
     onProgress: () -> Unit = {},
+    /** Opens the screen with every list. */
+    onLists: () -> Unit = {},
     /** Opens a list at one of its lines. */
     onOpenAt: (listId: String, itemKey: String) -> Unit = { id, _ -> onOpen(id) },
 ) {
@@ -131,26 +134,9 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var menuOpen by remember { mutableStateOf(false) }
-    var showHelp by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf<StoredList?>(null) }
 
     fun toast(msg: String) = scope.launch { snackbar.showSnackbar(msg) }
 
-    val importList = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val text = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }
-            }.getOrNull()
-            if (text.isNullOrBlank()) {
-                toast("Couldn't read that file")
-            } else {
-                val name = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Imported list"
-                val full = if (ListFormat.splitTitle(text).first.isEmpty()) ListFormat.joinTitle(name, text) else text
-                onOpen(repo.saveList(null, full))
-            }
-        }
-    }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val data = repo.exportBackup()
@@ -197,15 +183,6 @@ fun HomeScreen(
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                         ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("New list") }, onClick = {
-                                menuOpen = false; onNew()
-                            })
-                            DropdownMenuItem(text = { Text("Import list from file") }, onClick = {
-                                menuOpen = false; importList.launch(arrayOf("text/*"))
-                            })
-                            DropdownMenuItem(text = { Text("List format help") }, onClick = {
-                                menuOpen = false; showHelp = true
-                            })
                             DropdownMenuItem(text = { Text("Sources") }, onClick = {
                                 menuOpen = false; onSources()
                             })
@@ -260,6 +237,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "search", contentType = "search") { SearchBox(onSearch) }
+                item(key = "lists", contentType = "lists") { ListsTile(repo, state, onLists) }
                 val hero = nowReading
                 if (hero == null) {
                     item(key = "all-read", contentType = "all-read") { AllReadPanel() }
@@ -293,47 +271,9 @@ fun HomeScreen(
                 if (badges.isNotEmpty()) {
                     item(key = "badges", contentType = "badges") { BadgesCard(badges, onProgress) }
                 }
-                item(key = "lists-title", contentType = "title") {
-                    Row(Modifier.padding(top = 12.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("YOUR LISTS", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                        ComicButton(onClick = onNew) {
-                            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("NEW LIST", modifier = Modifier.padding(top = 2.dp))
-                        }
-                    }
-                }
-                items(state.lists, key = { it.id }, contentType = { "list" }) { stored ->
-                    val index = state.lists.indexOf(stored)
-                    ListCard(
-                        repo = repo,
-                        stored = stored,
-                        read = state.progress[stored.id].orEmpty(),
-                        canMoveUp = index > 0,
-                        canMoveDown = index < state.lists.lastIndex,
-                        onOpen = { onOpen(stored.id) },
-                        onEdit = { onEdit(stored.id) },
-                        onShare = { shareText(context, repo.parsed(stored).title, stored.text) },
-                        onDelete = { confirmDelete = stored },
-                    )
-                }
             }
         }
     }
-
-    confirmDelete?.let { list ->
-        ComicAlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = { Text("Delete “${repo.parsed(list).title}”?") },
-            text = { Text("This removes the list and its read progress.") },
-            confirmButton = {
-                TextButton(onClick = { repo.delete(list.id); confirmDelete = null }) { Text("Delete") }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
-        )
-    }
-
-    if (showHelp) FormatHelpDialog(onDismiss = { showHelp = false })
 }
 
 /** How many issues of a big week the "now reading" card shows before "Show all". */
@@ -634,67 +574,41 @@ private fun BadgeSlot(label: String, badge: Insights.Badge) {
     }
 }
 
-/** One list: how far along it is and what's next. */
+/** The way to every list: one bar per list, filled as far as it's read. */
 @Composable
-private fun ListCard(
-    repo: Repository,
-    stored: StoredList,
-    read: Map<String, Long>,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onOpen: () -> Unit,
-    onEdit: () -> Unit,
-    onShare: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val list = repo.parsed(stored)
-    val progress = list.progress(read)
-    val next = list.upNext(read)
-    var menu by remember { mutableStateOf(false) }
-
+private fun ListsTile(repo: Repository, state: AppState, onClick: () -> Unit) {
     val c = Comic.colors
-    val era = Comic.eraColor(stored.builtIn)
-    ComicPanel(Modifier.fillMaxWidth(), stripe = era, onClick = onOpen, shadow = 2.dp) {
-        Column(Modifier.padding(start = if (era != null) 19.dp else 16.dp, top = 4.dp, bottom = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val all = state.lists.map { stored ->
+        val list = repo.parsed(stored)
+        Triple(stored, list.progress(state.progress[stored.id].orEmpty()), list.upNext(state.progress[stored.id].orEmpty()))
+    }
+    val started = all.count { (_, p, next) -> p.read > 0 && next != null }
+    val finished = all.count { (_, p, next) -> p.total > 0 && next == null }
+    ComicPanel(Modifier.fillMaxWidth(), onClick = onClick, stripe = c.accent) {
+        Row(
+            Modifier.padding(start = 19.dp, end = 10.dp, top = 12.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("YOUR LISTS", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    list.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).padding(top = 6.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    buildList {
+                        add(if (all.size == 1) "1 reading order" else "${all.size} reading orders")
+                        if (started > 0) add("$started started")
+                        if (finished > 0) add("$finished finished")
+                    }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    "${progress.percent}%",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (next == null && progress.total > 0) c.green else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "List options") }
-                    ComicMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
-                        if (canMoveUp) DropdownMenuItem(text = { Text("Move up") }, onClick = { menu = false; repo.move(stored.id, -1) })
-                        if (canMoveDown) DropdownMenuItem(text = { Text("Move down") }, onClick = { menu = false; repo.move(stored.id, 1) })
-                        DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; repo.duplicate(stored.id) })
-                        DropdownMenuItem(text = { Text("Share as text") }, onClick = { menu = false; onShare() })
-                        DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    all.forEach { (stored, p, _) ->
+                        ComicProgressBar(p.fraction, Modifier.weight(1f), height = 6.dp, fill = Comic.eraColor(stored.builtIn) ?: c.accent)
                     }
                 }
             }
-            Column(Modifier.padding(end = 16.dp)) {
-                ComicProgressBar(progress.fraction, Modifier.padding(bottom = 6.dp), height = 6.dp, fill = era ?: c.accent)
-                Text(
-                    when {
-                        progress.total == 0 -> "Empty list — tap ⋮ → Edit to add comics"
-                        next == null -> "All ${count(progress.total)} read ✓"
-                        else -> "${count(progress.read)} of ${count(progress.total)} · Next: ${next.title}"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (next == null && progress.total > 0) c.green else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Spacer(Modifier.width(8.dp))
+            ComicBadge(Modifier.size(44.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, "Open your lists", tint = c.onAccent)
             }
         }
     }

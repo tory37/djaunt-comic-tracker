@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
 import com.djaunt.comictracker.ui.ListScreen
+import com.djaunt.comictracker.ui.ListsScreen
 import com.djaunt.comictracker.ui.SourcesScreen
 import com.djaunt.comictracker.ui.SyncScreen
 import com.djaunt.comictracker.ui.UpdateDialogs
@@ -62,7 +63,17 @@ class MainActivity : ComponentActivity() {
                             onSources = { nav.navigate("sources") },
                             onSearch = { nav.navigate("search") },
                             onProgress = { nav.navigate("progress") },
+                            onLists = { nav.navigate("lists") },
                             onOpenAt = { id, key -> nav.navigate("list/$id?focus=${Uri.encode(key)}") },
+                        )
+                    }
+                    composable("lists") {
+                        ListsScreen(
+                            repo = repo,
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("list/$it") },
+                            onEdit = { nav.navigate("edit/$it") },
+                            onNew = { nav.navigate("edit/new") },
                         )
                     }
                     composable("search") {

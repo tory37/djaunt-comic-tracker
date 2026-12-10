@@ -175,9 +175,15 @@ class ScreenshotTest {
         Thread.sleep(5)
         repo.markIssues("new-52", issues.take(2).map { next to it }, true)
         shot("16-home-pace") { HomeScreen(repo, {}, {}, {}) }
-        compose.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("YOUR LISTS"))
+        compose.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("BADGES"))
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/screenshots/22-home-below.png")
+    }
+
+    @Test
+    fun lists() {
+        simulateReading()
+        shot("23-lists") { com.djaunt.comictracker.ui.ListsScreen(repo, {}, {}, {}, {}) }
     }
 
     @Test

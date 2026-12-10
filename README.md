@@ -70,8 +70,10 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
   you read last and its next week, with each of that week's issues to tick off as you read them
   (the next week takes its place once they're all ticked, with an undo), *All read* for the
   whole week, and *Open list* to carry on right where you left off. Other lists you've started
-  are a tap away under it. Below: your pace, weeks in a row and the timeline of eras, the badge
-  you earned last and the ones you're closest to, then all your lists.
+  are a tap away under it. Below: your pace, weeks in a row and the timeline of eras, and the
+  badge you earned last and the ones you're closest to.
+- **Your lists** (the big button under the search box on the home screen): every reading order
+  with its progress and what's up next. New lists, importing and the list menus are here.
 - Tap a comic to mark it read; progress bars per list, section and event.
 - **Up next** jumps straight to the first unread comic (and the list opens there).
 - Collapsible sections and event groups; tick an event's box to mark all its issues.
@@ -100,6 +102,7 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
 - **Sync with GitHub** (optional, free): lists and progress are kept in a secret
   gist, so they're backed up, shared between phones, and editable in a browser.
 - Back up and restore all lists and progress to a file (Home → ⋮).
+  Import a list or restore the built-in lists from Your lists → ⋮.
 - Updates itself: a popup offers each new build (see [Installing](#installing)).
 - Light and dark themes.
 
