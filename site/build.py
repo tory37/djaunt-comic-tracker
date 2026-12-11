@@ -244,7 +244,7 @@ def fmt(d):
 def cta(small=False):
     return (f'<div class="cta{" small" if small else ""}">'
             f'<a class="btn" href="{APK}" rel="nofollow">Download the app to track</a>'
-            f'<p class="cta-note">Free for Android. Tick off each week as you read it and pick up where you left off. '
+            f'<p class="cta-note">Free for Android. Tick off each week as you read it, pick up where you left off, and jump from issue to issue in the DC Universe Infinite app. '
             f'<a href="{BASE}#install">How to install</a></p></div>')
 
 
@@ -397,10 +397,25 @@ in a recommended reading order. The <a href="{BASE}sources/">Sources</a> page sa
 <p>Stand-alone DC Universe stories outside continuity, DC Black Label and Elseworlds books among them, sit at the end of
 each era as books, each with a critic score out of 10 so you can pick the best.</p>
 </section>
+<section class="panel" id="read-on-dc">
+<h2>Read straight through on DC Universe Infinite</h2>
+<p>With a <a href="https://www.dcuniverseinfinite.com/" rel="nofollow noopener" target="_blank">DC Universe Infinite</a>
+subscription, the app takes you from one issue to the next without searching. Tap Read on any issue and it opens
+right in the DC app's reader.</p>
+<div class="notif" aria-hidden="true"><div class="notif-app">{APP} · Up next</div>
+<div class="notif-title">Flashpoint #2</div><div class="notif-text">Flashpoint · Week of June 1, 2011 · 1 of 5</div>
+<div class="notif-actions"><span>Done, next</span><span>Open in DC</span></div></div>
+<ol class="steps"><li>Tap Read on an issue. It opens in the DC app, and an <b>Up next</b> notification shows what you're on.</li>
+<li>Finish the issue, pull down your notifications and tap <b>Done, next</b>.</li>
+<li>The issue is ticked off and the next one in the list opens in the DC app: a whole week, then on to the next week.</li></ol>
+<p class="cta-note">The app finds each issue on DC's own search the first time you open it and remembers it, telling
+same-named series apart by the week they came out. Anything it can't find falls back to a search with the name copied.</p>
+</section>
 <section class="panel" id="install">
 <h2>Track it with the app</h2>
 <p><b>{APP}</b> is a free Android app with these same lists. Tap a week to mark it read, see your progress per era,
-year and event, jump to what's up next, and open any issue on DC Universe Infinite. Lists update with the app.</p>
+year and event, jump to what's up next, and <a href="{BASE}#read-on-dc">read issue after issue on DC Universe Infinite</a>.
+Lists update with the app.</p>
 <ol class="steps"><li>Download <a href="{APK}" rel="nofollow">comic-tracker.apk</a> on your Android phone.</li>
 <li>Open it and allow your browser to install apps if Android asks.</li>
 <li>Later updates install over it and keep your progress.</li></ol>

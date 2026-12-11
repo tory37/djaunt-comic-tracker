@@ -168,3 +168,11 @@ h1, h2, h3, .brand span, .btn, .era-n, .when, .toc a, .crumbs, .facts b, .score,
 .sources p, .sources li { max-width: 72ch; overflow-wrap: anywhere; }
 .sources ul { padding-left: 24px; margin: 6px 0; }
 .sources li { margin: 4px 0; }
+
+/* A mock of the app's "Up next" notification, on the home page. */
+.notif { max-width: 380px; margin: 14px 0; padding: 12px 14px; border-radius: 18px; background: var(--night-2);
+  color: var(--on-night); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); border-left: 5px solid var(--gold); }
+.notif-app { font-size: 12px; color: var(--night-muted); }
+.notif-title { font-weight: 700; font-size: 17px; margin-top: 2px; }
+.notif-text { font-size: 14px; color: var(--night-muted); }
+.notif-actions { display: flex; gap: 18px; margin-top: 10px; font-weight: 700; font-size: 14px; color: var(--accent-hi); }
