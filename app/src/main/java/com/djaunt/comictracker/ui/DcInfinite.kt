@@ -8,11 +8,41 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import com.djaunt.comictracker.model.DcLinks
 
 /** Opening comics on DC Universe Infinite. */
 object DcInfinite {
     /** The DC Universe Infinite Android app, as named in dcuniverseinfinite.com/.well-known/assetlinks.json. */
     const val PACKAGE = "com.wb.goog.dcuniverse"
+
+    /** A book's page. The DC app takes these links and opens the book in its reader. */
+    fun bookUri(book: DcLinks.Book): Uri =
+        Uri.parse("https://www.dcuniverseinfinite.com/comics/book/${book.slug}/${book.uuid}/$BOOK_PAGE")
+
+    /** The last part of a book link: "c" is the book's own page, "reader" opens it in the reader. */
+    private const val BOOK_PAGE = "reader"
+
+    /**
+     * Opens [issue] on DC Universe Infinite: straight to [book] when it's known (in the DC app if
+     * it's installed, else the website), otherwise by searching for it (see [search]).
+     */
+    fun open(context: Context, book: DcLinks.Book?, issue: String) {
+        if (book == null) return search(context, issue)
+        val view = Intent(Intent.ACTION_VIEW, bookUri(book)).addCategory(Intent.CATEGORY_BROWSABLE)
+        if (launchIntent(context) != null) {
+            try {
+                context.startActivity(Intent(view).setPackage(PACKAGE))
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Uninstalled since, or it stopped taking links: the website, then.
+            }
+        }
+        try {
+            context.startActivity(view)
+        } catch (_: ActivityNotFoundException) {
+            search(context, issue)
+        }
+    }
 
     fun searchUri(query: String): Uri =
         Uri.parse("https://www.dcuniverseinfinite.com/search").buildUpon()

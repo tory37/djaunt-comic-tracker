@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.data.Repository
+import com.djaunt.comictracker.reading.Reading
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
 import com.djaunt.comictracker.model.IssueNotes
@@ -277,6 +278,7 @@ fun ListScreen(
     var detail by remember { mutableStateOf<Row.ItemRow?>(null) }
     var reading by remember { mutableStateOf<Pair<Item, List<String>>?>(null) }
     val opened = remember { OpenedIssues(context) }
+    val readOnDc = Reading.rememberOpener()
     var sectionDialog by remember { mutableStateOf<Row.HeadingRow?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
     var initialScrollDone by rememberSaveable { mutableStateOf(false) }
@@ -463,7 +465,7 @@ fun ListScreen(
                                     reading = row.item to issues
                                 } else {
                                     // One issue, or a book with none listed (a graphic novel): go straight there.
-                                    DcInfinite.search(context, issues.firstOrNull() ?: row.item.title)
+                                    readOnDc(listId, row.item, issues.firstOrNull() ?: row.item.title)
                                 }
                             },
                         )
@@ -518,9 +520,8 @@ fun ListScreen(
             lastOpened = opened.get(listId, item.key),
             launchApp = DcInfinite.launchIntent(context),
             onOpen = { issue ->
-                opened.set(listId, item.key, issue)
                 reading = null
-                DcInfinite.search(context, issue)
+                readOnDc(listId, item, issue)
             },
             onDismiss = { reading = null },
         )
@@ -820,10 +821,9 @@ fun ReadOnDcDialog(
         text = {
             Column {
                 Text(
-                    if (launchApp != null) "Tap an issue to copy its name and open the DC app. " +
-                        "Paste the name into the app's search."
-                    else "Tap an issue to search for it on the DC Universe Infinite website. " +
-                        "Its name is copied too.",
+                    "Tap an issue to open it on DC Universe Infinite" +
+                        (if (launchApp != null) " in the DC app" else "") + ". If DC's search can't find it, " +
+                        "its name is copied for you to search for yourself.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

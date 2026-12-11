@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.djaunt.comictracker.data.Repository
+import com.djaunt.comictracker.reading.Reading
 import com.djaunt.comictracker.model.Crossovers
 import com.djaunt.comictracker.model.Group
 import com.djaunt.comictracker.model.Heading
@@ -145,6 +146,7 @@ fun FollowScreen(repo: Repository, listId: String, series: List<String>, label: 
         return
     }
     val context = LocalContext.current
+    val readOnDc = Reading.rememberOpener()
     val list = repo.parsed(stored)
     val read = state.progress[listId].orEmpty()
     var hideRead by rememberSaveable { mutableStateOf(false) }
@@ -235,7 +237,7 @@ fun FollowScreen(repo: Repository, listId: String, series: List<String>, label: 
                         row,
                         onToggle = { repo.markIssues(listId, listOf(row.item to row.issue), !row.read) },
                         onLongClick = { detail = row },
-                        onOpen = { DcInfinite.search(context, row.issue) },
+                        onOpen = { readOnDc(listId, row.item, row.issue) },
                         onWeek = { week = row.item },
                     )
                 }
@@ -285,9 +287,8 @@ fun FollowScreen(repo: Repository, listId: String, series: List<String>, label: 
             lastOpened = opened.get(listId, item.key),
             launchApp = DcInfinite.launchIntent(context),
             onOpen = { issue ->
-                opened.set(listId, item.key, issue)
                 week = null
-                DcInfinite.search(context, issue)
+                readOnDc(listId, item, issue)
             },
             onDismiss = { week = null },
         )

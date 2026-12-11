@@ -9,6 +9,9 @@
     <!-- Lets Android 13+ install later updates without asking each time, once the app has updated itself. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- The "Up next" notification while you read on DC Universe Infinite (Android 13+ asks once). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Lets the "Read on DC Universe Infinite" buttons open the DC app when it's installed. -->
     <queries>
         <package android:name="com.wb.goog.dcuniverse" />
@@ -34,6 +37,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The "Up next" notification's buttons: invisible, they mark an issue read and open the DC app. -->
+        <activity
+            android:name=".reading.ReadingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name=".reading.Reading$Dismissed"
+            android:exported="false" />
         <receiver
             android:name=".update.InstallResultReceiver"
             android:exported="false" />

@@ -19,6 +19,7 @@ import com.djaunt.comictracker.ui.FollowScreen
 import com.djaunt.comictracker.ui.ProgressScreen
 import com.djaunt.comictracker.ui.SearchScreen
 import com.djaunt.comictracker.ui.SeriesPickerScreen
+import com.djaunt.comictracker.reading.Reading
 import com.djaunt.comictracker.widget.UpNextWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.djaunt.comictracker.ui.EditScreen
@@ -181,6 +182,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // The widget shows what's up next: bring it up to date with what was read.
         UpNextWidget.updateAll(this)
+        // So does the "Up next" notification, if you're reading on DC.
+        Reading.refresh(this)
         // Don't leave changes from the last few seconds waiting.
         (application as ComicTrackerApp).sync.requestSync(onlyIfChanged = true)
     }
