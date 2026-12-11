@@ -288,6 +288,7 @@ fun ListScreen(
         buildRows(list, read, collapsed, hideRead, query)
     }
     val progress = list.progress(read)
+    val optional = list.optionalProgress(read)
     val listState = rememberLazyListState()
 
     fun jumpToUpNext() {
@@ -341,7 +342,10 @@ fun ListScreen(
                             Column {
                                 ComicTitle(list.title, style = MaterialTheme.typography.headlineSmall)
                                 Text(
-                                    "${progress.read} of ${progress.total} read · ${progress.percent}%",
+                                    buildString {
+                                        append("${progress.read} of ${progress.total} read · ${progress.percent}%")
+                                        if (optional.total > 0) append(" · +${optional.read}/${optional.total} optional")
+                                    },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color.White,
                                 )

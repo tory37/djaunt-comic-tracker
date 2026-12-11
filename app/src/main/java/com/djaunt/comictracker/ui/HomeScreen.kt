@@ -410,7 +410,7 @@ private fun NowReadingPanel(
             // A book with no issues listed is just its own line: no list of one to tick.
             val showIssues = !(issues.size == 1 && issues[0] == next.title)
             val issuesRead = issues.count { Issues.isRead(next, it, read) }
-            val then = list.items.dropWhile { it.key != next.key }.drop(1).firstOrNull { it.key !in read }
+            val then = list.mainItems.dropWhile { it.key != next.key }.drop(1).firstOrNull { it.key !in read }
             Column(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
                 Text("UP NEXT", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(next.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

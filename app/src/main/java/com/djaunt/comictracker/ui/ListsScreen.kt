@@ -205,6 +205,7 @@ private fun FullListCard(
     val list = repo.parsed(stored)
     val progress = list.progress(read)
     val next = list.upNext(read)
+    val optional = list.optionalProgress(read)
     var menu by remember { mutableStateOf(false) }
 
     val c = Comic.colors
@@ -242,6 +243,9 @@ private fun FullListCard(
                     )
                     Text("${progress.percent}%", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 }
+                optionalLine(optional)?.let {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (eta != null && next != null) {
                     Text(
                         "$eta at your pace",
@@ -260,7 +264,7 @@ private fun FullListCard(
                             Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
                         }
                         Spacer(Modifier.width(12.dp))
-                        Text("All read!", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(if (optional.total > optional.read) "Main story read!" else "All read!", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                     }
                     else -> Callout(Modifier.fillMaxWidth()) {
                         Column {

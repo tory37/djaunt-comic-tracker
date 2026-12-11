@@ -10,6 +10,11 @@ import com.djaunt.comictracker.model.Search
 import com.djaunt.comictracker.model.Series
 import com.djaunt.comictracker.ui.followRows
 import com.djaunt.comictracker.ui.FollowRow
+import com.djaunt.comictracker.ui.Progress
+import com.djaunt.comictracker.ui.optionalLine
+import com.djaunt.comictracker.ui.optionalProgress
+import com.djaunt.comictracker.ui.progress
+import com.djaunt.comictracker.ui.upNext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -233,5 +238,22 @@ class InsightsTest {
             progress(weeks.zip(reading).associate { (w, t) -> w.key to t }), listOf("dc-rebirth"), zone,
         ).associateBy { it.id }
         assertEquals(at("2026-12-09"), badges.getValue("streak:4").earnedAt)
+    }
+
+    // ---- List progress ----
+
+    @Test
+    fun listProgressLeavesOutOptionalBooks() {
+        val book = list.items.single { it.title == "A Black Label Book" }
+        val allWeeks = weeks.associate { it.key to 1L }
+        assertEquals(Progress(0, 4), list.progress(emptyMap()))
+        assertEquals(Progress(4, 4), list.progress(allWeeks))
+        assertEquals(Progress(4, 4), list.progress(allWeeks + (book.key to 1L)))
+        assertNull("the main story is read, so nothing is up next", list.upNext(allWeeks))
+        assertEquals(Progress(0, 1), list.optionalProgress(allWeeks))
+        assertEquals(Progress(1, 1), list.optionalProgress(mapOf(book.key to 1L)))
+        assertEquals("+ 1 optional book at the end", optionalLine(Progress(0, 1)))
+        assertEquals("+ 3 of 12 optional books read", optionalLine(Progress(3, 12)))
+        assertNull(optionalLine(Progress(0, 0)))
     }
 }

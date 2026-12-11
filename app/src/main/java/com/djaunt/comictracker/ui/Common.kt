@@ -24,6 +24,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
+import com.djaunt.comictracker.model.Item
+import com.djaunt.comictracker.model.Optional
 import com.djaunt.comictracker.model.ReadingList
 
 data class Progress(val read: Int, val total: Int) {
@@ -31,10 +33,27 @@ data class Progress(val read: Int, val total: Int) {
     val percent: Int get() = (fraction * 100).toInt()
 }
 
-fun ReadingList.progress(read: Map<String, Long>): Progress =
-    Progress(keys.count { it in read }, keys.size)
+/** The list's main story: everything before its optional books (see [Optional]). */
+val ReadingList.mainItems: List<Item> get() = Optional.mainItems(this)
 
-fun ReadingList.upNext(read: Map<String, Long>) = items.firstOrNull { it.key !in read }
+/** How far through the main story: the optional books at the end aren't counted. */
+fun ReadingList.progress(read: Map<String, Long>): Progress =
+    mainItems.let { m -> Progress(m.count { it.key in read }, m.size) }
+
+/** How many of the optional books at the end (outside continuity, Injustice) are read. */
+fun ReadingList.optionalProgress(read: Map<String, Long>): Progress =
+    Optional.extraItems(this).let { e -> Progress(e.count { it.key in read }, e.size) }
+
+/** The first unread line of the main story; null once it's all read. */
+fun ReadingList.upNext(read: Map<String, Long>) = mainItems.firstOrNull { it.key !in read }
+
+/** "+ 3 of 12 optional books read", or null for a list without optional books. */
+fun optionalLine(p: Progress): String? = when {
+    p.total == 0 -> null
+    p.read == 0 -> "+ ${p.total} optional ${if (p.total == 1) "book" else "books"} at the end"
+    p.read == p.total -> "+ all ${p.total} optional ${if (p.total == 1) "book" else "books"} read"
+    else -> "+ ${p.read} of ${p.total} optional books read"
+}
 
 fun shareText(context: Context, subject: String, text: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
