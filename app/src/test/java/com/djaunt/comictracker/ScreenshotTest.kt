@@ -134,6 +134,9 @@ class ScreenshotTest {
     @Test
     fun sources() = shot("13-sources") { com.djaunt.comictracker.ui.SourcesScreen {} }
 
+    @Test
+    fun readingOnDc() = shot("15-reading-on-dc") { com.djaunt.comictracker.ui.ReadingSettingsScreen {} }
+
     /** Someone who finished Flashpoint and has been reading the New 52 a few weeks a day for a month. */
     private fun simulateReading() {
         val now = System.currentTimeMillis()

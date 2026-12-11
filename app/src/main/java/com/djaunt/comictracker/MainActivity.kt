@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.djaunt.comictracker.ui.ReadingSettingsScreen
 import com.djaunt.comictracker.ui.FollowScreen
 import com.djaunt.comictracker.ui.ProgressScreen
 import com.djaunt.comictracker.ui.SearchScreen
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
                             updateLabel = update.available?.let { "Install version ${it.versionName}" } ?: "Check for updates",
                             onUpdates = { if (update.available != null) updater.showPrompt() else updater.checkNow() },
                             onSources = { nav.navigate("sources") },
+                            onReading = { nav.navigate("reading") },
                             onSearch = { nav.navigate("search") },
                             onProgress = { nav.navigate("progress") },
                             onLists = { nav.navigate("lists") },
@@ -117,6 +119,9 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                         )
+                    }
+                    composable("reading") {
+                        ReadingSettingsScreen(onBack = { nav.popBackStack() })
                     }
                     composable("sources") {
                         SourcesScreen(onBack = { nav.popBackStack() })

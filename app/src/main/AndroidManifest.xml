@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Syncs with your GitHub gist, if you turn that on, and checks for app updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -11,6 +12,16 @@
 
     <!-- The "Up next" notification while you read on DC Universe Infinite (Android 13+ asks once). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- The side buttons while reading on DC Universe Infinite: drawn over the DC app ("Display over other
+         apps", turned on in Android's settings), kept up by a service, and shown only while the DC app is on
+         screen if you also allow usage access. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Lets the "Read on DC Universe Infinite" buttons open the DC app when it's installed. -->
     <queries>
@@ -48,6 +59,14 @@
         <receiver
             android:name=".reading.Reading$Dismissed"
             android:exported="false" />
+        <service
+            android:name=".reading.EdgeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Side buttons drawn over the DC Universe Infinite reader to step to the next or previous issue of a reading list." />
+        </service>
         <receiver
             android:name=".update.InstallResultReceiver"
             android:exported="false" />

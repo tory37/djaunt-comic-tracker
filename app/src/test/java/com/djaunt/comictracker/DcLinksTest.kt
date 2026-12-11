@@ -112,6 +112,10 @@ class DcLinksTest {
         read[lead.key] = 1; read[may11.key] = 1; read[may18.key] = 1
         assertNull(NextIssue.after(list, read, may18.key, "Flashpoint #2"))
         assertEquals(listOf("Booster Gold (2007) #44", "Flashpoint #2"), NextIssue.upcoming(list, emptyMap(), may11.key, "Flashpoint #1", 3).map { it.issue })
+        // Back an issue: across lines too, and nothing before the first.
+        assertEquals("Flashpoint #1", NextIssue.before(list, may11.key, "Booster Gold (2007) #44")?.issue)
+        assertEquals("Lead #2", NextIssue.before(list, may11.key, "Flashpoint #1")?.issue)
+        assertNull(NextIssue.before(list, lead.key, "Lead #1"))
     }
 
     private val searchJson = """

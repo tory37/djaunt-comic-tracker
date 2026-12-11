@@ -151,6 +151,23 @@ object Reading {
         open(context, next.stored.id, next.ref.item, next.ref.issue)
     }
 
+    /** Goes back an issue: the one before [c] is marked unread again and opened, undoing a "next" too many. */
+    suspend fun back(context: Context, c: Current) {
+        val repo = app(context).repository
+        val stored = repo.find(c.listId) ?: return
+        val list = repo.parsed(stored)
+        val prev = NextIssue.before(list, c.itemKey, c.issue)
+        if (prev == null) {
+            Toast.makeText(context, "That's the first issue of ${list.title}.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        repo.markIssues(c.listId, listOf(prev.item to prev.issue), false)
+        repo.saveNow()
+        UpNextWidget.updateAll(context)
+        app(context).sync.requestSync(onlyIfChanged = true)
+        open(context, c.listId, prev.item, prev.issue)
+    }
+
     /** Brings the notification up to date: if its issue has been read since, it moves on to the next one. */
     fun refresh(context: Context) {
         val c = current(context) ?: return
@@ -161,12 +178,14 @@ object Reading {
         }
         save(context, Current(shown.stored.id, shown.ref.item.key, shown.ref.issue))
         post(context, shown)
+        EdgeButtons.sync(context)
     }
 
     /** Ends it: the notification goes and doesn't come back until an issue is opened again. */
     fun stop(context: Context) {
         save(context, null)
         NotificationManagerCompat.from(context).cancel(NOTIFICATION)
+        EdgeButtons.sync(context)
     }
 
     fun canNotify(context: Context): Boolean =
@@ -182,6 +201,35 @@ object Reading {
 
     private fun post(context: Context, shown: Shown) {
         if (!canNotify(context)) return
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION, notification(context, shown))
+        } catch (_: SecurityException) {
+            // Leave to notify was taken away since the check.
+        }
+    }
+
+    /** The notification for what's being read now, or null if nothing is. */
+    fun notification(context: Context): android.app.Notification? =
+        current(context)?.let { resolve(context, it) }?.let { notification(context, it) }
+
+    const val NOTIFICATION_ID = NOTIFICATION
+
+    /** A bare notification, for the moment the side buttons' service takes to stop when nothing's being read. */
+    fun placeholder(context: Context): android.app.Notification {
+        ensureChannel(context)
+        return NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle("Up next")
+            .setSilent(true)
+            .build()
+    }
+
+    private fun notification(context: Context, shown: Shown): android.app.Notification {
+        ensureChannel(context)
+        return build(context, shown)
+    }
+
+    private fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
@@ -191,6 +239,9 @@ object Reading {
                 },
             )
         }
+    }
+
+    private fun build(context: Context, shown: Shown): android.app.Notification {
         val ref = shown.ref
         val (at, of) = ref.place
         val where = listOfNotNull(
@@ -218,18 +269,17 @@ object Reading {
             .addAction(0, "Done, next", ReadingActivity.intent(context, ReadingActivity.DONE, c, 1))
             .addAction(0, "Open in DC", ReadingActivity.intent(context, ReadingActivity.OPEN, c, 2))
             .build()
-        try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION, notification)
-        } catch (_: SecurityException) {
-            // Leave to notify was taken away since the check.
-        }
+        return notification
     }
 
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     /** Swiping the notification away ends it. */
     class Dismissed : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = save(context, null)
+        override fun onReceive(context: Context, intent: Intent) {
+            save(context, null)
+            EdgeButtons.sync(context)
+        }
     }
 
     /**
@@ -279,6 +329,7 @@ class ReadingActivity : Activity() {
             try {
                 when (intent.action) {
                     DONE -> Reading.done(this@ReadingActivity, c)
+                    BACK -> Reading.back(this@ReadingActivity, c)
                     OPEN -> {
                         val shown = Reading.resolve(this@ReadingActivity, c)
                         if (shown != null) Reading.open(this@ReadingActivity, shown.stored.id, shown.ref.item, shown.ref.issue)
@@ -294,21 +345,21 @@ class ReadingActivity : Activity() {
     companion object {
         const val DONE = "com.djaunt.comictracker.action.DONE_NEXT"
         const val OPEN = "com.djaunt.comictracker.action.OPEN_ISSUE"
+        const val BACK = "com.djaunt.comictracker.action.BACK_ISSUE"
         private const val EXTRA_LIST = "list"
         private const val EXTRA_ITEM = "item"
         private const val EXTRA_ISSUE = "issue"
 
         fun intent(context: Context, action: String, c: Reading.Current, code: Int): PendingIntent =
-            PendingIntent.getActivity(
-                context,
-                code,
-                Intent(context, ReadingActivity::class.java)
-                    .setAction(action)
-                    .putExtra(EXTRA_LIST, c.listId)
-                    .putExtra(EXTRA_ITEM, c.itemKey)
-                    .putExtra(EXTRA_ISSUE, c.issue)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+            PendingIntent.getActivity(context, code, start(context, action, c), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        /** Starts [action] on [c] directly, e.g. from the side buttons. */
+        fun start(context: Context, action: String, c: Reading.Current): Intent =
+            Intent(context, ReadingActivity::class.java)
+                .setAction(action)
+                .putExtra(EXTRA_LIST, c.listId)
+                .putExtra(EXTRA_ITEM, c.itemKey)
+                .putExtra(EXTRA_ISSUE, c.issue)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
     }
 }

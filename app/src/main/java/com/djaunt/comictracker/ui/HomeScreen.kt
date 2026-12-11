@@ -122,6 +122,7 @@ fun HomeScreen(
     updateLabel: String = "Check for updates",
     onUpdates: () -> Unit = {},
     onSources: () -> Unit = {},
+    onReading: () -> Unit = {},
     onSearch: () -> Unit = {},
     onProgress: () -> Unit = {},
     /** Opens the screen with every list. */
@@ -194,6 +195,9 @@ fun HomeScreen(
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                         ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(text = { Text("Reading on DC") }, onClick = {
+                                menuOpen = false; onReading()
+                            })
                             DropdownMenuItem(text = { Text("Sources") }, onClick = {
                                 menuOpen = false; onSources()
                             })

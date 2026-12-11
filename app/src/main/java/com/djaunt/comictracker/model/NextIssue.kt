@@ -49,4 +49,13 @@ object NextIssue {
             .take(n)
             .toList()
     }
+
+    /** The issue just before [issue] of the line [itemKey], read or not, in the same part of the list. Null at the start. */
+    fun before(list: ReadingList, itemKey: String, issue: String): IssueRef? {
+        val main = Optional.mainItems(list)
+        val part = if (main.any { it.key == itemKey }) main else Optional.extraItems(list)
+        val issues = part.flatMap { item -> Issues.of(item).map { IssueRef(item, it) } }
+        val at = issues.indexOfFirst { it.item.key == itemKey && it.issue == issue }
+        return if (at > 0) issues[at - 1] else null
+    }
 }
