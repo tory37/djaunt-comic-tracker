@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.djaunt.comictracker.model.Crossovers
 import com.djaunt.comictracker.model.Issues
 import com.djaunt.comictracker.model.Item
+import com.djaunt.comictracker.reading.Reading
 import com.djaunt.comictracker.ui.theme.ComicButton
 import com.djaunt.comictracker.ui.theme.ComicCheckbox
 import com.djaunt.comictracker.ui.theme.ComicTag
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -145,6 +147,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val readOnDc = Reading.rememberOpener()
     var menuOpen by remember { mutableStateOf(false) }
 
     fun toast(msg: String) = scope.launch { snackbar.showSnackbar(msg) }
@@ -266,6 +269,7 @@ fun HomeScreen(
                             others = reading.filter { it.id != hero.id && !state.progress[it.id].isNullOrEmpty() },
                             onSwitch = { pinned = it },
                             onContinue = { key -> onOpenAt(hero.id, key) },
+                            onRead = { item, issue -> readOnDc(hero.id, item, issue) },
                             onDone = { item, undo ->
                                 scope.launch {
                                     snackbar.currentSnackbarData?.dismiss()
@@ -334,6 +338,8 @@ private fun NowReadingPanel(
     others: List<StoredList>,
     onSwitch: (String) -> Unit,
     onContinue: (itemKey: String) -> Unit,
+    /** Opens an issue on DC Universe Infinite. */
+    onRead: (item: Item, issue: String) -> Unit,
     /** A line was finished; [undo] takes that back. */
     onDone: (item: Item, undo: () -> Unit) -> Unit,
 ) {
@@ -428,6 +434,25 @@ private fun NowReadingPanel(
                         crossovers.forEach { ComicTag("★ ${it.uppercase()}", color = c.gold, contentColor = c.masthead) }
                     }
                 }
+                // The one tap from opening the app to reading: the next unread issue, straight into DC.
+                val toRead = issues.firstOrNull { !Issues.isRead(next, it, read) }
+                if (toRead != null) {
+                    ComicButton(
+                        onClick = { onRead(next, toRead) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(56.dp),
+                        shadow = 3.dp,
+                        textStyle = MaterialTheme.typography.titleLarge,
+                    ) {
+                        Icon(Icons.Default.PlayArrow, null, Modifier.size(28.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "READ " + toRead.uppercase(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                }
                 if (showIssues) {
                     if (issues.size > 1) {
                         Text(
@@ -488,6 +513,8 @@ private fun NowReadingPanel(
                             finished(next) { repo.setRead(stored.id, listOf(next.key), false) }
                         },
                         modifier = Modifier.weight(1f),
+                        color = c.panel,
+                        contentColor = MaterialTheme.colorScheme.primary,
                     ) {
                         Icon(Icons.Default.Check, null, Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
