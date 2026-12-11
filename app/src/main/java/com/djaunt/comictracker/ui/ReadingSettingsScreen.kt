@@ -3,7 +3,21 @@ package com.djaunt.comictracker.ui
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,6 +114,15 @@ fun ReadingSettingsScreen(onBack: () -> Unit) {
                         EdgeButtons.setOn(context, EdgeButtons.Side.BACK, it); checks++
                     }
                     Body("Drag a button up or down to move it. It stays where you leave it.")
+                    Spacer(Modifier.height(6.dp))
+                    Text("Color", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Era matches the list you're reading.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SwatchRow(state.color) { EdgeButtons.setColor(context, it); checks++ }
                     if ((state.next || state.back) && !state.overlay) {
                         Body("They need Display over other apps, step 2 below, before they can show.", warn = true)
                     }
@@ -144,6 +167,7 @@ private data class SetupState(
     val usage: Boolean,
     val next: Boolean,
     val back: Boolean,
+    val color: Int?,
 ) {
     companion object {
         fun of(context: Context) = SetupState(
@@ -152,12 +176,41 @@ private data class SetupState(
             usage = EdgeButtons.hasUsageAccess(context),
             next = EdgeButtons.isOn(context, EdgeButtons.Side.NEXT),
             back = EdgeButtons.isOn(context, EdgeButtons.Side.BACK),
+            color = EdgeButtons.color(context),
         )
     }
 }
 
 private fun notificationSettings(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+
+/** "Era" and a round swatch per colour; the chosen one is ringed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SwatchRow(chosen: Int?, onPick: (Int?) -> Unit) {
+    val ring = MaterialTheme.colorScheme.onSurface
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val eraBrush = Brush.sweepGradient(listOf(Color(0xFFF5B700), Color(0xFFE4002B), Color(0xFF0476F2), Color(0xFF7C4DFF), Color(0xFF00B3A4), Color(0xFFF5B700)))
+        Swatch("Era", chosen == null, ring, Modifier.background(eraBrush, CircleShape)) { onPick(null) }
+        for (s in EdgeButtons.swatches) {
+            Swatch(s.name, chosen == s.argb, ring, Modifier.background(Color(s.argb), CircleShape)) { onPick(s.argb) }
+        }
+    }
+}
+
+@Composable
+private fun Swatch(name: String, chosen: Boolean, ring: Color, fill: Modifier, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(40.dp)
+            .border(if (chosen) 3.dp else 1.dp, if (chosen) ring else ring.copy(alpha = .25f), CircleShape)
+            .padding(if (chosen) 5.dp else 3.dp)
+            .clip(CircleShape)
+            .then(fill)
+            .semantics { contentDescription = name + if (chosen) ", chosen" else ""; role = Role.RadioButton }
+            .clickable(onClick = onClick),
+    )
+}
 
 @Composable
 private fun Heading(text: String) {

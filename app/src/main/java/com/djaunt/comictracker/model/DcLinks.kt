@@ -49,8 +49,13 @@ object DcLinks {
         return When(near, exact = false)
     }
 
-    /** What to type into DC's search for [issue]: its name, without the year a list adds to tell series apart. */
-    fun query(issue: String): String = issue.replace(yearTag, " ").replace(Regex("""\s+"""), " ").trim()
+    /**
+     * What to type into DC's search for [issue]: its name, without the year a list adds to tell
+     * series apart, and without full stops, which DC's search trips over ("O.M.A.C." finds
+     * nothing from 2011, "OMAC" does).
+     */
+    fun query(issue: String): String =
+        issue.replace(yearTag, " ").replace(".", "").replace(Regex("""\s+"""), " ").trim()
 
     /**
      * The candidate that is [issue], or null if none is. A line's own week must be within a few
@@ -94,10 +99,14 @@ object DcLinks {
 
     private val yearTag = Regex("""\((\d{4})(?:\s*[-–]\s*\d{0,4})?\)""")
 
-    /** "The Flash (2010)" and "Flash" both → "flash"; "Batman & Robin" → "batman and robin". */
+    /**
+     * "The Flash (2010)" and "Flash" both → "flash"; "Batman & Robin" → "batman and robin";
+     * "O.M.A.C." and "OMAC" both → "omac".
+     */
     fun norm(name: String): String =
         name.lowercase(Locale.US)
             .replace(yearTag, " ")
+            .replace(Regex("""[.'’]"""), "")
             .replace("&", " and ")
             .replace(Regex("""[^a-z0-9½]+"""), " ")
             .trim()

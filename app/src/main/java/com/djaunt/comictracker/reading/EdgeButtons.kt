@@ -62,6 +62,33 @@ object EdgeButtons {
     fun setPosition(context: Context, side: Side, y: Float) =
         prefs(context).edit().putFloat("y_${side.key}", y.coerceIn(0f, 1f)).apply()
 
+    /** A colour the buttons can be. */
+    data class Swatch(val name: String, val argb: Int)
+
+    /** The colours to pick from, besides the colour of the era being read. */
+    val swatches = listOf(
+        Swatch("Blue", 0xFF0476F2.toInt()),
+        Swatch("Red", 0xFFE4002B.toInt()),
+        Swatch("Gold", 0xFFF5B700.toInt()),
+        Swatch("Orange", 0xFFFF7A00.toInt()),
+        Swatch("Purple", 0xFF7C4DFF.toInt()),
+        Swatch("Teal", 0xFF00B3A4.toInt()),
+        Swatch("Pink", 0xFFD4007A.toInt()),
+        Swatch("Grey", 0xFF5B6475.toInt()),
+        Swatch("Black", 0xFF0A1020.toInt()),
+    )
+
+    /** The buttons' colour, or null for the colour of the era being read (the default). */
+    fun color(context: Context): Int? =
+        prefs(context).takeIf { it.contains("color") }?.getInt("color", 0)
+
+    fun setColor(context: Context, argb: Int?) {
+        val edit = prefs(context).edit()
+        if (argb == null) edit.remove("color") else edit.putInt("color", argb)
+        edit.apply()
+        sync(context)
+    }
+
     fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
 
     /** Whether this app may see which app is on screen, so the buttons show only over the DC app. */
@@ -202,7 +229,7 @@ class EdgeService : Service() {
         val height = resources.displayMetrics.heightPixels
         val c = Reading.current(this)
         val era = c?.let { (application as ComicTrackerApp).repository.find(it.listId)?.builtIn }
-        val color = (Comic.eraColor(era)?.toArgb() ?: 0xFF0476F2.toInt())
+        val color = EdgeButtons.color(this) ?: Comic.eraColor(era)?.toArgb() ?: 0xFF0476F2.toInt()
         val view = Nub(this, side, color)
         val w = (NUB_WIDTH_DP * density).toInt()
         val h = (NUB_HEIGHT_DP * density).toInt()

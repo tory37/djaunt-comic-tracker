@@ -54,6 +54,8 @@ class DcSearch(
         val found: Map<String, DcLinks.Book> = emptyMap(),
         /** Issues DC's search didn't find, and when: they're tried again after [RETRY_MILLIS]. */
         val missed: Map<String, Long> = emptyMap(),
+        /** The [MATCHING] these misses were found with. Better matching tries them all again. */
+        val matching: Int = 0,
     )
 
     private fun key(listKey: String, issue: String) = "$listKey|$issue"
@@ -151,8 +153,8 @@ class DcSearch(
     }
 
     private fun remember(key: String, book: DcLinks.Book?) = synchronized(lock) {
-        cache = if (book != null) Cache(cache.found + (key to book), cache.missed - key)
-        else Cache(cache.found, cache.missed + (key to now()))
+        cache = if (book != null) cache.copy(found = cache.found + (key to book), missed = cache.missed - key)
+        else cache.copy(missed = cache.missed + (key to now()))
         runCatching {
             val tmp = File(dir, "dc_links.json.tmp")
             tmp.writeText(json.encodeToString(Cache.serializer(), cache))
@@ -162,13 +164,21 @@ class DcSearch(
 
     private fun load(): Cache = runCatching {
         json.decodeFromString(Cache.serializer(), file.readText())
-    }.getOrDefault(Cache())
+    }.getOrDefault(Cache(matching = MATCHING)).let {
+        if (it.matching < MATCHING) Cache(found = it.found, matching = MATCHING) else it
+    }
 
     private fun JsonObject.str(name: String): String? =
         (this[name] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() && it != "null" }
 
     companion object {
         private const val PER_PAGE = 25
+
+        /**
+         * How issues are matched. Raise it when matching gets better, so issues DC's search
+         * didn't find before are looked up again. 1: full stops ignored (O.M.A.C. is OMAC).
+         */
+        private const val MATCHING = 1
         private const val RETRY_MILLIS = 7L * 24 * 60 * 60 * 1000
         private val json = Json { ignoreUnknownKeys = true }
         private val defaultHttp = OkHttpClient.Builder()

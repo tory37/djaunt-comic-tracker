@@ -72,6 +72,27 @@ class DcLinksTest {
         assertEquals("flash", DcLinks.norm("The Flash (2010)"))
         assertEquals("batman and robin", DcLinks.norm("Batman & Robin"))
         assertEquals("Teen Titans #15", DcLinks.query("Teen Titans (2011) #15"))
+        // DC's search finds nothing from 2011 for "O.M.A.C.", but does for "OMAC".
+        assertEquals("OMAC #1", DcLinks.query("O.M.A.C. #1"))
+        assertEquals(DcLinks.norm("OMAC"), DcLinks.norm("O.M.A.C."))
+        val omac = listOf(c("OMAC #1", "OMAC (2011-2012)", "1", "2011-09-07", "omac-2011-1"))
+        assertEquals("omac-2011-1", DcLinks.best("O.M.A.C. #1", week("2011-09-07"), omac)?.book?.slug)
+    }
+
+    @Test
+    fun missesFromOlderMatchingAreTriedAgain() = runBlocking {
+        // What 0.1.69 saved: one issue found, one not, and no record of how they were matched.
+        java.io.File(tmp.root, "dc_links.json").writeText(
+            """{"found": {"test|Flashpoint #1": {"slug": "flashpoint-2011-1", "uuid": "u-fp1"}}, "missed": {"test|Flashpoint #2": 1000}}""",
+        )
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"consumer_secret": "web-key"}"""))
+            server.enqueue(MockResponse().setBody("""{"records": {"book": [{"title": "Flashpoint #2", "issue_number": "2",
+                "first_print_release": "2011-06-01T04:00:00Z", "slug": "flashpoint-2011-2", "uuid": "u-fp2"}]}}"""))
+            val dc = DcSearch(tmp.root, server.url("/").toString(), now = { 2000L }, gapMillis = 0)
+            assertEquals("flashpoint-2011-1", dc.cached("test", "Flashpoint #1")?.slug)
+            assertEquals("flashpoint-2011-2", dc.find("test", list, list.items[2], "Flashpoint #2")?.slug)
+        }
     }
 
     private val list = ListFormat.parse(
