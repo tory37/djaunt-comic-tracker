@@ -123,16 +123,59 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
     unchanged keeps its text exactly, so a built-in list keeps getting updates.
 - Duplicate, reorder, share (as text or JSON) and delete lists. Import a list from a `.txt` or
   `.json` file.
-- **Sync with GitHub** (optional, free): lists and progress are kept in a secret
-  gist, so they're backed up, shared between phones, and editable in a browser.
+- **Saved on the phone**, always. **Sync & backup** (optional, free) keeps a copy in your own
+  **Google Drive** (one tap: sign in with Google) or a secret **GitHub gist** (editable in a
+  browser), backed up and shared between phones.
 - Back up and restore all lists and progress to a file (Home → ⋮).
   Import a list from Your lists → ⋮.
 - Updates itself: a popup offers each new build (see [Installing](#installing)).
 - Light and dark themes.
 
-## Sync with GitHub
+## Sync & backup
 
-Home → ⋮ → *Sync with GitHub*. The app walks you through it:
+Lists and progress are always saved on the phone (and in Android's own backup). Home → ⋮ →
+*Sync & backup* adds a copy somewhere else, which also keeps several phones in step. Either:
+
+- **Google Drive** (recommended): tap *Connect Google Drive*, pick a Google account and allow
+  access. Everything is kept in one file in Drive's *app data folder*: a hidden folder in the
+  user's own Drive that only this app can open (the `drive.appdata` scope: the app can't see
+  anything else in the Drive). It costs the developer nothing however many people use it, since it
+  lives in each user's own Drive. Another phone signed in to the same Google account joins in. To
+  delete it: Google Drive's settings → Manage apps → Comic Tracker → Delete hidden app data.
+- **GitHub gist** (for editing lists in a browser): the steps below.
+
+Both keep the same files and sync the same way (`SyncStore`, with `DriveClient` and
+`GistClient`); a phone syncs to one at a time. Switching from one to the other copies the phone's
+lists and progress to the new place.
+
+### Google Drive setup (once, by the developer)
+
+Google needs to know the app before it lets it into anyone's Drive. Nothing secret goes in the
+app: Google recognises it by its package name and signing key. In the
+[Google Cloud console](https://console.cloud.google.com/), with the Google account that will own
+the app:
+
+1. Create a project (e.g. "Djaunt Comic Tracker").
+2. *APIs & Services → Library*: enable the **Google Drive API**.
+3. *Google Auth Platform* (the OAuth consent screen): fill in *Branding* (app name, support email,
+   logo, privacy policy link), set *Audience* to **External**, and under *Data Access* add the
+   scope `https://www.googleapis.com/auth/drive.appdata`. While the app is in *Testing*, only the
+   Google accounts listed as test users can connect (up to 100); *Publish app* opens it to everyone.
+   `drive.appdata` doesn't count as a sensitive scope, so publishing needs Google's brand check
+   but no security review. Check the console's *Verification Center* for what it still asks for.
+4. *Clients → Create client → Android*: package name `com.djaunt.comictracker`, and the SHA-1 of
+   the signing key. For the key committed in `app/debug.keystore`, which signs every build now:
+   `02:FF:0E:DC:F4:2F:0E:A8:8F:FC:FC:DC:BC:12:B0:AE:05:0C:9B:CC`
+   (`keytool -list -v -keystore app/debug.keystore -storepass android`). When the app moves to a
+   private key, or to Google Play (which re-signs apps), add an Android client for each of those
+   keys' SHA-1s too.
+
+Until that's done, *Connect Google Drive* says sync isn't set up for this version of the app, and
+GitHub still works.
+
+### GitHub gist
+
+Sync & backup → *Use GitHub instead*. The app walks you through it:
 
 1. **Create token on GitHub** opens GitHub's token page with only the `gist`
    scope ticked. Pick an expiration, generate, copy. (A fine-grained token with
@@ -309,12 +352,14 @@ versions), coloured to match the app's blue: as Android vector drawables in
 in `site/logo/`, which the website inlines so CSS colours them.
 
 Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose,
-kotlinx.serialization, OkHttp (for the GitHub API). Lists and progress are
+kotlinx.serialization, OkHttp (for the GitHub and Google Drive APIs), Google Play services'
+Identity API (Google sign-in for Drive). Lists and progress are
 stored in a single JSON file in the app's private storage. Android's
 auto-backup includes it. The sync settings are kept separately in `sync.json`,
 which auto-backup skips.
 
 Sync code is in `app/src/main/java/com/djaunt/comictracker/sync/`:
-`SyncMerge` (the pure three-way merge), `GistClient` (GitHub API) and
-`SyncManager` (when to sync, settings). `SyncIntegrationTest` runs two simulated
-phones against a fake GitHub server.
+`SyncMerge` (the pure three-way merge), `SyncStore` (where to sync to), `DriveClient` (Google
+Drive's REST API) with `GoogleDriveAuth` (Google sign-in, through Google Play services),
+`GistClient` (GitHub API) and `SyncManager` (when to sync, settings). `SyncIntegrationTest` and
+`DriveSyncTest` run two simulated phones against a fake GitHub and a fake Google Drive.

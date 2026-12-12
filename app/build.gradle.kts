@@ -90,6 +90,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    // Google sign-in for Google Drive sync (the Identity API's AuthorizationClient).
+    implementation(libs.play.services.auth)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

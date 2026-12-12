@@ -210,7 +210,7 @@ fun HomeScreen(
                             DropdownMenuItem(text = { Text(updateLabel) }, onClick = {
                                 menuOpen = false; onUpdates()
                             })
-                            DropdownMenuItem(text = { Text("Sync with GitHub") }, onClick = {
+                            DropdownMenuItem(text = { Text("Sync & backup") }, onClick = {
                                 menuOpen = false; onSync()
                             })
                             DropdownMenuItem(text = { Text("Back up lists & progress") }, onClick = {

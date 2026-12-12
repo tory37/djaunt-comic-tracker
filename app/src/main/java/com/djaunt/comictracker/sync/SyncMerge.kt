@@ -77,7 +77,7 @@ object SyncMerge {
         val manifest = files[MANIFEST_FILE]?.let { text ->
             runCatching { json.decodeFromString(Manifest.serializer(), text) }.getOrElse {
                 throw SyncException(
-                    "$MANIFEST_FILE in your gist couldn't be read. Fix it, or restore an earlier revision on gist.github.com.", it,
+                    "$MANIFEST_FILE in the synced data couldn't be read. Push from a phone to replace it (a gist also keeps earlier revisions on gist.github.com).", it,
                 )
             }
         } ?: Manifest()

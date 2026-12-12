@@ -64,7 +64,7 @@ class SyncIntegrationTest {
             repo = repo,
             dir = tmp.root.resolve(name),
             bundledText = { BuiltInLists.read(app, it) },
-            client = { GistClient(it, server.url("/").toString(), http) },
+            github = { GistClient(it, server.url("/").toString(), http) },
         )
         fun items(id: String) = repo.parsed(repo.find(id)!!).items
         fun read(id: String) = repo.state.value.progress[id].orEmpty().keys
@@ -193,11 +193,11 @@ class SyncIntegrationTest {
 
         // In step: nothing to push or pull, and nothing to warn about.
         a.compare().let {
-            assertTrue(it.gistExists)
+            assertTrue(it.remoteExists)
             assertTrue(it.same)
             assertFalse(it.phoneAhead)
-            assertFalse(it.gistAhead)
-            assertNotNull(it.gistUpdatedAt)
+            assertFalse(it.remoteAhead)
+            assertNotNull(it.remoteUpdatedAt)
         }
 
         // B reads two comics, offline. A deletes a list and reads one, and syncs.
@@ -210,7 +210,7 @@ class SyncIntegrationTest {
         b.compare().let {
             assertFalse(it.same)
             assertTrue(it.phoneAhead)
-            assertTrue(it.gistAhead)
+            assertTrue(it.remoteAhead)
             assertNotNull(it.phoneChangedAt)
         }
         // A has just synced, so it matches the gist.
@@ -220,7 +220,7 @@ class SyncIntegrationTest {
         assertNull(runBlocking { b.sync.pull() })
         assertEquals(BuiltInLists.ids - "new-52", b.repo.state.value.lists.map { it.id })
         assertEquals(setOf(fp[2].key), b.read("flashpoint"))
-        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
+        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.remoteAhead) }
 
         // B reads one more and brings New 52 back, then pushes.
         b.repo.setRead("flashpoint", listOf(fp[3].key), true)
@@ -229,10 +229,10 @@ class SyncIntegrationTest {
         val gist = github.gists.values.single()
         assertEquals(builtInFiles, gist.keys)
         assertTrue(gist.getValue(MANIFEST_FILE).contains(fp[3].key))
-        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.gistAhead) }
+        b.compare().let { assertTrue(it.same); assertFalse(it.phoneAhead); assertFalse(it.remoteAhead) }
 
         // A now sees the gist is newer than it, so a push would warn; a normal sync just takes it.
-        a.compare().let { assertFalse(it.same); assertTrue(it.gistAhead); assertFalse(it.phoneAhead) }
+        a.compare().let { assertFalse(it.same); assertTrue(it.remoteAhead); assertFalse(it.phoneAhead) }
         a.sync()
         assertEquals(b.repo.state.value.lists, a.repo.state.value.lists)
         assertEquals(b.read("flashpoint"), a.read("flashpoint"))
@@ -254,7 +254,7 @@ class SyncIntegrationTest {
         val a = Phone("a")
         assertNull(a.connect())
         github.gists.clear()
-        assertFalse(a.compare().gistExists)
+        assertFalse(a.compare().remoteExists)
         assertEquals("There's no gist to pull from yet.", runBlocking { a.sync.pull() })
         assertNotNull(a.repo.find("new-52"))
         assertNull(runBlocking { a.sync.push() })

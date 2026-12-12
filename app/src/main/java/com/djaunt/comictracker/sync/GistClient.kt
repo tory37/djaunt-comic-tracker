@@ -22,15 +22,15 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** The parts of a gist the app uses. [files] maps file name → content; [updatedAt] is GitHub's ISO 8601 time. */
-data class Gist(val id: String, val htmlUrl: String, val files: Map<String, String>, val updatedAt: String? = null)
-
-/** Talks to the GitHub gist API with a personal access token. */
+/**
+ * Talks to the GitHub gist API with a personal access token. A gist's [Snapshot.updatedAt] is
+ * GitHub's ISO 8601 time.
+ */
 class GistClient(
     private val token: String,
     baseUrl: String = "https://api.github.com",
     private val http: OkHttpClient = defaultHttp,
-) {
+) : SyncStore {
     private val base = baseUrl.trimEnd('/')
 
     /** The token owner's GitHub username; also checks the token works and can use gists. */
@@ -44,6 +44,12 @@ class GistClient(
         }
         return user.jsonObject.string("login")
     }
+
+    override suspend fun account(): String = login()
+
+    override suspend fun find(): String? = findSyncGist()
+
+    override suspend fun create(files: Map<String, String>): Snapshot = create(SyncManager.DESCRIPTION, files)
 
     /** The newest of your gists that holds Comic Tracker data, if any. */
     suspend fun findSyncGist(): String? {
@@ -62,13 +68,13 @@ class GistClient(
     }
 
     /** The gist, or null if it no longer exists. */
-    suspend fun get(id: String): Gist? = try {
+    override suspend fun get(id: String): Snapshot? = try {
         toGist(call("GET", "/gists/$id"))
     } catch (e: GitHubException) {
         if (e.code == 404) null else throw e
     }
 
-    suspend fun create(description: String, files: Map<String, String>): Gist = toGist(
+    suspend fun create(description: String, files: Map<String, String>): Snapshot = toGist(
         call("POST", "/gists", body = buildJsonObject {
             put("description", description)
             put("public", false)
@@ -79,7 +85,7 @@ class GistClient(
     )
 
     /** Writes files; a null content deletes that file. */
-    suspend fun update(id: String, files: Map<String, String?>): Gist = toGist(
+    override suspend fun update(id: String, files: Map<String, String?>): Snapshot = toGist(
         call("PATCH", "/gists/$id", body = buildJsonObject {
             putJsonObject("files") {
                 for ((name, content) in files) {
@@ -89,7 +95,7 @@ class GistClient(
         })
     )
 
-    private suspend fun toGist(json: JsonElement): Gist {
+    private suspend fun toGist(json: JsonElement): Snapshot {
         val o = json.jsonObject
         val files = LinkedHashMap<String, String>()
         for ((name, f) in o["files"]?.jsonObject.orEmpty()) {
@@ -98,7 +104,7 @@ class GistClient(
             val truncated = file["truncated"]?.jsonPrimitive?.booleanOrNull == true
             files[name] = if (truncated) raw(file.string("raw_url")) else file["content"]?.jsonPrimitive?.content.orEmpty()
         }
-        return Gist(
+        return Snapshot(
             o.string("id"),
             o["html_url"]?.jsonPrimitive?.content.orEmpty(),
             files,

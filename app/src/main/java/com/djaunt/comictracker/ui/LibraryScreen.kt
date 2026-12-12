@@ -102,6 +102,8 @@ fun LibraryScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     onNew: (superList: Boolean) -> Unit,
+    /** Opens Sync & backup, to bring back lists from another phone (on the welcome screen). */
+    onSync: (() -> Unit)? = null,
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -140,6 +142,11 @@ fun LibraryScreen(
                         else "Reading orders to add to your lists. Adding one again after deleting it starts it fresh.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
+                }
+                if (welcome && onSync != null) {
+                    TextButton(onClick = onSync, modifier = Modifier.padding(top = 4.dp)) {
+                        Text("Used Comic Tracker before? Bring your lists back with Sync & backup")
+                    }
                 }
             }
             for (shelf in BuiltInLists.shelves) {

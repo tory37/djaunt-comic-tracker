@@ -267,23 +267,35 @@ class ScreenshotTest {
     fun syncSetup() = shot("6-sync-setup") { SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}) }
 
     @Test
+    fun syncSetupDrive() = shot("6b-sync-setup-drive") {
+        SyncContent(SyncConfig(), SyncStatus.Off, { null }, {}, {}, {}, onConnectDrive = {})
+    }
+
+    @Test
+    fun syncConnectedDrive() {
+        val at = System.currentTimeMillis() - 3 * 60_000
+        val config = SyncConfig(provider = com.djaunt.comictracker.sync.SyncProvider.Drive, driveConnected = true, login = "reader@gmail.com", remoteId = "f1", remoteUrl = "", lastSync = at)
+        shot("7b-sync-connected-drive") { SyncContent(config, SyncStatus.Synced(at), { null }, {}, {}, {}, onConnectDrive = {}) }
+    }
+
+    @Test
     fun syncConnected() {
         val at = System.currentTimeMillis() - 3 * 60_000
-        val config = SyncConfig(token = "t", login = "reader", gistId = "abc", gistUrl = "https://gist.github.com/reader/abc", lastSync = at)
+        val config = SyncConfig(token = "t", login = "reader", remoteId = "abc", remoteUrl = "https://gist.github.com/reader/abc", lastSync = at)
         shot("7-sync-connected") { SyncContent(config, SyncStatus.Synced(at), { null }, {}, {}, {}) }
     }
 
     @Test
     fun pullWarning() {
         val at = System.currentTimeMillis() - 3 * 60_000
-        val config = SyncConfig(token = "t", login = "reader", gistId = "abc", gistUrl = "https://gist.github.com/reader/abc", lastSync = at)
+        val config = SyncConfig(token = "t", login = "reader", remoteId = "abc", remoteUrl = "https://gist.github.com/reader/abc", lastSync = at)
         val comparison = SyncComparison(
-            gistExists = true,
+            remoteExists = true,
             same = false,
             phoneChangedAt = at + 60_000,
-            gistUpdatedAt = at - 2 * 86_400_000L,
+            remoteUpdatedAt = at - 2 * 86_400_000L,
             phoneAhead = true,
-            gistAhead = false,
+            remoteAhead = false,
         )
         compose.setContent {
             ComicTrackerTheme {

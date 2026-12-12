@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { nav.popBackStack() },
                             onOpen = { nav.navigate("list/$it") },
                             onNew = { superList -> nav.navigate(if (superList) "edit/new?super=true" else "edit/new") },
+                            onSync = { nav.navigate("sync") },
                         )
                     }
                     composable("search") {
@@ -144,7 +145,7 @@ class MainActivity : ComponentActivity() {
                         SourcesScreen(onBack = { nav.popBackStack() })
                     }
                     composable("sync") {
-                        SyncScreen(sync = sync, onBack = { nav.popBackStack() })
+                        SyncScreen(sync = sync, driveAuth = app.driveAuth, onBack = { nav.popBackStack() })
                     }
                     composable(
                         "list/{id}?focus={focus}",

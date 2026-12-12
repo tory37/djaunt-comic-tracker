@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -27,19 +28,33 @@ import java.time.Instant
  */
 @Serializable
 data class SyncConfig(
+    /** Where this phone syncs to. Null in settings saved before Google Drive came: GitHub. */
+    val provider: SyncProvider? = null,
+    /** The GitHub token, when syncing to a gist. */
     val token: String? = null,
+    /** Whether this phone is signed in to Google Drive for syncing (Google keeps the sign-in itself). */
+    val driveConnected: Boolean = false,
+    /** The account: a GitHub username, or a Google account's email. */
     val login: String? = null,
-    val gistId: String? = null,
-    val gistUrl: String? = null,
+    /** The gist's id, or the Drive file's. */
+    @SerialName("gistId") val remoteId: String? = null,
+    /** Where to see it in a browser: the gist's page; none for Drive. */
+    @SerialName("gistUrl") val remoteUrl: String? = null,
     val lastSync: Long? = null,
-    /** What the gist held after the last sync. Kept on disconnect, so reconnecting resumes cleanly. */
+    /** What the store held after the last sync. Kept on disconnect, so reconnecting resumes cleanly. */
     val base: SyncBase? = null,
-    /** The gist's updated_at after the last sync: if it differs now, the gist was changed elsewhere since. */
-    val gistUpdatedAt: String? = null,
+    /** The store's updated time after the last sync: if it differs now, it was changed elsewhere since. */
+    @SerialName("gistUpdatedAt") val remoteUpdatedAt: String? = null,
     /** [SyncManager.fingerprint] of this phone's data after the last sync. */
     val syncedFingerprint: Int? = null,
 ) {
-    val connected: Boolean get() = token != null
+    /** Where this phone syncs (or last synced) to. */
+    val store: SyncProvider get() = provider ?: SyncProvider.GitHub
+
+    val connected: Boolean get() = when (store) {
+        SyncProvider.GitHub -> token != null
+        SyncProvider.Drive -> driveConnected
+    }
 }
 
 sealed interface SyncStatus {
@@ -49,31 +64,32 @@ sealed interface SyncStatus {
     data class Failed(val message: String) : SyncStatus
 }
 
-/** How this phone and the gist compare, before a push or pull. */
+/** How this phone and the store compare, before a push or pull. */
 data class SyncComparison(
-    val gistExists: Boolean,
+    val remoteExists: Boolean,
     /** Both hold the same lists and progress: nothing to push or pull. */
     val same: Boolean,
     /** When something was last changed on this phone, if known. */
     val phoneChangedAt: Long?,
-    /** When the gist was last updated, if it exists. */
-    val gistUpdatedAt: Long?,
-    /** This phone has changes the gist doesn't have yet. */
+    /** When the store was last updated, if it exists. */
+    val remoteUpdatedAt: Long?,
+    /** This phone has changes the store doesn't have yet. */
     val phoneAhead: Boolean,
-    /** The gist was changed (by another phone, or on github.com) since this phone last synced. */
-    val gistAhead: Boolean,
+    /** The store was changed (by another phone, or on github.com) since this phone last synced. */
+    val remoteAhead: Boolean,
 )
 
 /**
- * Keeps this phone's lists and progress in step with a secret GitHub gist.
- * Syncs after changes (once things settle for a few seconds), when the app
- * opens, and when it's put in the background.
+ * Keeps this phone's lists and progress in step with a [SyncStore]: a hidden folder in Google
+ * Drive, or a secret GitHub gist. Syncs after changes (once things settle for a few seconds),
+ * when the app opens, and when it's put in the background.
  */
 class SyncManager(
     private val repo: Repository,
     dir: File,
     private val bundledText: (String) -> String?,
-    private val client: (token: String) -> GistClient = { GistClient(it) },
+    private val github: (token: String) -> SyncStore = { GistClient(it) },
+    private val drive: () -> SyncStore = { throw SyncException("Google Drive isn't available on this phone.") },
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -118,28 +134,39 @@ class SyncManager(
     }
 
     /**
-     * Checks the token, finds your existing Comic Tracker gist (or makes one on
-     * first sync) and syncs. Returns an error message, or null on success.
+     * Checks the GitHub token, finds your existing Comic Tracker gist (or makes
+     * one on first sync) and syncs. Returns an error message, or null on success.
      */
-    suspend fun connect(token: String): String? = mutex.withLock {
+    suspend fun connect(token: String): String? {
         val t = token.trim()
-        if (t.isEmpty()) return@withLock "Paste a token first."
+        if (t.isEmpty()) return "Paste a token first."
+        return connectTo(SyncProvider.GitHub, github(t), token = t)
+    }
+
+    /**
+     * Connects to Google Drive, once Google sign-in has given access: finds the sync file other
+     * phones made (or makes one on first sync) and syncs. Returns an error message, or null.
+     */
+    suspend fun connectDrive(): String? = connectTo(SyncProvider.Drive, drive(), token = null)
+
+    private suspend fun connectTo(provider: SyncProvider, store: SyncStore, token: String?): String? = mutex.withLock {
         try {
-            val gist = client(t)
-            val login = gist.login()
-            val found = gist.findSyncGist()
+            val login = store.account()
+            val found = store.find()
             val old = _config.value
-            // Same gist as before: keep the record of the last sync so nothing is mistaken for a conflict.
-            val keepHistory = found != null && found == old.gistId
+            // Same place as before: keep the record of the last sync so nothing is mistaken for a conflict.
+            val keepHistory = found != null && found == old.remoteId && old.store == provider
             update(
                 SyncConfig(
-                    token = t,
+                    provider = provider,
+                    token = token,
+                    driveConnected = provider == SyncProvider.Drive,
                     login = login,
-                    gistId = found,
-                    gistUrl = if (keepHistory) old.gistUrl else null,
+                    remoteId = found,
+                    remoteUrl = if (keepHistory) old.remoteUrl else null,
                     lastSync = if (keepHistory) old.lastSync else null,
                     base = if (keepHistory) old.base else null,
-                    gistUpdatedAt = if (keepHistory) old.gistUpdatedAt else null,
+                    remoteUpdatedAt = if (keepHistory) old.remoteUpdatedAt else null,
                     syncedFingerprint = if (keepHistory) old.syncedFingerprint else null,
                 )
             )
@@ -151,10 +178,17 @@ class SyncManager(
         (_status.value as? SyncStatus.Failed)?.message
     }
 
-    /** Forgets the token on this phone. The gist itself is left alone. */
+    /** Stops syncing this phone: the token is forgotten. What's in the gist or Drive is left alone. */
     suspend fun disconnect() = mutex.withLock {
-        update(_config.value.copy(token = null))
+        update(_config.value.copy(token = null, driveConnected = false))
         _status.value = SyncStatus.Off
+    }
+
+    /** The store this phone syncs to, or null if it isn't connected. */
+    private fun storeFor(cfg: SyncConfig): SyncStore? = when {
+        !cfg.connected -> null
+        cfg.store == SyncProvider.GitHub -> github(cfg.token!!)
+        else -> drive()
     }
 
     /** Syncs now. Returns true on success. */
@@ -162,11 +196,11 @@ class SyncManager(
 
     private suspend fun syncLocked(): Boolean {
         val cfg = _config.value
-        val token = cfg.token ?: return false
+        if (!cfg.connected) return false
         _status.value = SyncStatus.Syncing
         return try {
-            val gist = client(token)
-            val remote = cfg.gistId?.let { gist.get(it) } // null: never made, or deleted on github.com
+            val gist = storeFor(cfg)!!
+            val remote = cfg.remoteId?.let { gist.get(it) } // null: never made, or deleted
 
             var result: SyncMerge.Result? = null
             repo.replaceState { local ->
@@ -177,7 +211,7 @@ class SyncManager(
             val merged = result!!
 
             val saved = when {
-                remote == null -> gist.create(DESCRIPTION, merged.push.filterValues { it != null }.mapValues { it.value!! })
+                remote == null -> gist.create(merged.push.filterValues { it != null }.mapValues { it.value!! })
                 merged.push.isNotEmpty() -> gist.update(remote.id, merged.push)
                 else -> remote
             }
@@ -198,19 +232,19 @@ class SyncManager(
      */
     suspend fun compare(): Result<SyncComparison> = mutex.withLock {
         val cfg = _config.value
-        val token = cfg.token ?: return@withLock Result.failure(SyncException("Not connected."))
+        val store = storeFor(cfg) ?: return@withLock Result.failure(SyncException("Not connected."))
         try {
-            val remote = cfg.gistId?.let { client(token).get(it) }
+            val remote = cfg.remoteId?.let { store.get(it) }
             val local = repo.state.value
             Result.success(
                 SyncComparison(
-                    gistExists = remote != null,
+                    remoteExists = remote != null,
                     same = remote != null && SyncMerge.overwriteGist(local, remote.files).push.isEmpty(),
                     phoneChangedAt = local.changedAt,
-                    gistUpdatedAt = remote?.updatedAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
+                    remoteUpdatedAt = remote?.updatedAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
                     phoneAhead = fingerprint(local) != cfg.syncedFingerprint,
                     // No record to compare with (synced by an older version of the app): assume it might be.
-                    gistAhead = remote != null && (remote.updatedAt == null || remote.updatedAt != cfg.gistUpdatedAt),
+                    remoteAhead = remote != null && (remote.updatedAt == null || remote.updatedAt != cfg.remoteUpdatedAt),
                 )
             )
         } catch (e: Exception) {
@@ -226,14 +260,13 @@ class SyncManager(
      */
     suspend fun push(): String? = mutex.withLock {
         val cfg = _config.value
-        val token = cfg.token ?: return@withLock "Not connected."
+        val gist = storeFor(cfg) ?: return@withLock "Not connected."
         _status.value = SyncStatus.Syncing
         try {
-            val gist = client(token)
-            val remote = cfg.gistId?.let { gist.get(it) }
+            val remote = cfg.remoteId?.let { gist.get(it) }
             val result = SyncMerge.overwriteGist(repo.state.value, remote?.files)
             val saved = when {
-                remote == null -> gist.create(DESCRIPTION, result.push.filterValues { it != null }.mapValues { it.value!! })
+                remote == null -> gist.create(result.push.filterValues { it != null }.mapValues { it.value!! })
                 result.push.isNotEmpty() -> gist.update(remote.id, result.push)
                 else -> remote
             }
@@ -251,15 +284,14 @@ class SyncManager(
      */
     suspend fun pull(): String? = mutex.withLock {
         val cfg = _config.value
-        val token = cfg.token ?: return@withLock "Not connected."
+        val gist = storeFor(cfg) ?: return@withLock "Not connected."
         val before = _status.value
         _status.value = SyncStatus.Syncing
         try {
-            val gist = client(token)
-            val remote = cfg.gistId?.let { gist.get(it) }
+            val remote = cfg.remoteId?.let { gist.get(it) }
             if (remote == null) {
                 _status.value = before
-                return@withLock "There's no gist to pull from yet."
+                return@withLock if (cfg.store == SyncProvider.GitHub) "There's no gist to pull from yet." else "There's nothing in Google Drive to pull yet."
             }
             var out: SyncMerge.Result? = null
             repo.replaceState { local -> SyncMerge.overwritePhone(local, remote.files).also { out = it }.local }
@@ -275,16 +307,16 @@ class SyncManager(
         }
     }
 
-    /** Notes that the gist ([saved]) and this phone ([result]'s local state) now match. */
-    private fun recordSync(cfg: SyncConfig, saved: Gist, result: SyncMerge.Result) {
+    /** Notes that the store ([saved]) and this phone ([result]'s local state) now match. */
+    private fun recordSync(cfg: SyncConfig, saved: Snapshot, result: SyncMerge.Result) {
         val at = now()
         update(
             cfg.copy(
-                gistId = saved.id,
-                gistUrl = saved.htmlUrl,
+                remoteId = saved.id,
+                remoteUrl = saved.url,
                 lastSync = at,
                 base = result.base,
-                gistUpdatedAt = saved.updatedAt,
+                remoteUpdatedAt = saved.updatedAt,
                 syncedFingerprint = fingerprint(result.local),
             )
         )
