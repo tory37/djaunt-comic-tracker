@@ -27,6 +27,9 @@ import com.djaunt.comictracker.ui.EditScreen
 import com.djaunt.comictracker.ui.HomeScreen
 import com.djaunt.comictracker.ui.ListScreen
 import com.djaunt.comictracker.ui.ListsScreen
+import com.djaunt.comictracker.ui.LibraryScreen
+import com.djaunt.comictracker.ui.SuperListScreen
+import androidx.compose.runtime.remember
 import com.djaunt.comictracker.ui.SourcesScreen
 import com.djaunt.comictracker.ui.SyncScreen
 import com.djaunt.comictracker.ui.UpdateDialogs
@@ -67,6 +70,7 @@ class MainActivity : ComponentActivity() {
                             onSearch = { nav.navigate("search") },
                             onProgress = { nav.navigate("progress") },
                             onLists = { nav.navigate("lists") },
+                            onLibrary = { nav.navigate("library") },
                             onOpenAt = { id, key -> nav.navigate("list/$id?focus=${Uri.encode(key)}") },
                         )
                     }
@@ -76,7 +80,20 @@ class MainActivity : ComponentActivity() {
                             onBack = { nav.popBackStack() },
                             onOpen = { nav.navigate("list/$it") },
                             onEdit = { nav.navigate("edit/$it") },
-                            onNew = { nav.navigate("edit/new") },
+                            onNew = { superList -> nav.navigate(if (superList) "edit/new?super=true" else "edit/new") },
+                            onLibrary = { nav.navigate("library") },
+                        )
+                    }
+                    composable(
+                        "library?welcome={welcome}",
+                        arguments = listOf(navArgument("welcome") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
+                        LibraryScreen(
+                            repo = repo,
+                            welcome = entry.arguments?.getBoolean("welcome") == true,
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("list/$it") },
+                            onNew = { superList -> nav.navigate(if (superList) "edit/new?super=true" else "edit/new") },
                         )
                     }
                     composable("search") {
@@ -134,26 +151,48 @@ class MainActivity : ComponentActivity() {
                         arguments = listOf(navArgument("focus") { type = NavType.StringType; nullable = true; defaultValue = null }),
                     ) { entry ->
                         val id = entry.arguments?.getString("id").orEmpty()
-                        ListScreen(
-                            repo = repo,
-                            listId = id,
-                            onBack = { nav.popBackStack() },
-                            onEdit = { nav.navigate("edit/$id") },
-                            onSources = { nav.navigate("sources") },
-                            onFollow = { nav.navigate("series/$id") },
-                            focusKey = entry.arguments?.getString("focus"),
-                        )
+                        val superList = remember(id) { repo.find(id)?.let { repo.parsed(it).isSuperList } == true }
+                        if (superList) {
+                            SuperListScreen(
+                                repo = repo,
+                                listId = id,
+                                onBack = { nav.popBackStack() },
+                                onOpen = { nav.navigate("list/$it") },
+                                onOpenAt = { listId, key -> nav.navigate("list/$listId?focus=${Uri.encode(key)}") },
+                                onEdit = { nav.navigate("edit/$id") },
+                            )
+                        } else {
+                            ListScreen(
+                                repo = repo,
+                                listId = id,
+                                onBack = { nav.popBackStack() },
+                                onEdit = { nav.navigate("edit/$id") },
+                                onSources = { nav.navigate("sources") },
+                                onFollow = { nav.navigate("series/$id") },
+                                focusKey = entry.arguments?.getString("focus"),
+                            )
+                        }
                     }
-                    composable("edit/{id}") { entry ->
+                    composable(
+                        "edit/{id}?super={super}",
+                        arguments = listOf(navArgument("super") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
                         val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
                         EditScreen(
                             repo = repo,
                             listId = id,
+                            newSuperList = entry.arguments?.getBoolean("super") == true,
                             onDone = { savedId ->
                                 nav.popBackStack()
                                 if (id == null && savedId != null) nav.navigate("list/$savedId")
                             },
                         )
+                    }
+                }
+                // A new phone starts at the library, to pick a reading order.
+                LaunchedEffect(Unit) {
+                    if (savedInstanceState == null && repo.state.value.lists.isEmpty() && !syncConfig.connected) {
+                        nav.navigate("library?welcome=true")
                     }
                 }
                 // A list opened from the home-screen widget.

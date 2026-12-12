@@ -11,8 +11,20 @@ Pages serves from the main branch (Settings → Pages: Deploy from a branch,
 release; after changing only the site, run `python3 site/build.py` and commit
 `docs/`.
 
-It ships with a list for each era of the DC Universe from Flashpoint on, each read
-after the one before:
+It comes with a **library** of reading orders to pick from (a new phone starts at it, with
+nothing added yet), and you can make your own. The library's shelves:
+
+- **DC Prime Continuity**: a *super list* made of the six eras of the main DC Universe below,
+  from Flashpoint to today, read one after another. Add it whole (it brings its eras) or just
+  the eras you want.
+- **Absolute Universe**: DC's separate Absolute line.
+
+A super list is made of other lists (`@list <id>` lines, see the list format). It has no comics
+of its own: it shows each of its lists with its progress, adds them up, and says what's up next
+across all of them. Ticking a comic in a list counts for every super list it's in, and when a
+built-in era gets new weeks, the super list has them too.
+
+The lists in the library:
 
 | List | What's in it |
 |---|---|
@@ -22,6 +34,7 @@ after the one before:
 | **Infinite Frontier** | 2021–2023 in release order: 135 weeks of Future State, Fear State, The Shadow War, Dark Crisis on Infinite Earths and Lazarus Planet, then stand-alone stories as books. |
 | **Dawn of DC** | 2023–2024 in release order: 108 weeks of Knight Terrors, Gotham War, Beast World, House of Brainiac and Absolute Power, then stand-alone stories as books. |
 | **DC All In** | 2024 on, in release order: every week of Act I, the DC K.O. crossover and Act II (the Next Level) so far, then stand-alone stories as books. |
+| **DC Prime Continuity** | A super list of the six eras above, in order. |
 | **Absolute Universe** | The separate Absolute line (Absolute Batman, Superman, Wonder Woman, Flash…) in release order, every week so far, to read alongside DC All In. |
 
 Flashpoint's epilogue, later stories where the Flashpoint world comes back, is
@@ -98,11 +111,22 @@ from 8, yellow from 6, red below. They can be read at any time or skipped.
   continuity. All worked out from the dates comics were marked read, so nothing new is stored.
 - **Home-screen widget**: what's up next in the list you're reading, how far along it you are, and
   a ✓ READ button that marks it without opening the app.
-- Create, edit, duplicate, reorder, share and delete lists. Import a list from a `.txt` file.
+- **The library** (Home → ⋮, or Your lists → ⋮): every built-in reading order, to add (or add
+  again after deleting it).
+- **Make your own lists, three ways** (*New list*, or ⋮ → *Edit* on any list):
+  - **Build**: a list as lines to tap and edit, move and delete. *+ Comic* searches DC Universe
+    Infinite as you type (or add it as typed, a run like `Batman (2016) #1-12` included);
+    *+ Section* and *+ Group* add headings and event reading orders. For a super list, *+ List*
+    picks one of your lists or one from the library.
+  - **Text**: the plain-text list format below.
+  - **JSON**: see [JSON](#json). Switching between modes converts the list; a list saved
+    unchanged keeps its text exactly, so a built-in list keeps getting updates.
+- Duplicate, reorder, share (as text or JSON) and delete lists. Import a list from a `.txt` or
+  `.json` file.
 - **Sync with GitHub** (optional, free): lists and progress are kept in a secret
   gist, so they're backed up, shared between phones, and editable in a browser.
 - Back up and restore all lists and progress to a file (Home → ⋮).
-  Import a list or restore the built-in lists from Your lists → ⋮.
+  Import a list from Your lists → ⋮.
 - Updates itself: a popup offers each new build (see [Installing](#installing)).
 - Light and dark themes.
 
@@ -171,17 +195,54 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
 // Lines starting with // are ignored.
 ```
 
+A super list links other lists instead, by id (a built-in list's id, e.g. `new-52`, or a
+list's own id), each with optional notes:
+
+```
+# My DC
+@list new-52
+> Notes about this part.
+@list dc-rebirth
+```
+
 Read status is matched by title (ignoring case, punctuation, "&" vs "and",
 "Vol." vs "Volume" and "The"), so you can reorder or tidy a list without losing
 progress. Renaming a comic outright resets its ✓. If two *different* comics
 share a title (e.g. two series' #15s), add the year, e.g. `Teen Titans (2014) #15`.
 
+## JSON
+
+Lists can be shared, imported and edited as JSON as well. The app writes:
+
+```json
+{
+  "format": "djaunt-reading-list", "version": 1,
+  "title": "My list", "notes": ["What it is."],
+  "entries": [
+    {"type": "section", "title": "2016"},
+    {"type": "comic", "title": "Batman #1", "notes": ["In order: Batman #1 → Nightwing #1"]},
+    {"type": "group", "title": "Night of the Owls", "comics": [{"title": "Batman #7"}]}
+  ],
+  "lists": [{"ref": "flashpoint", "notes": []}]
+}
+```
+
+and reads lists made elsewhere: a bare array of comic names, or an object with a `title` or
+`name` and its comics under `entries`, `comics`, `issues` or `items`, each a name or an object
+with a `title` or `name` (and optional `notes`). Ranges like `"Batman #1-12"` work as in text.
+The text format stays the one that's stored and synced; JSON is converted to it
+([`ListJson.kt`](app/src/main/java/com/djaunt/comictracker/model/ListJson.kt)).
+
+## Built-in lists
+
 The bundled lists live in [`app/src/main/assets/lists/`](app/src/main/assets/lists/).
-To ship a new built-in list, drop a `.txt` file there and add its name to
-`BuiltInLists.ids` in [`Repository.kt`](app/src/main/java/com/djaunt/comictracker/data/Repository.kt).
-Phones that already have the app get it the next time the app opens, after
-their other built-in lists. A built-in list you delete stays deleted: the app
-remembers which ones it has added (⋮ → *Restore built-in lists* brings them back).
+To ship a new built-in list, drop a `.txt` file there, add its name to `BuiltInLists.eras` (or
+`superLists`) and to a shelf in `BuiltInLists.shelves` in
+[`Repository.kt`](app/src/main/java/com/djaunt/comictracker/data/Repository.kt).
+It appears in the library. Phones that already have the app get it on their own only if a super
+list they have links to it (a new era added to DC Prime Continuity, say), or if it's a new super
+list whose lists they all have; otherwise it waits in the library. A built-in list you delete
+stays deleted until you add it from the library again.
 
 When an app update changes a built-in list, your copy is updated the next time
 the app opens, as long as you haven't edited it. Your progress comes with it:

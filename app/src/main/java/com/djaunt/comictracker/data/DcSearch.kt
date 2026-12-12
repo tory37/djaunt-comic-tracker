@@ -82,6 +82,18 @@ class DcSearch(
         return book.getOrNull()
     }
 
+    /**
+     * What DC's search finds for [query], for adding comics to a list: books only, as the website
+     * lists them. Empty if nothing matches or DC can't be asked (offline). Shares the one-request-
+     * a-second limit with the lookups.
+     */
+    suspend fun suggest(query: String): List<DcLinks.Candidate> {
+        if (query.isBlank()) return emptyList()
+        return network.withLock {
+            runCatching { withContext(Dispatchers.IO) { search(query.trim()) } }.getOrDefault(emptyList())
+        }
+    }
+
     /** Looks up [issues] in the background, one by one, so they open at once when their turn comes. */
     fun prefetch(listKey: String, list: ReadingList, issues: List<Pair<Item, String>>) {
         scope.launch {

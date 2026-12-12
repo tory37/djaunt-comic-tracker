@@ -11,7 +11,15 @@ data class ReadingList(
     val title: String,
     val notes: List<String>,
     val entries: List<Entry>,
+    /**
+     * Other lists this one is made of, in reading order (`@list <id>` lines). A list with links is
+     * a super list: it has no comics of its own and shows its members' progress.
+     */
+    val links: List<Link> = emptyList(),
 ) {
+    /** Whether this is a super list, made of other lists. */
+    val isSuperList: Boolean get() = links.isNotEmpty()
+
     /** Every trackable item in reading order, including those inside groups. */
     val items: List<Item> by lazy {
         entries.flatMap {
@@ -28,6 +36,9 @@ data class ReadingList(
 }
 
 sealed interface Entry
+
+/** `@list flashpoint`: another list, by its id (a built-in list's own id, or a list's id). */
+data class Link(val ref: String, val notes: List<String>)
 
 /** `## Section` (level 2) or `### Subsection` (level 3+). */
 data class Heading(val level: Int, val text: String, val notes: List<String>) : Entry
@@ -55,6 +66,9 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
   Batman #7                        ← indented lines belong to the group
   Nightwing #8
 
+@list new-52                       ← a super list links other lists
+                                     (by id), read in order
+
 // Lines starting with // are ignored. Blank lines are ignored.
 // Read status is matched by title, so reordering keeps your progress;
 // renaming an item resets it."""
@@ -63,11 +77,13 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
     private val bulletRegex = Regex("""^[-*•]\s+""")
     private val rangeRegex = Regex("""^(.*#)\s*(\d+)\s*(?:-|–|—|to)\s*#?(\d+)$""")
     private const val MAX_RANGE = 500
+    private val linkRegex = Regex("""^@list\s+(\S+)\s*$""")
 
     fun parse(text: String, fallbackTitle: String = "Untitled list"): ReadingList {
         var title: String? = null
         val listNotes = mutableListOf<String>()
         val entries = mutableListOf<Builder>()
+        val links = mutableListOf<Builder.L>()
         var group: Builder.G? = null
         var noteTarget: MutableList<String> = listNotes
 
@@ -88,6 +104,15 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
             if (t.startsWith(">")) {
                 val note = t.removePrefix(">").trim()
                 if (note.isNotEmpty()) noteTarget += note
+                continue
+            }
+
+            val link = linkRegex.find(t)
+            if (link != null) {
+                val l = Builder.L(link.groupValues[1])
+                links += l
+                group = null
+                noteTarget = l.notes
                 continue
             }
 
@@ -133,7 +158,102 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
             title = title ?: fallbackTitle,
             notes = listNotes.toList(),
             entries = entries.map { it.build() },
+            links = links.map { Link(it.ref, it.notes.toList()) },
         )
+    }
+
+    /**
+     * The list as text, the inverse of [parse]: parsing the result gives the same list. Runs of
+     * three or more numbered issues without notes are written as a range ("Batman #1-12").
+     */
+    fun write(list: ReadingList): String = buildString {
+        fun notes(notes: List<String>, indent: String = "") {
+            for (n in notes) n.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { append(indent).append("> ").append(it).append('\n') }
+        }
+        fun items(items: List<Item>, indent: String) {
+            var i = 0
+            while (i < items.size) {
+                val run = rangeRun(items, i)
+                if (run != null) {
+                    append(indent).append(run.first).append('\n')
+                    i += run.second
+                    continue
+                }
+                append(indent).append(safeTitle(items[i].title)).append('\n')
+                notes(items[i].notes, indent)
+                i++
+            }
+        }
+        append("# ").append(list.title.trim().ifEmpty { "Untitled list" }).append('\n')
+        notes(list.notes)
+        if (list.links.isNotEmpty()) append('\n')
+        for (l in list.links) {
+            append("@list ").append(l.ref).append('\n')
+            notes(l.notes)
+        }
+        var i = 0
+        val entries = list.entries
+        while (i < entries.size) {
+            when (val e = entries[i]) {
+                is Heading -> {
+                    append('\n').append("#".repeat(e.level.coerceIn(2, 6))).append(' ').append(e.text.trim()).append('\n')
+                    notes(e.notes)
+                    i++
+                }
+                is Group -> {
+                    append(e.label.trim().removeSuffix(":").ifEmpty { "Group" }).append(":\n")
+                    notes(e.notes)
+                    items(e.items, "  ")
+                    i++
+                }
+                is Item -> {
+                    // A plain item straight after a group would be read back as part of it if indented; it isn't.
+                    var j = i
+                    while (j < entries.size && entries[j] is Item) j++
+                    items(entries.subList(i, j).map { it as Item }, "")
+                    i = j
+                }
+            }
+        }
+    }
+
+    private val headingStart = Regex("""^#{1,6}\s+""")
+    private val numbered = Regex("""^(.*#)(\d+)$""")
+
+    /** A range covering items from [start] on ("Batman #1-5" and how many items), or null. */
+    private fun rangeRun(items: List<Item>, start: Int): Pair<String, Int>? {
+        val first = numbered.find(items[start].title) ?: return null
+        if (items[start].notes.isNotEmpty()) return null
+        val prefix = first.groupValues[1]
+        val from = first.groupValues[2]
+        if (from.length > 1 && from.startsWith('0')) return null
+        val n0 = from.toIntOrNull() ?: return null
+        var count = 1
+        while (start + count < items.size) {
+            val next = items[start + count]
+            val m = numbered.find(next.title) ?: break
+            if (next.notes.isNotEmpty() || m.groupValues[1] != prefix || m.groupValues[2] != (n0 + count).toString()) break
+            count++
+        }
+        if (count < 3 || count > MAX_RANGE) return null
+        val text = "$prefix$n0-${n0 + count - 1}"
+        // Only when it reads back as exactly these issues.
+        return if (expand(text) == items.subList(start, start + count).map { it.title }) text to count else null
+    }
+
+    /**
+     * [title] cleaned up so it reads back as one comic, not a heading, note, comment, group or link:
+     * on one line, without a trailing ":" or a leading "#", ">", "//", "@" or bullet.
+     */
+    fun safeTitle(title: String): String {
+        var t = title.lines().joinToString(" ") { it.trim() }.trim()
+        while (true) {
+            val before = t
+            t = t.trimEnd(':').trimEnd()
+            t = t.replace(headingStart, "").removePrefix(">").removePrefix("//").removePrefix("@").replace(bulletRegex, "").trim()
+            if (t == before) break
+        }
+        return t.ifEmpty { "Untitled" }
     }
 
     /** Splits stored text into the title line and the body, for the editor. */
@@ -207,6 +327,10 @@ Night of the Owls Reading Order:   ← a line ending in ":" starts a group
         class I(val title: String) : Builder {
             val notes = mutableListOf<String>()
             override fun build() = Item(keyFor(title), title, notes.toList())
+        }
+
+        class L(val ref: String) {
+            val notes = mutableListOf<String>()
         }
 
         class G(val label: String) : Builder {

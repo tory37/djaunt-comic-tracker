@@ -2,6 +2,7 @@ package com.djaunt.comictracker
 
 import androidx.test.core.app.ApplicationProvider
 import com.djaunt.comictracker.data.BuiltInLists
+import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.ListFormat
 import com.djaunt.comictracker.sync.GistClient
@@ -55,7 +56,10 @@ class SyncIntegrationTest {
     private val http = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).build()
 
     inner class Phone(name: String) {
-        val repo = Repository(app, tmp.newFolder(name))
+        val repo = Repository(app, tmp.newFolder(name)).apply {
+            // A phone that had every built-in list before the library came, as upgraded (new phones start empty).
+            replaceState { s -> s.copy(lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(app, it), builtIn = it) }) }
+        }
         val sync = SyncManager(
             repo = repo,
             dir = tmp.root.resolve(name),
@@ -138,7 +142,7 @@ class SyncIntegrationTest {
         b.repo.move("new-52", -1)
         b.sync()
         a.sync()
-        assertEquals(listOf("new-52", "flashpoint") + BuiltInLists.ids.drop(2), a.repo.state.value.lists.map { it.id })
+        assertEquals(listOf("prime", "new-52", "flashpoint") + BuiltInLists.eras.drop(2), a.repo.state.value.lists.map { it.id })
 
         // And after all that, both phones agree and a sync writes nothing.
         github.writes = 0

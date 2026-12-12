@@ -105,8 +105,8 @@ fun paceSentence(t: Insights.Timeline): String {
 fun ProgressScreen(repo: Repository, onBack: () -> Unit, onOpen: (String) -> Unit, now: Long = System.currentTimeMillis()) {
     val state by repo.state.collectAsStateWithLifecycle()
     val lists = remember(state) { repo.progressOf(state) }
-    val timeline = remember(lists) { Insights.timeline(lists, BuiltInLists.ids, now) }
-    val badges = remember(lists) { Insights.badges(lists, BuiltInLists.ids) }
+    val timeline = remember(lists) { Insights.timeline(lists, BuiltInLists.eras, now) }
+    val badges = remember(lists) { Insights.badges(lists, BuiltInLists.eras) }
 
     Scaffold(
         modifier = Modifier.comicPage(),

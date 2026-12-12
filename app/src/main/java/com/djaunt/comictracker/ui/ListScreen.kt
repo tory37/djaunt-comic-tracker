@@ -380,6 +380,9 @@ fun ListScreen(
                                     DropdownMenuItem(text = { Text("Share as text") }, onClick = {
                                         menuOpen = false; shareText(context, list.title, stored.text)
                                     })
+                                    DropdownMenuItem(text = { Text("Share as JSON") }, onClick = {
+                                        menuOpen = false; shareText(context, list.title, com.djaunt.comictracker.model.ListJson.write(list))
+                                    })
                                     if (stored.builtIn != null) {
                                         DropdownMenuItem(text = { Text("Sources") }, onClick = {
                                             menuOpen = false; onSources()

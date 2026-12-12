@@ -129,6 +129,8 @@ fun HomeScreen(
     onProgress: () -> Unit = {},
     /** Opens the screen with every list. */
     onLists: () -> Unit = {},
+    /** Opens the library of reading orders to add. */
+    onLibrary: () -> Unit = {},
     /** Opens a list at one of its lines. */
     onOpenAt: (listId: String, itemKey: String) -> Unit = { id, _ -> onOpen(id) },
 ) {
@@ -217,10 +219,8 @@ fun HomeScreen(
                             DropdownMenuItem(text = { Text("Restore from backup") }, onClick = {
                                 menuOpen = false; restore.launch(arrayOf("application/json", "text/*", "*/*"))
                             })
-                            DropdownMenuItem(text = { Text("Restore built-in lists") }, onClick = {
-                                menuOpen = false
-                                val n = repo.restoreBuiltIns()
-                                toast(if (n == 0) "All built-in lists are already here" else "Restored $n list(s)")
+                            DropdownMenuItem(text = { Text("Library of reading orders") }, onClick = {
+                                menuOpen = false; onLibrary()
                             })
                         }
                     }
@@ -236,17 +236,19 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ComicBadge(Modifier.size(130.dp)) {
-                    Text("EMPTY", style = MaterialTheme.typography.headlineMedium, color = Comic.colors.onAccent)
+                    Text("START", style = MaterialTheme.typography.headlineMedium, color = Comic.colors.onAccent)
                 }
                 Spacer(Modifier.height(20.dp))
                 Callout {
                     Text(
-                        "No reading lists yet. Start a new one and paste in a reading order, or restore the built-in lists from the ⋮ menu.",
+                        "No reading lists yet. Pick a reading order from the library, like DC Prime Continuity, or make your own.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 Spacer(Modifier.height(20.dp))
-                ComicFab("New list", Icons.Default.Add, onNew)
+                ComicFab("Library", Icons.AutoMirrored.Filled.ArrowForward, onLibrary)
+                Spacer(Modifier.height(12.dp))
+                TextButton(onClick = onNew) { Text("MAKE YOUR OWN LIST") }
             }
         } else {
             LazyColumn(
@@ -297,7 +299,7 @@ fun HomeScreen(
 
 private fun stats(repo: Repository, state: AppState): Pair<Insights.Timeline, List<Insights.Badge>> {
     val lists = repo.progressOf(state)
-    return Insights.timeline(lists, BuiltInLists.ids, System.currentTimeMillis()) to Insights.badges(lists, BuiltInLists.ids)
+    return Insights.timeline(lists, BuiltInLists.eras, System.currentTimeMillis()) to Insights.badges(lists, BuiltInLists.eras)
 }
 
 /** How long a week just finished stays on the "now reading" card, all ticked. */
@@ -650,7 +652,8 @@ private fun BadgeSlot(label: String, badge: Insights.Badge) {
 @Composable
 private fun ListsTile(repo: Repository, state: AppState, onClick: () -> Unit) {
     val c = Comic.colors
-    val all = state.lists.map { stored ->
+    // Super lists are counted through the lists they're made of.
+    val all = state.lists.filterNot { repo.parsed(it).isSuperList }.map { stored ->
         val list = repo.parsed(stored)
         Triple(stored, list.progress(state.progress[stored.id].orEmpty()), list.upNext(state.progress[stored.id].orEmpty()))
     }

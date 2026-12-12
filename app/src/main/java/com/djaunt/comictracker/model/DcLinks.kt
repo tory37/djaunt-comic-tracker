@@ -27,7 +27,15 @@ object DcLinks {
         val issueNumber: String?,
         val printed: LocalDate?,
         val book: Book,
-    )
+    ) {
+        /**
+         * The book as a line of a list: "Batman (2016-) #1" → "Batman (2016) #1", the way lists
+         * tell runs apart.
+         */
+        val listTitle: String get() = title.replace(runYears) { "(${it.groupValues[1]})" }.replace(Regex("""\s+"""), " ").trim()
+    }
+
+    private val runYears = Regex("""\((\d{4})\s*[-–]\s*\d{0,4}\)""")
 
     /** When [item] came out, if the list says: its week, else the nearest week before it (or after, at the start). */
     data class When(val date: LocalDate, val exact: Boolean)

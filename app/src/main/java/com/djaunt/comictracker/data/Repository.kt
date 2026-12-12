@@ -50,9 +50,37 @@ data class AppState(
     val seenBuiltIns: List<String>? = null,
 )
 
-/** Lists bundled in assets/lists, in the order they're first shown. */
+/**
+ * Lists bundled in assets/lists: the library. Nothing is added until it's picked from the library
+ * (phones that had the app before the library came keep the lists they had).
+ */
 object BuiltInLists {
-    val ids = listOf("flashpoint", "new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")
+    /** The eras, in reading order: the timeline, pace and badges follow them. */
+    val eras = listOf("flashpoint", "new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in", "absolute")
+
+    /** Super lists, made of other built-in lists (see [com.djaunt.comictracker.model.ReadingList.links]). */
+    val superLists = listOf("prime")
+
+    /** Every built-in list. */
+    val ids = superLists + eras
+
+    /** A shelf of the library: lists that belong together, from one publisher. */
+    data class Shelf(val title: String, val blurb: String, val publisher: String, val ids: List<String>)
+
+    val shelves = listOf(
+        Shelf(
+            "DC Prime Continuity",
+            "The main DC Universe from Flashpoint to today. Take it whole, or just the eras you want.",
+            "DC",
+            listOf("prime", "flashpoint", "new-52", "dc-rebirth", "infinite-frontier", "dawn-of-dc", "all-in"),
+        ),
+        Shelf(
+            "Absolute Universe",
+            "DC's separate Absolute line, read alongside DC All In.",
+            "DC",
+            listOf("absolute"),
+        ),
+    )
 
     /** The built-in lists of the app versions that didn't record [AppState.seenBuiltIns]. */
     val first = listOf("flashpoint", "new-52")
@@ -65,6 +93,13 @@ object BuiltInLists {
     fun upgradeInfo(context: Context, id: String): ListUpgradeInfo? = runCatching {
         context.assets.open("lists/$id.upgrade.json").bufferedReader().use { it.readText() }
     }.getOrNull()?.let { json.decodeFromString(ListUpgradeInfo.serializer(), it) }
+}
+
+/** Finding the lists a super list is made of. */
+object SuperLists {
+    /** The list [ref] names: the list with that id, else the one made from that built-in list. */
+    fun resolve(lists: List<StoredList>, ref: String): StoredList? =
+        lists.firstOrNull { it.id == ref } ?: lists.firstOrNull { it.builtIn == ref }
 }
 
 class Repository(
@@ -207,6 +242,30 @@ class Repository(
         return changed
     }
 
+    /**
+     * Adds a list from the library, unless it's already here. A super list brings the lists it's
+     * made of. Returns the id of the list.
+     */
+    fun addFromLibrary(builtIn: String): String {
+        var id = builtIn
+        _state.update { s ->
+            val have = s.lists.firstOrNull { it.builtIn == builtIn }
+            val text = have?.text ?: BuiltInLists.read(context, builtIn)
+            val missing = (ListFormat.parse(text).links.map { it.ref } + builtIn).distinct().filter { ref ->
+                if (ref == builtIn) have == null else ref in BuiltInLists.ids && SuperLists.resolve(s.lists, ref) == null
+            }
+            id = have?.id ?: builtIn.takeIf { b -> s.lists.none { it.id == b } } ?: UUID.randomUUID().toString()
+            if (missing.isEmpty()) return@update s
+            val added = missing.map { ref ->
+                if (ref == builtIn) StoredList(id, text, builtIn = builtIn) else StoredList(ref, BuiltInLists.read(context, ref), builtIn = ref)
+            }
+            // The super list goes first, its eras after it.
+            val ordered = added.sortedBy { if (it.builtIn in BuiltInLists.superLists) 0 else 1 }
+            s.copy(lists = s.lists + ordered, seenBuiltIns = ((s.seenBuiltIns ?: emptyList()) + missing).distinct(), changedAt = now())
+        }
+        return id
+    }
+
     /** Re-adds any bundled list that was deleted. Returns how many were added. */
     fun restoreBuiltIns(): Int {
         var added = 0
@@ -248,10 +307,8 @@ class Repository(
             // Keep the unreadable file around rather than silently overwriting it.
             file.copyTo(File(dir, "state.corrupt.${System.currentTimeMillis()}.json"), overwrite = true)
         }
-        return AppState(
-            lists = BuiltInLists.ids.map { StoredList(it, BuiltInLists.read(context, it), builtIn = it) },
-            seenBuiltIns = BuiltInLists.ids,
-        )
+        // A new phone starts empty, with the library to pick from.
+        return AppState(seenBuiltIns = BuiltInLists.ids)
     }
 
     /**

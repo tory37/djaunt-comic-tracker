@@ -1,0 +1,16 @@
+# DC Prime Continuity
+> The main DC Universe from Flashpoint in 2011 to today, era by era. Each era is its own list in DC's release order, one line per week of new comics: read them in this order. Ticking a comic here or in its era is the same thing.
+> The Absolute Universe is a separate world, with its own list to read alongside DC All In.
+
+@list flashpoint
+> 2011. The event that ends the old DC Universe and starts the New 52.
+@list new-52
+> 2011–2016. Every series starts again at #1.
+@list dc-rebirth
+> 2016–2021. Legacy returns, from DC Universe: Rebirth #1 to Dark Nights: Death Metal.
+@list infinite-frontier
+> 2021–2023. Future State, Fear State and Dark Crisis on Infinite Earths.
+@list dawn-of-dc
+> 2023–2024. Knight Terrors, Gotham War, Beast World and Absolute Power.
+@list all-in
+> 2024 on. DC All In, still coming out: new weeks come in app updates.

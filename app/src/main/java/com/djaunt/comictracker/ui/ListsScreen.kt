@@ -59,6 +59,7 @@ import com.djaunt.comictracker.data.Repository
 import com.djaunt.comictracker.model.Insights
 import com.djaunt.comictracker.data.StoredList
 import com.djaunt.comictracker.model.ListFormat
+import com.djaunt.comictracker.model.ListJson
 import com.djaunt.comictracker.ui.theme.Comic
 import com.djaunt.comictracker.ui.theme.ComicAlertDialog
 import com.djaunt.comictracker.ui.theme.ComicBadge
@@ -90,35 +91,23 @@ fun ListsScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     onEdit: (String) -> Unit,
-    onNew: () -> Unit,
+    onNew: (superList: Boolean) -> Unit,
+    onLibrary: () -> Unit,
 ) {
     val state by repo.state.collectAsStateWithLifecycle()
     // When each era should be finished at the current pace, for its card.
-    val timeline = remember(state) { Insights.timeline(repo.progressOf(state), BuiltInLists.ids, System.currentTimeMillis()) }
+    val timeline = remember(state) { Insights.timeline(repo.progressOf(state), BuiltInLists.eras, System.currentTimeMillis()) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var menuOpen by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<StoredList?>(null) }
+    var choosing by remember { mutableStateOf(false) }
 
     fun toast(msg: String) = scope.launch { snackbar.showSnackbar(msg) }
 
-    val importList = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val text = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }
-            }.getOrNull()
-            if (text.isNullOrBlank()) {
-                toast("Couldn't read that file")
-            } else {
-                val name = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Imported list"
-                val full = if (ListFormat.splitTitle(text).first.isEmpty()) ListFormat.joinTitle(name, text) else text
-                onOpen(repo.saveList(null, full))
-            }
-        }
-    }
+    val importList = rememberListImporter(repo, onImported = onOpen, onError = { toast(it) })
 
     Scaffold(
         modifier = Modifier.comicPage(),
@@ -131,23 +120,22 @@ fun ListsScreen(
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                         ComicMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("Import list from file") }, onClick = {
-                                menuOpen = false; importList.launch(arrayOf("text/*"))
+                            DropdownMenuItem(text = { Text("Library of reading orders") }, onClick = {
+                                menuOpen = false; onLibrary()
+                            })
+                            DropdownMenuItem(text = { Text("Import list from file (text or JSON)") }, onClick = {
+                                menuOpen = false; importList()
                             })
                             DropdownMenuItem(text = { Text("List format help") }, onClick = {
                                 menuOpen = false; showHelp = true
                             })
-                            DropdownMenuItem(text = { Text("Restore built-in lists") }, onClick = {
-                                menuOpen = false
-                                val n = repo.restoreBuiltIns()
-                                toast(if (n == 0) "All built-in lists are already here" else "Restored $n list(s)")
-                            })
+
                         }
                     }
                 },
             )
         },
-        floatingActionButton = { ComicFab("New list", Icons.Default.Add, onNew) },
+        floatingActionButton = { ComicFab("New list", Icons.Default.Add, onClick = { choosing = true }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -166,6 +154,7 @@ fun ListsScreen(
                     onOpen = { onOpen(stored.id) },
                     onEdit = { onEdit(stored.id) },
                     onShare = { shareText(context, repo.parsed(stored).title, stored.text) },
+                    onShareJson = { repo.parsed(stored).let { shareText(context, it.title, ListJson.write(it)) } },
                     onDelete = { confirmDelete = stored },
                     eta = timeline.eras.firstOrNull { it.listId == stored.id }?.takeIf { it.eta != null }?.let(::eraStatus),
                 )
@@ -186,6 +175,38 @@ fun ListsScreen(
     }
 
     if (showHelp) FormatHelpDialog(onDismiss = { showHelp = false })
+
+    if (choosing) {
+        ComicAlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("New list") },
+            text = {
+                Column {
+                    NewChoice("Reading list", "Add comics one by one, with DC Universe Infinite's search, or type them in.") {
+                        choosing = false; onNew(false)
+                    }
+                    NewChoice("Super list", "Made of other lists, read one after another, like DC Prime Continuity.") {
+                        choosing = false; onNew(true)
+                    }
+                    NewChoice("From the library", "Reading orders that come with the app.") {
+                        choosing = false; onLibrary()
+                    }
+                    NewChoice("Import a file", "A list in the app's text format, or JSON.") {
+                        choosing = false; importList()
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun NewChoice(title: String, detail: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable
@@ -198,14 +219,18 @@ private fun FullListCard(
     onOpen: () -> Unit,
     onEdit: () -> Unit,
     onShare: () -> Unit,
+    onShareJson: () -> Unit,
     onDelete: () -> Unit,
     /** When it should be finished at the current pace, for built-in eras. */
     eta: String? = null,
 ) {
     val list = repo.parsed(stored)
-    val progress = list.progress(read)
-    val next = list.upNext(read)
-    val optional = list.optionalProgress(read)
+    val state by repo.state.collectAsStateWithLifecycle()
+    // A super list counts the lists it's made of.
+    val members = remember(state, stored) { if (list.isSuperList) superMembers(repo, state, list, setOf(stored.id)) else null }
+    val progress = members?.let(::superProgress) ?: list.progress(read)
+    val next = members?.firstNotNullOfOrNull { it.next }?.second ?: list.upNext(read)
+    val optional = if (members != null) Progress(0, 0) else list.optionalProgress(read)
     var menu by remember { mutableStateOf(false) }
 
     val c = Comic.colors
@@ -228,6 +253,7 @@ private fun FullListCard(
                         if (canMoveDown) DropdownMenuItem(text = { Text("Move down") }, onClick = { menu = false; repo.move(stored.id, 1) })
                         DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; repo.duplicate(stored.id) })
                         DropdownMenuItem(text = { Text("Share as text") }, onClick = { menu = false; onShare() })
+                        DropdownMenuItem(text = { Text("Share as JSON") }, onClick = { menu = false; onShareJson() })
                         DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
                     }
                 }
@@ -236,7 +262,7 @@ private fun FullListCard(
                 ComicProgressBar(progress.fraction, Modifier.padding(top = 2.dp, bottom = 6.dp), fill = era ?: c.accent)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "${progress.read} of ${progress.total} read",
+                        if (members != null) "SUPER LIST · ${members.size} lists · ${progress.read} of ${progress.total} read" else "${progress.read} of ${progress.total} read",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),

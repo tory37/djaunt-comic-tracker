@@ -84,7 +84,7 @@ class UpNextWidget : AppWidgetProvider() {
             val list = repo.parsed(stored)
             val read = state.progress[stored.id].orEmpty()
             val progress = list.progress(read)
-            val era = Insights.timeline(repo.progressOf(state), BuiltInLists.ids, now).eras.firstOrNull { it.listId == stored.id }
+            val era = Insights.timeline(repo.progressOf(state), BuiltInLists.eras, now).eras.firstOrNull { it.listId == stored.id }
             return Content(
                 listId = stored.id,
                 builtIn = stored.builtIn,

@@ -53,6 +53,9 @@ class ScreenshotTest {
         val app = ApplicationProvider.getApplicationContext<ComicTrackerApp>()
         File(app.filesDir, "state.json").delete()
         repo = Repository(app)
+        // Picked from the library: DC Prime Continuity brings its eras.
+        repo.addFromLibrary("prime")
+        repo.addFromLibrary("absolute")
         // Simulate someone partway through both lists.
         repo.setRead("flashpoint", repo.parsed(repo.find("flashpoint")!!).items.take(22).map { it.key }, true)
         repo.setRead("new-52", repo.parsed(repo.find("new-52")!!).items.take(100).map { it.key }, true)
@@ -186,7 +189,7 @@ class ScreenshotTest {
     @Test
     fun lists() {
         simulateReading()
-        shot("23-lists") { com.djaunt.comictracker.ui.ListsScreen(repo, {}, {}, {}, {}) }
+        shot("23-lists") { com.djaunt.comictracker.ui.ListsScreen(repo, {}, {}, {}, {}, {}) }
     }
 
     @Test
@@ -291,4 +294,25 @@ class ScreenshotTest {
         compose.waitForIdle()
         captureScreenRoboImage("build/screenshots/10-pull-warning.png")
     }
+
+    @Test
+    fun library() = shot("30-library") { com.djaunt.comictracker.ui.LibraryScreen(repo, welcome = false, {}, {}, {}) }
+
+    @Test
+    fun welcome() {
+        repo.replaceState { it.copy(lists = emptyList(), progress = emptyMap()) }
+        shot("31-welcome") { com.djaunt.comictracker.ui.LibraryScreen(repo, welcome = true, {}, {}, {}) }
+    }
+
+    @Test
+    fun superList() = shot("32-super-list") { com.djaunt.comictracker.ui.SuperListScreen(repo, "prime", {}, {}, { _, _ -> }, {}) }
+
+    @Test
+    fun builder() {
+        val id = repo.saveList(null, "# My Batman\n> Scott Snyder's run.\n## Court of Owls\nBatman (2011) #1-3\nNight of the Owls:\n  Batman (2011) #8\n  > The owls attack.\n  Nightwing (2011) #9\n")
+        shot("33-builder") { EditScreen(repo, id) {} }
+    }
+
+    @Test
+    fun superBuilder() = shot("34-super-builder") { EditScreen(repo, "prime") {} }
 }
